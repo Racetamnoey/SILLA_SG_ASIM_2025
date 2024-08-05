@@ -1,0 +1,153 @@
+<core:FragmentDefinition
+  controllerName="asim.controller.IM.IM01"
+  xmlns="sap.ui.table"
+  xmlns:m="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:mvc="sap.ui.core.mvc">
+
+  <m:Dialog
+    id="IG01Popup"
+    title="수입이력"
+    class="sapUiContentPadding"
+    showHeader="true"
+    resizable="true"
+    draggable="true"
+    contentHeight="950px"
+    contentWidth="1950px"
+    horizontalScrolling="true"
+    verticalScrolling="true"
+    > 
+    
+    <TreeTable
+        id="treeTable"
+        selectionMode="None"
+        enableColumnReordering="false"
+        visibleRowCountMode="Interactive"
+        enableBusyIndicator="true"
+        visibleRowCount="20"
+        >
+
+        <columns>
+
+            <Column width="300px" resizable="false">
+                <m:Label text="관리번호"/>
+                <template>
+                    <m:Text text="{Description}" wrapping="false" />
+                </template>
+            </Column>
+            
+            <!--
+            <Column>
+                <m:Label text="HierarchyLevel"/>
+                <template>
+                    <m:Text text="{HierarchyLevel}" wrapping="false" />
+                </template>
+            </Column>
+            <Column>
+                <m:Label text="NodeID"/>
+                <template>
+                    <m:Text text="{NodeID}" wrapping="false" />
+                </template>
+            </Column>
+            <Column>
+                <m:Label text="ParentNodeID"/>
+                <template>
+                    <m:Text text="{ParentNodeID}" wrapping="false" />
+                </template>
+            </Column>
+            <Column>
+                <m:Label text="OrderBy"/>
+                <template>
+                    <m:Text text="{OrderBy}" wrapping="false" />
+                </template>
+            </Column>
+            -->
+            
+            <Column>
+                <m:Label text="참조1"/>
+                <template>
+                    <m:Text text="{Remark1}" wrapping="false" />
+                </template>
+            </Column>
+
+            <Column>
+                <m:Label text="참조2"/>
+                <template>
+                    <m:Text text="{Remark2}" wrapping="false" />
+                </template>
+            </Column>
+
+            <Column hAlign="Right">
+                <m:Label text="금액"/>
+                <template>
+                <!--
+                    <m:Text text="{= ${DocNo1} === '' ? '' : ${TolAmt}}" wrapping="false" />
+                -->
+                    <m:Text text="{path:'TolAmt',type:'sap.ui.model.type.Float'}" wrapping="false" />
+                </template>
+            </Column>
+            
+            <Column hAlign="Center">
+                <m:Label text="통화"/>
+                <template>
+                    <m:Text text="{Currency}" wrapping="false" />
+                </template>
+            </Column>
+
+            <Column hAlign="Center">
+                <m:Label text="자재문서번호"/>
+                <template>
+                    <m:Text text="{DocNo1}" wrapping="false" />
+                </template>
+            </Column>
+
+            <Column hAlign="Center">
+                <m:Label text="회계문서번호"/>
+                <template>
+                    <m:Text text="{DocNo2}" wrapping="false" />
+                </template>
+            </Column>
+
+            <Column hAlign="Center">
+                <m:Label text="전기일"/>
+                <template>
+                    <m:Text text="{
+								path: 'PostDate',
+								type: 'sap.ui.model.type.Date',
+								formatOptions: {style: 'medium'}
+							}" wrapping="false" />
+                </template>
+            </Column>
+
+            <Column hAlign="Right">
+                <m:Label text="물대금액"/>
+                <template>
+                    <m:Text text="{path:'Amount1',type:'sap.ui.model.type.Float'}" wrapping="false" />
+                </template>
+            </Column>
+
+            <Column hAlign="Right">
+                <m:Label text="관세금액"/>
+                <template>
+                    <m:Text text="{path:'Amount2',type:'sap.ui.model.type.Float'}" wrapping="false" />
+                </template>
+            </Column>
+
+            <Column hAlign="Right">
+                <m:Label text="부대비금액"/>
+                <template>
+                    <m:Text text="{path:'Amount3',type:'sap.ui.model.type.Float'}" wrapping="false" />
+                </template>
+            </Column>
+
+        </columns>
+
+    </TreeTable>
+
+    <m:beginButton>
+    </m:beginButton>
+    <m:endButton >
+        <m:Button text="닫기" press="onDialogClose"/>
+    </m:endButton>
+  </m:Dialog>
+</core:FragmentDefinition>

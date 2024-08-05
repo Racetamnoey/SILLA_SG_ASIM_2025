@@ -1,0 +1,20 @@
+<Annotations Target="cds_ysd_asim0010n.YI_ASIM0010NType/Opwrs" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+    <Annotation Term="Common.ValueList">
+        <Record>
+            <PropertyValue Property="Label" String="통화 키" />
+            <PropertyValue Property="CollectionPath" String="I_CurrencyStdVH" />
+            <PropertyValue Property="SearchSupported" Bool="true" />
+            <PropertyValue Property="Parameters">
+                <Collection>
+                    <Record Type="Common.ValueListParameterInOut">
+                        <PropertyValue Property="LocalDataProperty" PropertyPath="Opwrs" />
+                        <PropertyValue Property="ValueListProperty" String="Currency" />
+                    </Record>
+                    <Record Type="Common.ValueListParameterDisplayOnly">
+                        <PropertyValue Property="ValueListProperty" String="Currency_Text" />
+                    </Record>
+                </Collection>
+            </PropertyValue>
+        </Record>
+    </Annotation>
+</Annotations>

@@ -1,0 +1,87 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:ui="sap.ui.table"
+  xmlns:core="sap.ui.core"
+  xmlns:smartFilter="sap.ui.comp.smartfilterbar"
+  xmlns:smartTable="sap.ui.comp.smarttable">
+
+  <Dialog
+    id="EX03Popup"
+    title="통관 참조생성"
+    class="sapUiContentPadding"
+    showHeader="true"
+    resizable="true"
+    draggable="true"
+    contentHeight="950px"
+    contentWidth="1950px"
+    horizontalScrolling="true"
+    verticalScrolling="true"
+    type="Standard"
+    > 
+    <!-- 다이얼로그 0번째 컨텐트 -->
+    <smartFilter:SmartFilterBar
+      id="EX03PopupSF"
+      search="onSearch($event,'EX03PopupST')"
+      entitySet="YI_ASIM0133N">
+
+      <smartFilter:controlConfiguration>
+        <smartFilter:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+                        <smartFilter:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+                        <smartFilter:ControlConfiguration key="Cclno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Decno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+                        <smartFilter:ControlConfiguration key="Decdt" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Ccldt" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+                        <smartFilter:ControlConfiguration key="Ccper" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Cclif" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+                        <smartFilter:ControlConfiguration key="Cclgort" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Blino" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+                        <smartFilter:ControlConfiguration key="Cclyr" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Bleno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+                        <smartFilter:ControlConfiguration key="Bletd" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Bleta" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Reqno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+                        <smartFilter:ControlConfiguration key="Cont1" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Cont2" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+                        <smartFilter:ControlConfiguration key="Opdat" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Opnum" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                    
+      </smartFilter:controlConfiguration>
+
+    </smartFilter:SmartFilterBar>
+    <!-- 다이얼로그 1번째 컨텐트 -->
+    <smartTable:SmartTable
+      id="EX03PopupST"
+      entitySet="YI_ASIM0133N"
+      tableType="ResponsiveTable"
+      smartFilterId="application-ASIM-MAIN-component---EX01--EX03PopupSF"
+      showRowCount="true"
+      alignItems="Stretch"
+      class="sapUiResponsiveContentPadding"
+      enableAutoColumnWidth="true"
+      initiallyVisibleFields="Reqmu,Cclno,Decno,Ebeln,Cont1,Bleno,Lifnr,Decdt,Ccper,Ccldt,Cclgort,Cclif,Bleta,Blche"
+      enableAutoBinding="true">
+      <smartTable:customToolbar>
+        <Toolbar >
+            <content>
+                <ToolbarSpacer />
+            </content>
+        </Toolbar>
+      </smartTable:customToolbar>
+      <Table  
+      sticky="ColumnHeaders,HeaderToolbar"
+      growing="true"
+      growingThreshold="15"
+      mode="MultiSelect"
+      selectionChange="onTableItemSelectionChange" >
+        <ColumnListItem  type="Inactive"></ColumnListItem>
+      </Table>
+
+    </smartTable:SmartTable>
+    <beginButton>
+      <Button id="EX03PopupBtn"  enabled="false" text="생성" type="Emphasized" press="onCreate($event, 'EX03')"/>
+    </beginButton>
+    <endButton >
+        <Button text="닫기" press="onDialogClose"/>
+    </endButton>
+  </Dialog >
+</core:FragmentDefinition>

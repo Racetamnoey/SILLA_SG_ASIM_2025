@@ -1,0 +1,322 @@
+[
+    {
+        "Currency": "awbcN",
+        "Currency_Text": "Currency_Text1",
+        "Decimals": 240,
+        "CurrencyISOCode": "Cu1",
+        "AlternativeCurrencyKey": "Al1",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "PJfwb",
+        "Currency_Text": "Currency_Text2",
+        "Decimals": 189,
+        "CurrencyISOCode": "Cu2",
+        "AlternativeCurrencyKey": "Al2",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "ZYdnT",
+        "Currency_Text": "Currency_Text3",
+        "Decimals": 212,
+        "CurrencyISOCode": "Cu3",
+        "AlternativeCurrencyKey": "Al3",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "OslIR",
+        "Currency_Text": "Currency_Text4",
+        "Decimals": 15,
+        "CurrencyISOCode": "Cu4",
+        "AlternativeCurrencyKey": "Al4",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "cTscX",
+        "Currency_Text": "Currency_Text5",
+        "Decimals": 229,
+        "CurrencyISOCode": "Cu5",
+        "AlternativeCurrencyKey": "Al5",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "vtdqL",
+        "Currency_Text": "Currency_Text6",
+        "Decimals": 91,
+        "CurrencyISOCode": "Cu6",
+        "AlternativeCurrencyKey": "Al6",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "LeSGd",
+        "Currency_Text": "Currency_Text7",
+        "Decimals": 42,
+        "CurrencyISOCode": "Cu7",
+        "AlternativeCurrencyKey": "Al7",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "rKsAM",
+        "Currency_Text": "Currency_Text8",
+        "Decimals": 244,
+        "CurrencyISOCode": "Cu8",
+        "AlternativeCurrencyKey": "Al8",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "jWuQj",
+        "Currency_Text": "Currency_Text9",
+        "Decimals": 12,
+        "CurrencyISOCode": "Cu9",
+        "AlternativeCurrencyKey": "Al9",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "iDvFt",
+        "Currency_Text": "Currency_Text10",
+        "Decimals": 82,
+        "CurrencyISOCode": "C10",
+        "AlternativeCurrencyKey": "A10",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "GFyLn",
+        "Currency_Text": "Currency_Text11",
+        "Decimals": 97,
+        "CurrencyISOCode": "C11",
+        "AlternativeCurrencyKey": "A11",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "qhDPx",
+        "Currency_Text": "Currency_Text12",
+        "Decimals": 142,
+        "CurrencyISOCode": "C12",
+        "AlternativeCurrencyKey": "A12",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "dSMtj",
+        "Currency_Text": "Currency_Text13",
+        "Decimals": 159,
+        "CurrencyISOCode": "C13",
+        "AlternativeCurrencyKey": "A13",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "cnORz",
+        "Currency_Text": "Currency_Text14",
+        "Decimals": 225,
+        "CurrencyISOCode": "C14",
+        "AlternativeCurrencyKey": "A14",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "IGGlM",
+        "Currency_Text": "Currency_Text15",
+        "Decimals": 126,
+        "CurrencyISOCode": "C15",
+        "AlternativeCurrencyKey": "A15",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "FNylY",
+        "Currency_Text": "Currency_Text16",
+        "Decimals": 241,
+        "CurrencyISOCode": "C16",
+        "AlternativeCurrencyKey": "A16",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "IcXHN",
+        "Currency_Text": "Currency_Text17",
+        "Decimals": 16,
+        "CurrencyISOCode": "C17",
+        "AlternativeCurrencyKey": "A17",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "Asova",
+        "Currency_Text": "Currency_Text18",
+        "Decimals": 126,
+        "CurrencyISOCode": "C18",
+        "AlternativeCurrencyKey": "A18",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "ABIkD",
+        "Currency_Text": "Currency_Text19",
+        "Decimals": 205,
+        "CurrencyISOCode": "C19",
+        "AlternativeCurrencyKey": "A19",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "IqTNY",
+        "Currency_Text": "Currency_Text20",
+        "Decimals": 161,
+        "CurrencyISOCode": "C20",
+        "AlternativeCurrencyKey": "A20",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "tGHJl",
+        "Currency_Text": "Currency_Text21",
+        "Decimals": 217,
+        "CurrencyISOCode": "C21",
+        "AlternativeCurrencyKey": "A21",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "LsdtM",
+        "Currency_Text": "Currency_Text22",
+        "Decimals": 169,
+        "CurrencyISOCode": "C22",
+        "AlternativeCurrencyKey": "A22",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "BzCXW",
+        "Currency_Text": "Currency_Text23",
+        "Decimals": 66,
+        "CurrencyISOCode": "C23",
+        "AlternativeCurrencyKey": "A23",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "sQRIB",
+        "Currency_Text": "Currency_Text24",
+        "Decimals": 101,
+        "CurrencyISOCode": "C24",
+        "AlternativeCurrencyKey": "A24",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "xeBFL",
+        "Currency_Text": "Currency_Text25",
+        "Decimals": 255,
+        "CurrencyISOCode": "C25",
+        "AlternativeCurrencyKey": "A25",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "sgeCc",
+        "Currency_Text": "Currency_Text26",
+        "Decimals": 7,
+        "CurrencyISOCode": "C26",
+        "AlternativeCurrencyKey": "A26",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "IwHwl",
+        "Currency_Text": "Currency_Text27",
+        "Decimals": 148,
+        "CurrencyISOCode": "C27",
+        "AlternativeCurrencyKey": "A27",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "KuxUF",
+        "Currency_Text": "Currency_Text28",
+        "Decimals": 163,
+        "CurrencyISOCode": "C28",
+        "AlternativeCurrencyKey": "A28",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "ywycu",
+        "Currency_Text": "Currency_Text29",
+        "Decimals": 107,
+        "CurrencyISOCode": "C29",
+        "AlternativeCurrencyKey": "A29",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "IwCEf",
+        "Currency_Text": "Currency_Text30",
+        "Decimals": 151,
+        "CurrencyISOCode": "C30",
+        "AlternativeCurrencyKey": "A30",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "FvLgl",
+        "Currency_Text": "Currency_Text31",
+        "Decimals": 34,
+        "CurrencyISOCode": "C31",
+        "AlternativeCurrencyKey": "A31",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "ijpLx",
+        "Currency_Text": "Currency_Text32",
+        "Decimals": 147,
+        "CurrencyISOCode": "C32",
+        "AlternativeCurrencyKey": "A32",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "tNVMA",
+        "Currency_Text": "Currency_Text33",
+        "Decimals": 245,
+        "CurrencyISOCode": "C33",
+        "AlternativeCurrencyKey": "A33",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "QmBBa",
+        "Currency_Text": "Currency_Text34",
+        "Decimals": 186,
+        "CurrencyISOCode": "C34",
+        "AlternativeCurrencyKey": "A34",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "ZHpkP",
+        "Currency_Text": "Currency_Text35",
+        "Decimals": 159,
+        "CurrencyISOCode": "C35",
+        "AlternativeCurrencyKey": "A35",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "kulQH",
+        "Currency_Text": "Currency_Text36",
+        "Decimals": 246,
+        "CurrencyISOCode": "C36",
+        "AlternativeCurrencyKey": "A36",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "eoesr",
+        "Currency_Text": "Currency_Text37",
+        "Decimals": 133,
+        "CurrencyISOCode": "C37",
+        "AlternativeCurrencyKey": "A37",
+        "IsPrimaryCurrencyForISOCrcy": false
+    },
+    {
+        "Currency": "XejoI",
+        "Currency_Text": "Currency_Text38",
+        "Decimals": 229,
+        "CurrencyISOCode": "C38",
+        "AlternativeCurrencyKey": "A38",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "qdRSR",
+        "Currency_Text": "Currency_Text39",
+        "Decimals": 222,
+        "CurrencyISOCode": "C39",
+        "AlternativeCurrencyKey": "A39",
+        "IsPrimaryCurrencyForISOCrcy": true
+    },
+    {
+        "Currency": "IEwSo",
+        "Currency_Text": "Currency_Text40",
+        "Decimals": 97,
+        "CurrencyISOCode": "C40",
+        "AlternativeCurrencyKey": "A40",
+        "IsPrimaryCurrencyForISOCrcy": false
+    }
+]

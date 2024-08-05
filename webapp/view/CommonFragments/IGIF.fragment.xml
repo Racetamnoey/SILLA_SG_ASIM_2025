@@ -1,0 +1,35 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	>
+
+	<SmartForm id="IGIF"
+		validationMode="Async"
+		editToggled="handleEditToggled"
+        >
+        <layout>
+            <ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+        </layout>
+		<!-- 그룹은 세로 기준 -->
+		<Group>
+			<GroupElement>
+				<!-- 입고문서번호 -->
+				<s:SmartField id="Mblnr"  value="{Mblnr}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 회계문서번호 -->
+				<s:SmartField id="BelnrGr" value="{BelnrGr}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 입고전기일 -->
+				<s:SmartField id="BudatGr"  value="{BudatGr}" />
+			</GroupElement>	
+			<GroupElement>
+				<!-- 헤더텍스트 -->
+				<s:SmartField id="Bktxt" value="{Bktxt}"/>
+			</GroupElement>					
+        </Group>
+	</SmartForm>
+</core:FragmentDefinition>

@@ -1,0 +1,4017 @@
+sap.ui.define(
+  [
+    "asim/controller/BaseController",
+    "sap/ui/model/odata/v2/ODataModel",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
+    "sap/ui/model/Sorter",
+    "sap/ui/model/json/JSONModel",
+    "sap/m/MessageToast",
+    "sap/m/MessageBox",
+    "sap/ui/core/Fragment",
+    "sap/ui/core/format/NumberFormat",
+    "asim/controller/FieldValidators",
+    "asim/controller/MessageBoxUtil",
+    "sap/ui/core/format/DateFormat",
+    "sap/ui/model/type/Currency",
+    "sap/ui/export/Spreadsheet",
+    "asim/sheetjs/jszip",
+    "asim/sheetjs/xlsx.full.min"
+  ],
+  function (BaseController,
+	ODataModel,
+	Filter,
+	FilterOperator,
+	Sorter,
+	JSONModel,
+	MessageToast,
+	MessageBox,
+	Fragment,
+	NumberFormat,
+	FieldValidators,
+	MessageBoxUtil,
+	DateFormat,
+  Currency,
+  Spreadsheet) {
+    "use strict";
+
+    var oDataView,
+      sPreView,
+      sDetalView,
+      sBindModel_hDs,
+      sBindModel_iDs,
+      sBindModel_hEn,
+      sBindModel_hEn2,
+      sBindModel_iEn,
+      sBindModel_rDs,
+      sPath,
+      sEditMode,
+      sUuid,
+      sPathList,
+      sCreateUuid,
+      sStList,
+      oOriginalData,
+      oTotalAmount,
+      oOriginalTotal,
+      sBindModel_iEn_Ref,
+      oIvItem,
+      oExItem,
+      oDateFormat = DateFormat.getInstance({pattern: "yyyy-MM-dd"}),
+      _bindingContext,
+      _i18n,
+      _vFlg;
+    const oCurrencyFormat = NumberFormat.getCurrencyInstance({
+        currencyCode: true,
+        maxFractionDigits: 2, // 최대 2자리 소수점
+        groupingEnabled: true, // 천 단위 구분자 사용
+        groupingSeparator: ",", // 천 단위 구분자
+        decimalSeparator: "." // 소수점 구분자
+    });
+
+    return BaseController.extend("asim.controller.ST.MV00", {
+      oContext: null,
+      
+      onInit: function () {
+        this._setRouter("MV00");
+      },
+
+      setDetailTitle: async function() {
+        function updateTitleControls(titleControl, titleControl2, i18nModel, key, value1, value2) {
+          var titleText = i18nModel.getResourceBundle().getText("sPreView");
+          if (value1) {
+              titleControl.setText(`${titleText} (${value1}/${value2})`);
+              titleControl2.setText(`${titleText} (${value1}/${value2})`);
+          } else {
+              titleControl.setText(`${titleText} (신규)`);
+              titleControl2.setText(`${titleText} (신규)`);
+          }
+        }
+
+        var checkControl = setInterval(function () {
+          // Title 컨트롤을 가져옵니다.
+          var titleControl = this.byId("headerTitle1");
+          var titleControl2 = this.byId("headerTitle3");
+          
+          //총금액 필드를 가져옵니다.
+          var totalAmount_edit,
+              totalAmount_view,
+              totalAmount_edit = sap.ui.getCore().byId("IMIT--totalAmount"),
+              totalAmount_view = sap.ui.getCore().byId("IMIT--totalAmount_view");
+
+          if(titleControl && titleControl2 && totalAmount_edit && totalAmount_view){
+            clearInterval(checkControl);
+               // 화면 아이디에 따라 Title 컨트롤의 텍스트를 설정합니다.
+                var i18nModel = this.getView().getModel("i18n");
+
+                if(sDetalView.indexOf("IM") >= 0){
+                    var reqno = _bindingContext.getObject('Reqno');
+                    var reqyr = _bindingContext.getObject('Reqyr');
+                    updateTitleControls(titleControl, titleControl2, i18nModel, 'IM', reqno, reqyr);
+                } 
+               
+                if (sDetalView.indexOf("BL") >= 0){
+                    var blino = _bindingContext.getObject('Blino');
+                    var bliyr = _bindingContext.getObject('Bliyr');
+                    updateTitleControls(titleControl, titleControl2, i18nModel, 'BL', blino, bliyr);
+                    totalAmount_edit.setVisible(false);
+                    totalAmount_view.setVisible(false);
+                }
+               
+                if (sDetalView.indexOf("IV") >= 0){
+                    var belnr = _bindingContext.getObject('Belnr');
+                    updateTitleControls(titleControl, titleControl2, i18nModel, 'IV', belnr, '');
+                } 
+              
+                if (sDetalView.indexOf("EC") >= 0){
+                    var eccno = _bindingContext.getObject('Eccno')
+                    var eccyr = _bindingContext.getObject('Eccyr')
+                    updateTitleControls(titleControl, titleControl2, i18nModel, 'EC', eccno, eccyr);
+                    totalAmount_edit.setVisible(false);
+                    totalAmount_view.setVisible(false);
+                  } 
+            
+                if(sDetalView.indexOf("CC") >= 0){
+                    var cclno = _bindingContext.getObject('Cclno')
+                    var cclyr = _bindingContext.getObject('Reqyr')
+                    updateTitleControls(titleControl, titleControl2, i18nModel, 'CC', cclno, cclyr);
+                    totalAmount_edit.setVisible(false);
+                    totalAmount_view.setVisible(false);
+                } 
+            
+                if(sDetalView.indexOf("EX") >= 0){
+                  var feeno = _bindingContext.getObject('Feeno')
+                  var feeyr = _bindingContext.getObject('Feeyr')
+                  updateTitleControls(titleControl, titleControl2, i18nModel, 'EX', feeno, feeyr);
+                  totalAmount_edit.setVisible(false);
+                  totalAmount_view.setVisible(false);
+                } 
+            
+                if(sDetalView.indexOf("IG") >= 0){
+                  var mblnr = _bindingContext.getObject('Mblnr')
+                  var mjahr = _bindingContext.getObject('Mjahr')
+                  updateTitleControls(titleControl, titleControl2, i18nModel, 'IG', mblnr, mjahr);
+                  totalAmount_edit.setVisible(false);
+                  totalAmount_view.setVisible(false);
+                }
+          }
+          
+        }.bind(this), 100);
+      },
+
+      _onRouteMatched: async function (oEvent) {
+        this.oCurrency = '';
+        this.aItemsToDelete = [];
+        var self = this;
+
+        // this._getDialog();
+       
+
+        var removeFragment = ['ECIF','IGIF','IVIF','POIF','CCIF','BDIF','BJIF','IMIF','GSIF','BBIF','BLIF','IMIT'];
+        removeFragment.forEach((item) => {
+          if( Fragment.byId(item,item)){
+            Fragment.byId(item,item).removeAggregation();
+            Fragment.byId(item,item).removeAllAggregation();
+            Fragment.byId(item,item).removeAssociation();
+            Fragment.byId(item,item).removeAllAssociation();
+            Fragment.byId(item,item).resetProperty();
+          }
+        });
+
+        for (var i = 1; i <= 7; i++) {
+          self.getView().byId("Section" + i).destroyBlocks();
+        }
+
+        self.getView().setBusy(true);
+
+        var oArgs;
+        oArgs = oEvent.getParameter("arguments");
+        sPath = oArgs.sPath;
+        sPreView = oArgs.sPreView;
+        sDetalView = oArgs.sDetalView;
+        sBindModel_hDs = oArgs.sBindModel_hDs;
+        sBindModel_iDs = oArgs.sBindModel_iDs;
+        sBindModel_hEn = oArgs.sBindModel_hEn.split("|")[0];
+        sBindModel_hEn2 = oArgs.sBindModel_hEn.split("|")[1];
+        sBindModel_iEn = oArgs.sBindModel_iEn;
+        sBindModel_rDs = oArgs.sBindModel_rDs;
+        sEditMode = oArgs.sEditMode;
+        sStList = [];
+
+        // console.log("sPath>>>"+sPath);
+        // console.log("sEditMode>>>"+sEditMode);
+
+        var oOdataModelh = self.getOwnerComponent().getModel(sBindModel_hDs);
+        var oOdataModeli = self.getOwnerComponent().getModel(sBindModel_iDs);
+        var oRefModel = self.getOwnerComponent().getModel(sBindModel_rDs);
+        
+        self.getView().setModel(null);
+        self.getView().setModel(oOdataModelh);
+        self.getView().setModel(oOdataModeli, sBindModel_iDs);
+        self.getView().setModel(oRefModel,sBindModel_rDs);
+       
+        
+        var oObjectPage = self.getView().byId("ObjectPageLayout");
+        var cleanPath;
+        if (sEditMode === "create") {
+          self.byId("oEditButton").setVisible(false);
+          self.byId("oDeleteButton").setVisible(false);
+          self.byId("oPostCancleButton").setVisible(false);
+          oObjectPage.setShowFooter(true);
+        } else {
+          self.byId("oEditButton").setVisible(true);
+          self.byId("oDeleteButton").setVisible(false);
+          self.byId("oPostCancleButton").setVisible(false);
+          oObjectPage.setShowFooter(false);
+        }
+
+        sPath = decodeURIComponent(sPath);
+        // console.log("sPath>>>>>"+sPath);
+        await self._sPathListSet(oArgs);
+        self._setInitialModel();
+        self._onFieldSetRead(sDetalView);
+        self._roleCheckD();
+        
+        // 이연성 i18n 동적 텍스트 모델 컨트롤
+        var i18nModel = self.getView().getModel("i18n");
+        var oBundle = i18nModel.getResourceBundle();
+        // 헤더 텍스트 변경
+        oBundle.aPropertyFiles[0].mProperties["sPreView"] = sPreView;
+        _i18n = this.getOwnerComponent().getModel('i18n').getResourceBundle();               
+        // 모델을 업데이트하여 뷰에 변경 사항을 반영합니다.
+        i18nModel.refresh(true);
+        
+        await this._smartTableSetLoop()
+        await this.onBukrsInit();
+        await this.onEkorgInit();
+        // await this.onNetwrInit();
+        
+        // 화면별 버튼 제어 
+        self._buttonControl();
+      },
+
+      _smartTableSetLoop : async function(){
+        await this.sleep(2000);
+        if(oDataView === undefined){
+          await this.sleep(1000);
+          this._smartTableSetLoop();
+          return;
+        }
+        oDataView.forEach((item) => {
+          this._smartTableSet(item);
+        });
+        this._bindElement();
+      },
+
+      sleep: function (ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      },
+
+      // 이연성 0913 _sPathListSet 수정
+      // 2024 03 08 BindElement 이전 속성 제거 로직 변경
+      _sPathListSet: async function(oArgs) {
+        var self = this;
+        
+        //내부로직 1.속성제거
+        function deleteProp(obj) {
+
+          var oModel = self.getView().getModel();
+          var oMetadata = oModel.getServiceMetadata();
+
+          var correctEntity = oMetadata.dataServices.schema[0].entityType.find(entity => {
+            return entity.name === sBindModel_hEn + 'Type';
+          });
+
+          if (correctEntity) {
+            var aEssFields = correctEntity.property.map(property => property.name);
+            
+            Object.keys(obj).forEach((prop) => {
+              // aEssFields 배열에 없는 키만 삭제
+              if (!aEssFields.includes(prop)) {
+                delete obj[prop];
+              }
+            });
+            
+          } else {
+            console.log("속성 제거용 메타데이터 조회 실패");
+          }
+
+        }
+        //내부로직 2.날짜타입 변환
+        function convertStringToDate(obj) {
+            Object.keys(obj).forEach((item) => {
+                if (self.dateIsValid(new Date(obj[item])) && obj[item].toDateString().length === 15) {
+                    obj[item] = new Date(obj[item]);
+                }
+            });
+        }
+    
+        if (sPath.split("'")[1] !== undefined && sEditMode === "update") {
+          sUuid = sPath.split("'")[1];
+          self.byId("oEditButton").setVisible(true);
+          self.byId("oDeleteButton").setVisible(false);
+        } else {
+          sUuid = "";
+          if (sPath === "new") {
+            sPathList = {};
+          } else {
+           
+            var sPathObj = JSON.parse(sPath);
+            sPathList = sPathObj;
+
+            var oModel = this.getView().getModel(sBindModel_rDs);
+
+            try {
+              const result = await new Promise((resolve, reject) => {
+                  oModel.read(sPathList.split("|")[0], {
+                      success: resolve,
+                      error: reject
+                  });
+              });
+
+                sPathList = result;
+
+                deleteProp(sPathList);
+                // self._masterTableColSet(sPathList);
+
+                // convertStringToDate(sPathList);
+  
+            } catch (e) {
+              console.error(e);
+              //B/L 이미 생성 완료된 문서인 경우 오류 메세지 출력과 함께 BACK
+              if(sPathList.indexOf("BL">= 0 )){
+                if (e.statusCode === "404") {
+                  MessageBox.error("이미 B/L 문서가 생성 완료된 참조 문서입니다.", {
+                    actions: [sap.m.MessageBox.Action.OK], // "확인" 버튼만 표시
+                    styleClass: "sapUiSizeCompact",
+                    onClose: function(sAction) {
+                      if (sAction === sap.m.MessageBox.Action.OK) {
+                        self.getOwnerComponent().getRouter().navTo(sDetalView);
+                      }
+                    }.bind(self)
+                  });                  
+                }
+              }
+            }
+          }
+          self.getView().setBusy(false);
+        }
+      },
+  
+      dateIsValid: function (date) {
+          return date instanceof Date && !isNaN(date);
+      },
+
+      _smartTableSet: async function (item){
+
+        var self = this;
+        if (item.Viewtp === "G") {
+
+          var oSmartTable_edit = Fragment.byId(item.Viewid,"smartTable_edit");
+          var cSmartTable_edit = Fragment.byId(item.Viewid,"smartTable_edit","Table");
+
+          if(oSmartTable_edit === undefined && cSmartTable_edit === undefined){
+            await this.sleep(1000);
+            self._smartTableSet(item)
+            return;
+          }
+
+          var oOdataModel_edit = self.getOwnerComponent().getModel(sBindModel_iDs);
+          oSmartTable_edit.setModel(oOdataModel_edit);
+          oSmartTable_edit.setEntitySet(sBindModel_iEn);
+          oSmartTable_edit.setTableBindingPath("to_Item>/");
+          oSmartTable_edit.setHeader(item.Viewnm);
+          
+          var oSmartTable_view = Fragment.byId(item.Viewid,"smartTable_view");
+          var oOdataModel_view = self.getOwnerComponent().getModel(sBindModel_hDs);
+          oSmartTable_view.setModel(oOdataModel_view);
+          oSmartTable_view.setEntitySet(sBindModel_hEn2);
+          oSmartTable_view.setTableBindingPath("to_Item");
+          oSmartTable_view.setHeader(item.Viewnm);
+
+          var oFieldall = item.Fieldall;
+          oFieldall = oFieldall.replaceAll("|", ",");
+
+          oSmartTable_edit.setInitiallyVisibleFields(oFieldall);
+          oSmartTable_edit.setRequestAtLeastFields(oFieldall);
+
+          oSmartTable_view.setInitiallyVisibleFields(oFieldall);
+          oSmartTable_view.setRequestAtLeastFields(oFieldall);
+
+          if(sEditMode === "create"){
+            oSmartTable_edit.setVisible(true);
+            oSmartTable_view.setVisible(false);
+          }
+          //this._bindElement();
+        }
+
+      },
+      /**
+       * 초기화 및 구성
+       */
+      _setInitialModel: function () {
+        var self = this;
+        if (sUuid === "") {
+          if(sPath === "new"){
+            //신규생성
+            self._fetchAndSetEmptyDataStructure();
+          }else{
+            //참조생성
+            self._referenceCreate();
+          }
+        } else {
+          self.getRowData();
+        }
+      },
+
+      waitForBindingContext : function(view) {
+        return new Promise((resolve, reject) => {
+          var interval = setInterval(() => {
+            var oBindingContext = view.getBindingContext();
+            if (oBindingContext) {
+              clearInterval(interval);
+              resolve(oBindingContext);
+            }
+          }, 500); // 0.5초 간격으로 체크
+        });
+      },
+      
+
+      _buttonControl : async function() {
+        var that = this;
+        var _pageControl, _editButton, _deleteButton, _postCancleButton, _itemCreate, _itemDelete, _itemDiv, _object, _chkReq, _chkBlc, _chkPgb, _templateBtn, _iFileUploader, _uploadBtn, _uploadSeparator;
+        _pageControl = sap.ui.getCore(); 
+        _editButton = this.getView().byId("oEditButton");
+        _deleteButton = this.getView().byId("oDeleteButton");
+        _postCancleButton = this.getView().byId("oPostCancleButton");
+       
+
+        var checkControls = setInterval(function() {
+            var _itemCreate = _pageControl.byId("IMIT--createBtn");
+            var _itemDelete = _pageControl.byId("IMIT--deleteBtn");
+            var _itemDiv = _pageControl.byId("IMIT--divBtn");
+          
+
+            if (_itemCreate && _itemDelete && _itemDiv) {
+                clearInterval(checkControls);
+                that.getView().setBusy(true);
+
+              //상세 페이지에 바인딩된 데이터 가져오기 
+              that.waitForBindingContext(that.getView()).then((oBindingContext) => {
+                var _object = oBindingContext.getObject();
+                var _chkReq =  _object.Rqche;
+                var _chkBlc = _object.Blche;
+                var _chkPgb = _object.Postgb;
+                    _uploadSeparator =  _pageControl.byId("IMIT--uploadSeparator");
+                    _templateBtn = _pageControl.byId("IMIT--templateBtn");
+                    _iFileUploader = _pageControl.byId("IMIT--iFileUploader");
+                    _uploadBtn = _pageControl.byId("IMIT--uploadBtn");
+
+                    if(sDetalView === "IM01"){
+                      _templateBtn.setVisible(true);
+                      _iFileUploader.setVisible(true);
+                      _uploadBtn.setVisible(true);
+                    }
+                    //페이지별 버튼 제어
+                    if(sDetalView === "IM03" || sDetalView === "IM04"){
+                      _itemCreate.setEnabled(false);
+                      _itemDelete.setEnabled(false);
+                    }
+                    if(sDetalView.indexOf("BL") >= 0){
+                      _itemCreate.setEnabled(false);
+                      _itemDelete.setEnabled(false);
+                    }
+            
+                    if(sDetalView.indexOf("IV") >= 0){
+                      // _editButton.setVisible(true);
+                      _itemCreate.setVisible(false);
+                      _itemDelete.setVisible(false);
+                      _itemDiv.setVisible(true);
+                    }
+            
+                    if(sDetalView.indexOf("EC") >= 0){
+                      _itemCreate.setVisible(false);
+                      _itemDelete.setVisible(false);
+                      _pageControl.byId("IMIT--totalAmount").setVisible(false);
+                    }
+            
+                    if(sDetalView.indexOf("CC") >= 0){
+                      _itemCreate.setVisible(false);
+                      _itemDelete.setVisible(false);
+                      _pageControl.byId("IMIT--totalAmount").setVisible(false);
+                    }
+            
+                    if(sDetalView.indexOf("IG") >= 0){
+                      _itemCreate.setVisible(false);
+                      _itemDelete.setVisible(false);
+                      _pageControl.byId("IMIT--totalAmount").setVisible(false);
+                    }
+            
+                    if(sDetalView.indexOf("EX") >= 0){
+                      _itemCreate.setVisible(false);
+                      _itemDelete.setVisible(false);
+                      _pageControl.byId("IMIT--totalAmount").setVisible(false);
+                      _itemDiv.setVisible(true);
+                      if(_chkPgb){
+                        _editButton.setVisible(false);
+                        _postCancleButton.setVisible(true);
+                      }
+                    }
+            
+                    //계약 완료 상태시에는 수정 삭제 불가능
+                    if(_chkReq){
+                      _editButton.setVisible(false);
+                    }
+            
+                    //납품 완료 상태시에는 수정 삭제 불가능
+                    if(sDetalView.indexOf("IM") < 0 && _chkBlc){
+                      _editButton.setVisible(false);
+                    }
+            
+                    if(_object.ChkFollow){
+                      _itemCreate.setVisible(false);
+                      _itemDelete.setVisible(false);
+                      _deleteButton.setVisible(false);
+                    }
+                    that.getView().setBusy(false); // 처리 완료 후 setBusy 상태 해제
+                });
+            }
+        }, 100); // 100 밀리초마다 체크
+
+        that.getView().setBusy(false);
+      },
+
+      getRowData: async function () {
+        var self = this;
+        var oView = self.getView();
+        var oOdataModel = oView.getModel(sBindModel_iDs);
+        var aFilter = [];
+        aFilter.push(new Filter("ParentUUID", "EQ", sUuid));
+        var sSorter = [];
+        sSorter.push(new Sorter("Itmno", false));// true > asc, false > desc,
+
+        await oOdataModel.read("/" + sBindModel_iEn, {
+          filters: aFilter,
+          sorters: sSorter,
+          success: self._handleModelReadSuccess.bind(self),
+          error: self._handleModelReadError.bind(self),
+        });
+      },
+
+      _fetchAndSetEmptyDataStructure: function () {
+        var self = this;
+        var sSet = "/" + sBindModel_hEn2;
+        self.getView().getModel().read(sSet, {
+            success: self._handleModelReadSuccess.bind(self),
+            error: self._handleModelReadError.bind(self),
+          });
+      },
+
+      _referenceCreate: async function () {
+        var self = this;
+        var oView = self.getView();
+        var oOdataModel = oView.getModel(sBindModel_iDs);
+        var aFilter = [];
+        var aFilterItem = [];
+        var sSet;
+
+        //수입계약 참조 item filter setting
+        if(sDetalView.indexOf("IM") >= 0){
+          if(sDetalView === "IM04"){
+            sBindModel_iEn_Ref = "YI_ASIM0022N";
+            var sEbeln = sPath.split("'")[1];
+            aFilter.push(new Filter("Ebeln", "EQ", sEbeln));
+            sSet = sPath.split("|");
+            sSet.forEach(function (item) {
+              aFilter.push(new Filter("Ebelp", "EQ", item.split("'")[3]));
+            });
+            await oOdataModel.read("/" + sBindModel_iEn_Ref, {
+              filters: aFilter,
+              success: self._handleModelReadSuccess.bind(self),
+              error: self._handleModelReadError.bind(self),
+            });
+          } else {
+            sSet = sPath.split("'")[1];
+            aFilter.push(new Filter("ParentUUID", "EQ", sSet));
+            
+            await oOdataModel.read("/" + sBindModel_iEn, {
+              filters: aFilter,
+              success: self._handleModelReadSuccess.bind(self),
+              error: self._handleModelReadError.bind(self),
+            });
+          }
+       
+
+        //BL생성 item filter setting
+        }else if(sDetalView.indexOf("BL") >= 0){
+          sPathList.Gewei = "KG"
+          
+          var aFilterOr = [];
+          var sSorter = [];
+          sSet = sPath.split("|");
+          sSet.forEach(function (item) {
+            aFilterOr.push(new Filter("Uuid", "EQ", item.split("'")[1]));
+          });
+          
+          var aFilters = new Filter({ filters: aFilterOr, and: false});
+          sSorter.push(new Sorter("Itmno", false));
+          sBindModel_iEn_Ref = "YI_ASIM0042N";
+          
+          await oOdataModel.read("/" + sBindModel_iEn_Ref, {
+            filters: [aFilters],
+            sorters: sSorter,
+            success: self._handleModelReadSuccess.bind(self),
+            error: self._handleModelReadError.bind(self),
+          });
+          
+        //IV생성 item filter setting
+        }else if(sDetalView.indexOf("IV") >= 0){
+
+          var aFilterOr = [];
+          sSet = sPath.split("|");
+          sSet.forEach(function (item) {
+            aFilterOr.push(new Filter("Uuid", "EQ", item.split("'")[1]));
+          });
+          
+          var aFilters = new Filter({ filters: aFilterOr, and: false});
+          
+          if(sBindModel_rDs === "IV01PopupService"){
+            sBindModel_iEn_Ref = "YI_ASIM0062N";
+          }else if(sBindModel_rDs === "IV02PopupService"){
+            sBindModel_iEn_Ref = "YI_ASIM0063N";
+          }
+
+          await oOdataModel.read("/" + sBindModel_iEn_Ref, {
+            filters: [aFilters],
+            success: self._handleModelReadSuccess.bind(self),
+            error: self._handleModelReadError.bind(self),
+          });
+
+        //통관예정생성 item filter setting
+        }else if(sDetalView.indexOf("EC") >= 0){
+
+          var aFilterOr = [];
+          sSet = sPath.split("|");
+          sSet.forEach(function (item) {
+            aFilterOr.push(new Filter("Uuid", "EQ", item.split("'")[1]));
+          });
+          
+          var aFilters = new Filter({ filters: aFilterOr, and: false});
+          sBindModel_iEn_Ref = "YI_ASIM0202N";
+
+          await oOdataModel.read("/" + sBindModel_iEn_Ref, {
+            filters: [aFilters],
+            success: self._handleModelReadSuccess.bind(self),
+            error: self._handleModelReadError.bind(self),
+          });
+
+        //통관생성 item filter setting
+        }else if(sDetalView.indexOf("CC") >= 0){
+
+          var aFilterOr = [];
+          var sRefdiv;
+          sSet = sPath.split("|");
+          sSet.forEach(function (item) {
+            aFilterOr.push(new Filter("Uuid", "EQ", item.split("'")[3]));
+            sRefdiv = item.split("'")[1];
+          });
+
+          if(sRefdiv === "BL"){
+            sBindModel_iEn_Ref = "YI_ASIM0083N";
+          }else if(sRefdiv === "EC"){
+            sBindModel_iEn_Ref = "YI_ASIM0084N";
+          }
+          
+          var aFilters = new Filter({ filters: aFilterOr, and: false});
+
+          await oOdataModel.read("/" + sBindModel_iEn_Ref, {
+            filters: [aFilters],
+            success: self._handleModelReadSuccess.bind(self),
+            error: self._handleModelReadError.bind(self),
+          });
+
+        
+        //수입입고 생성  item filter setting
+        }else if(sDetalView.indexOf("IG") >= 0){
+
+          var aFilterOr = [];
+          sSet = sPath.split("|");
+          sSet.forEach(function (item) {
+            aFilterOr.push(new Filter("Uuid", "EQ", item.split("'")[1]));
+          });
+
+            sBindModel_iEn_Ref = "YI_ASIM0102N";
+
+          var aFilters = new Filter({ filters: aFilterOr, and: false});
+
+          await oOdataModel.read("/" + sBindModel_iEn_Ref, {
+            filters: [aFilters],
+            success: self._handleModelReadSuccess.bind(self),
+            error: self._handleModelReadError.bind(self),
+          });
+
+        
+        //부대비 생성  item filter setting
+      }else if(sDetalView.indexOf("EX") >= 0){
+
+        var aFilterOr = [];
+        sSet = sPath.split("|");
+        var aFilters;
+        var sSorter = [];
+
+        if(sDetalView === "EX01"){
+          sBindModel_iEn_Ref = "YI_ASIM0142N";
+        }else if(sDetalView === "EX02"){
+          sBindModel_iEn_Ref = "YI_ASIM0143N";
+        }else if(sDetalView === "EX03"){
+          sBindModel_iEn_Ref = "YI_ASIM0144N";
+        }else if(sDetalView === "EX04"){
+          sBindModel_iEn_Ref = "YI_ASIM0145N";
+        } 
+
+        //품목참조
+        if(sDetalView.indexOf("EX") >= 0 && sBindModel_rDs === "EX00PopupService"){
+          sSet.forEach(function (item) {
+            aFilterOr.push(new Filter("Uuid", "EQ", item.split("'")[1]));
+          });
+          aFilters = new Filter({ filters: aFilterOr, and: false});
+          await oOdataModel.read("/" + sBindModel_iEn_Ref, {
+            filters: [aFilters],
+            success: self._handleModelReadSuccess.bind(self),
+            error: self._handleModelReadError.bind(self)
+          });  
+        //해더참조
+        }else{
+          var sParentUUID = sSet[0].split("'")[1];
+          console.log("sParentUUID:"+sParentUUID);
+          aFilterOr.push(new Filter("ParentUUID", "EQ", sParentUUID));
+          sSorter.push(new Sorter("Feenp", false));
+          await oOdataModel.read("/"+sBindModel_iEn_Ref, {
+            filters: aFilterOr,
+            sorters: sSorter,
+            success: self._handleModelReadSuccess.bind(self),
+            error: self._handleModelReadError.bind(self)
+          });
+        }
+          
+      }
+      
+      
+    },
+
+      _handleModelReadSuccess: async function (oData) {
+        var self = this;
+        var oModelData = [];
+        var to_Item = new JSONModel();
+        var vTotalAmount = 0;
+        await this.sleep(2000);
+        if(sDetalView.indexOf("IV") >= 0){
+          oIvItem = oData;
+          // 선택된 아이템들의 금액 합.
+          oIvItem.results.forEach((item, idx) => {
+            var vIvwra = Number(item.Ivwra);
+            vTotalAmount += vIvwra;
+          });
+
+          //헤더 금액 필드에 반영 Rmwwr
+          var sBindPath = self.getView().getBindingContext().sDeepPath.split('/')[1];
+          self.getView().getModel().oData[sBindPath].Rmwwr = vTotalAmount.toString();
+          self.getView().getModel().refresh();
+        }
+
+        if(sDetalView.indexOf("EX") >= 0){
+          oExItem = oData;
+          // 선택된 아이템들의 금액 합.
+          oExItem.results.forEach((item, idx) => {
+            var vNetwrFees = Number(item.NetwrFees);
+            vTotalAmount += vNetwrFees;
+          });
+
+          // 2024/2/6 비활성화
+          // 헤더 금액 필드에 반영 Rmwwr
+          // var sBindPath = self.getView().getBindingContext().sDeepPath.split('/')[1];
+          // var oRmwwrFees = self.getView().getModel().oData[sBindPath].RmwwrFees
+          // // self.getView().getModel().oData[sBindPath].RmwwrFees = vTotalAmount.toString();
+          // self.getView().getModel().oData[sBindPath].RmwwrFees = oRmwwrFees;
+          // self.getView().getModel().refresh();
+        }
+
+        //통관 예정 
+        if(sDetalView.indexOf("EC") >= 0){
+          oData.results.forEach((item) => {
+            item.Quacd = 'A'
+          })
+        }
+
+        // if(sDetalView.indexOf("CC") >= 0){
+        //   //헤더 금액 필드에 반영 Rmwwr
+        //   var sBindPath = self.getView().getBindingContext().sDeepPath.split('/')[1];
+        //   self.getView().getModel().oData[sBindPath].Ccwaek = 'KRW';
+        //   self.getView().getModel().refresh();
+        // }
+
+
+        if (sUuid !== "") {
+          for (var i = 0; i < oData.results.length; i++) {
+            var oEmptyData = self._getEmptyDataStructure(oData.results[i]);
+            if (oEmptyData) {
+              oModelData.push(oEmptyData);
+            }
+            to_Item.setData(oModelData);
+          }
+        } else {
+          if (oData.results && oData.results.length > 0) {
+            if(sPath === "new"){
+              var oEmptyData = self._getEmptyDataStructure(oData.results[0]);
+              if (oEmptyData) {
+                oModelData.push(oEmptyData);
+              }
+            }else{
+              oData.results.forEach(function (item) {
+                item.Uuid = "";
+                oModelData.push(item);
+              });
+            }
+          }
+          to_Item.setData(oModelData);
+        }
+        self.getView().setModel(to_Item, "to_Item");
+      },
+
+      _onFieldSetRead: function (sPostView) {
+        var self = this;
+        var oView = self.getView();
+        var oOdataModel = oView.getModel("viewManage");
+        var aFilter = [];
+        aFilter.push(new Filter("Progid", "EQ", sPostView));
+        var sSorter = [];
+        sSorter.push(new Sorter("Viewtp", true));
+        sSorter.push(new Sorter("Viewob", false));
+
+        oOdataModel.read("/YI_ASIM0000C", {
+          filters: aFilter,
+          sorters: sSorter,
+          success: function (oResults) {
+            oDataView = oResults.results;
+            for (var i = 1; i <= 7; i++) {
+              self
+                .getView()
+                .byId("Section" + i)
+                .destroyBlocks();
+            }
+            var oSR = oDataView.reduce(function (total, item) {
+              self._matchForm(item);
+              return total;
+            }, {});
+          },
+        });
+
+      },
+
+      _matchForm: async function (item) {
+        var self = this;
+        var vViewtp = item.Viewtp;
+
+        await Fragment.load({
+          id: item.Viewid,
+          name: "asim.view.CommonFragments." + item.Viewid,
+          controller: self,
+        }).then(function (oFragment) {
+          // oFragment is the loaded fragment
+          // Attach it to a certain view element, e.g., a block
+          self.getView().byId("Section" + item.Viewob).addBlock(oFragment);
+          self.getView().byId("Section" + item.Viewob + "_title").setTitle(item.Viewnm);
+
+          if (vViewtp === "G") {
+            sStList.push(item.Viewid);
+          }else if (vViewtp === "B" && sEditMode === "create") {
+            self._editModeFieldSetting(item, sEditMode);
+          }
+        });
+
+        //self._bindElement();
+      },
+      
+        _bindElement: async function () {
+          var self = this;
+          var oView = self.getView();
+          var oModel = oView.getModel();
+          var isEditable = sEditMode === "create";
+
+          if (isEditable) {
+            oModel.resetChanges();
+            oView.unbindElement();
+            self.oContext = oModel.createEntry(sBindModel_hEn, {
+              properties: sPathList,
+              success: function (e) {
+                console.log("Entry created successfully",e);
+              },
+              error: function (e) {
+                console.log("Error creating entry");
+              },
+            });
+            oView.setBindingContext(self.oContext);
+            oView.setBusy(false);
+          } else {
+            oModel.resetChanges();
+            oView.unbindElement();
+            oView.bindElement({
+              path: sPath,
+              events: {
+                dataRequested: function () {
+                  oView.setBusy(true);
+                },
+                dataReceived: function () {
+                  oView.setBusy(false);
+                },
+              },
+            });
+            oView.setBusy(false);
+          }
+          await self.waitForBindingContext(self.getView()).then((oBindingContext) => {
+            _bindingContext = oBindingContext;
+          });
+          await self.setDetailTitle();
+        },
+
+      _editModeFieldSetting: async function (item, sParam) {
+        var oSplit_A,
+            oSplit_C,
+            oSplit_U,
+            oSplit_N,
+            oSplit_S,
+            oFieldList = [];
+
+        var self = this;
+
+        if (sParam === "cancel" || sParam === "save") {
+          if (item.Viewtp === "B") {
+            var oSmartForm = Fragment.byId(
+              item.Viewid,
+              item.Viewid,
+              "Form"
+            );
+            var oSmartFields = oSmartForm.getSmartFields();
+            oSmartForm.setEditable(false);
+            for (var i = 0; i < oSmartFields.length; i++) {
+              var oField = oSmartFields[i];
+              if (!oField.getUomEditable()) {
+                oField.setUomEnabled(true);
+              }
+            }
+            if(sDetalView.indexOf("IM") < 0 && sDetalView.indexOf("EX") < 0 ){
+              //구매문서번호 임시 활성화
+              sap.ui.getCore().byId("BLIF--Ebeln").setEnabled(true);
+              sap.ui.getCore().byId("BLIF--Ebeln").setEditable(false);
+            }
+          } else if (item.Viewtp === "G") {
+            var oSmartTable_edit = Fragment.byId(item.Viewid,"smartTable_edit","Table");
+            oSmartTable_edit.setEditable(false);
+          }
+        } else {
+          if (item.Viewid && item.Viewtp === "B") {
+            oSplit_A = item.Fieldall.split("|");
+            oSplit_C = item.Fieldcre.split("|");
+            oSplit_U = item.Fieldupd.split("|");
+            oSplit_S = item.Fieldseq.split("|");
+
+            oSplit_A.forEach(function (itemB) {
+              if (!oSplit_C.includes(itemB) && sParam === "create") {
+                oFieldList.push(itemB);
+              }
+            });
+
+          var _object;
+          await self.waitForBindingContext(self.getView()).then((oBindingContext) => {
+            _bindingContext = oBindingContext;
+            _object = _bindingContext.getObject();
+          });
+          var oChkFollow = _object.ChkFollow;
+          oSplit_A.forEach(function (itemB) {
+            if (!oSplit_U.includes(itemB) && sParam === "update" && !oChkFollow) {
+              oFieldList.push(itemB);
+            } else if (!oSplit_S.includes(itemB) && sParam === "update" && oChkFollow){
+              oFieldList.push(itemB);
+            }
+          });
+
+            var oSmartForm = Fragment.byId(item.Viewid,item.Viewid,"Form");
+            var oSmartFields = oSmartForm.getSmartFields();
+            oSmartForm.setEditable(true);
+
+            for (var i = 0; i < oSmartFields.length; i++) {
+              var oField = oSmartFields[i];
+              var sFullFieldName = oField.getId(); // Get ID of smartfield
+              var sFieldName = sFullFieldName.split("--").pop();
+              var oInputField = sFullFieldName+"-input";
+              
+              if (oFieldList.includes(sFieldName)) {
+                oField.setEnabled(false);
+                oField.setUomEnabled(false);
+              }
+            }
+          }
+          if (item.Viewtp === "G") {
+            var oSmartTable_edit = Fragment.byId(item.Viewid,"smartTable_edit","Table");
+            var oTableData = this.getView().getModel("to_Item").getData();
+            var oTableModel = this.getView().getModel("to_Item");
+            oSmartTable_edit.setEditable(true);
+
+            oSplit_N = item.Fieldnum.split("|");
+            oSplit_N.forEach(function (itemN) {
+              oFieldList.push(itemN);
+              console.log(oFieldList)
+            });
+            if(oTableData){
+              oTableData.forEach(function(oItem) {
+                oSplit_N.forEach(function(sField) {
+                    // oItem 객체 내에 sField 필드가 있는지 확인
+                    if (oItem.hasOwnProperty(sField)) {
+                        let formattedValue = oCurrencyFormat.format(oItem[sField], oItem.Waers).trim();
+                        oItem[sField] = formattedValue.replace(/\s+\w+$/, ''); // 공백 뒤의 글자들 제거
+                    }
+                });
+              });
+            }
+            oTableModel.refresh();
+          }
+          
+        }
+      },
+      /* 신규 및 수정 버튼 클릭시*/
+      toggleEditMode: async function (sParam) {
+
+        var self = this;
+        var _pageControl, _editButton, _itemCreate, _itemDelete, _itemDiv, _postCancleButton;
+        _pageControl = sap.ui.getCore(); 
+        _editButton = this.getView().byId("oEditButton");
+        _itemCreate = _pageControl.byId("IMIT--createBtn");
+        _itemDelete = _pageControl.byId("IMIT--deleteBtn");
+        _itemDiv = _pageControl.byId("IMIT--divBtn");
+        _postCancleButton = this.getView().byId("oPostCancleButton");
+        
+        await sStList.forEach(async function (sId) {
+          
+         
+          var oSmartTable_edit = Fragment.byId(sId, "smartTable_edit");
+          var oSmartTable_view = Fragment.byId(sId, "smartTable_view");
+          var oObjectPage_edit = self.getView().byId("oEditButton")
+          var oObjectPage_delete = self.getView().byId("oDeleteButton")
+          var oOdataModel = self.getView().getModel("to_Item");
+          await oSmartTable_edit.rebindTable();
+          var oObjectPage = self.getView().byId("ObjectPageLayout"),
+            bCurrentShowFooterState = oObjectPage.getShowFooter();
+          if (sParam === "update") {
+            if (!bCurrentShowFooterState) {
+
+              //IV
+              if(sDetalView.indexOf("IV") >= 0){
+                  _itemCreate.setEnabled(false);
+                  _itemDelete.setEnabled(false);
+                  _itemDiv.setVisible(false);
+                  oObjectPage.setShowFooter(true);
+                  oObjectPage_edit.setVisible(false);
+                  oObjectPage_delete.setVisible(true);
+                  oSmartTable_edit.setVisible(true);
+                  oSmartTable_view.setVisible(false);
+                  self.getView().setBusy(false);
+              } 
+
+              // if(sDetalView.indexOf("EX") >= 0){
+              //   _postCancleButton.setVisible(true);
+              // } 
+
+              oObjectPage.setShowFooter(true);
+              oObjectPage_edit.setVisible(false);
+              oObjectPage_delete.setVisible(true);
+              oSmartTable_edit.setVisible(true);
+              oSmartTable_view.setVisible(false);
+              self.getView().setBusy(false);
+
+         
+
+              if(_bindingContext.getObject('ChkFollow')){
+                oObjectPage_delete.setVisible(false);
+              }
+
+
+            } 
+          }
+  
+          if (sParam === "cancel" && bCurrentShowFooterState) {
+            oObjectPage.setShowFooter(false);
+            oObjectPage_edit.setVisible(true);
+            oObjectPage_delete.setVisible(false);
+            _postCancleButton.setVisible(false);
+            oSmartTable_edit.setVisible(false);
+            oSmartTable_view.setVisible(true);
+            self.getView().setBusy(false);
+          }
+
+          if (sParam === "save" && bCurrentShowFooterState) {
+            oObjectPage.setShowFooter(false);
+            oObjectPage_edit.setVisible(true);
+            oObjectPage_delete.setVisible(false);
+            _postCancleButton.setVisible(false);
+            oSmartTable_edit.setVisible(false);
+            oSmartTable_view.setVisible(true);
+            self.getView().setBusy(false);
+          }
+
+          if (sParam === "fail" && bCurrentShowFooterState) {
+            oObjectPage.setShowFooter(true);
+            oObjectPage_edit.setVisible(false);
+            oObjectPage_delete.setVisible(false);
+            _postCancleButton.setVisible(false);
+            oSmartTable_edit.setVisible(true);
+            oSmartTable_view.setVisible(false);
+            self.getView().setBusy(false);
+          }
+  
+          oDataView.forEach(function (item) {
+            self._editModeFieldSetting(item, sParam);
+          });
+        });
+
+       
+
+      },
+
+      onPressCreate: function (Viewid) {
+
+        var self = this;
+        var oModel = self.getView().getModel("to_Item");
+
+        //수입 계약 발주정보-총금액 화폐 단위 
+        var oNetwr = sap.ui.getCore().byId("BJIF--Netwr-sfDisp").getValue();
+        // oModel의 존재 여부 확인
+        if (!oModel) {
+          oModel = new sap.ui.model.json.JSONModel([]); // 새로운 JSONModel을 생성
+          self.getView().setModel(oModel, "to_Item");
+        }
+
+        var oData = oModel.getData();
+
+        // 데이터가 없거나 정의되지 않은 경우 빈 배열로 초기화
+        if (!oData || !Array.isArray(oData)) {
+          oData = [];
+        }
+
+        //총금액 화폐단위 품목 정보에 매핑
+        switch(oNetwr){
+          case undefined :
+            this.oCurrency = '';
+            break;
+            default :
+            this.oCurrency = oNetwr;
+            break;
+        }
+
+        if(sDetalView.indexOf("IM") >= 0){
+          oData.push({
+            Peinh : '1',
+            Waers :  this.oCurrency
+          });
+        }
+
+        if(sDetalView.indexOf("BL") >= 0){
+          oData.push({
+            Blpnh : '1',
+            Waers :  this.oCurrency,
+            Zdc1_p : '0',
+            Zdc2_p : '1'
+            
+          });
+        }
+
+        // if(sDetalView.indexOf("EC") >= 0){
+        //   oData.push({
+        //     Quacd : 'A'
+        //   });
+        // }
+
+       
+
+        oModel.setData(oData);
+        Fragment.byId(Viewid, "smartTable_edit").getTable().setModel(oModel);
+        
+        self.getView().setBusy(false);
+
+      },
+
+      //헤더 삭제 시 
+      onDelete: function () {
+
+        var self = this;
+        var oView = self.getView(),
+        oOdataModel = oView.getModel(sBindModel_hDs),
+        aCallUpdateArr = [],
+        odata = {};
+        odata.Loekz = "X";
+        
+        if(sDetalView.indexOf("BL") >= 0){
+          var parts = sPath.split("guid'");
+          var uuid = parts[1].split("'")[0];
+          var oParam = { Uuid : uuid };
+          oOdataModel.callFunction('/delete_order', {
+            method: "POST",
+            urlParameters: oParam,
+            success: async function(oData, oResponse) {
+              MessageBoxUtil.showMessage("삭제되었습니다.");
+              self.getOwnerComponent().getRouter().navTo(sDetalView);
+              self.getView().setBusy(false);
+            },
+            error: function(oError) {
+              console.log(oError);
+            }
+          })
+        } else if (sDetalView.indexOf("EX") >= 0 || sDetalView.indexOf("IV") >= 0 ) {
+          var parts = sPath.split("guid'");
+          var uuid = parts[1].split("'")[0];
+          var oParam = { Uuid : uuid };
+          oOdataModel.callFunction('/delete_invoice', {
+            method: "POST",
+            urlParameters: oParam,
+            success: async function(oData, oResponse) {
+              var oNavAddress = sDetalView.substr(0, 2) + '01';
+              MessageBoxUtil.showMessage("삭제되었습니다.");
+              self.getOwnerComponent().getRouter().navTo(oNavAddress);
+              self.getView().setBusy(false);
+            },
+            error: function(oError) {
+              console.log(oError);
+            }
+          })
+        } else if (sDetalView.indexOf("IM") >= 0 || sDetalView.indexOf("EC") >= 0 || sDetalView.indexOf("CC") >= 0 || sDetalView.indexOf("IG") >= 0) {
+          var parts = sPath.split("guid'");
+          var uuid = parts[1].split("'")[0];
+          var oParam = { Uuid : uuid };
+          oOdataModel.callFunction('/delete_contract', {
+            method: "POST",
+            urlParameters: oParam,
+            success: async function(oData, oResponse) {
+              self.getView().setBusy(false);
+              MessageBoxUtil.showMessage("삭제되었습니다.");
+              var oNavAddress = sDetalView.substr(0, 2) + '01';
+              self.getOwnerComponent().getRouter().navTo(oNavAddress);
+              self.getView().setBusy(false);
+
+            },
+            error: function(oError) {
+              console.log(oError);
+            }
+          })
+        } else {
+          aCallUpdateArr.push(self._getODataUpdate(oOdataModel, "/"+sBindModel_hEn+"(guid'"+ sUuid +"')", odata));
+          var aFilter = [];
+          var itemUUID = [];
+          aFilter.push(new Filter("ParentUUID", "EQ", sUuid));
+          var aItemsToDelete = [];
+          var aCallDeleteArr = [];
+          var oItemModel = oView.getModel(sBindModel_iDs);
+          oItemModel.read("/"+ sBindModel_iEn,{
+            filters : aFilter,
+            success : function(e){
+              e.results.forEach(function(itemPath){
+                itemUUID.push("/" + sBindModel_iEn + "(guid'" + itemPath.Uuid + "')")
+              })
+              itemUUID.forEach(function(sPath) {
+                aCallDeleteArr.push(self._getODataUpdate(oItemModel, sPath, odata));
+              });
+              console.log(itemUUID);
+            }
+          })
+          $.when.apply($, aCallUpdateArr).done(function(aReturn){
+            $.when.apply($, aCallDeleteArr).done(function(aReturn){
+              MessageBoxUtil.showMessage("삭제되었습니다.");
+              window.history.go(-1);
+              // self.getOwnerComponent().getRouter().navTo(sDetalView);
+              self.getView().setBusy(false);
+            }.bind(self));
+          }.bind(self));
+        }
+
+      
+
+      },
+
+      //품목 삭제 버튼 클릭
+      onPressDelete: function(Viewid) {
+        var self = this,
+            oView = self.getView(),
+            oModel = oView.getModel("to_Item"),
+            oData = oModel.getData(),
+            oTable = sap.ui.getCore().byId(Viewid+"--smartTable_edit").getTable(),
+            aSelectedIndices = oTable.getSelectedIndices(),
+            oOdataModel = oView.getModel(sBindModel_iDs),
+            aItemsToDelete = [];
+    
+        // 삭제하려는 항목의 수와 전체 항목의 수를 비교합니다.
+        if (aSelectedIndices.length >= oData.length) {
+            sap.m.MessageBox.error("최소 한 개의 데이터는 남겨둬야 합니다.");
+            
+            oView.setBusy(false);
+            return;
+        }
+    
+        // 선택한 행의 인덱스를 반대로 정렬 (삭제 시 인덱스 문제 방지)
+        aSelectedIndices.sort(function(a, b) {
+            return b - a;
+        });
+    
+        // 선택한 인덱스를 순회하며 처리
+        aSelectedIndices.forEach(function(iIndex) {
+            var oContext = oTable.getContextByIndex(iIndex),
+                oRow = oContext.getObject(),
+                sPath = oContext.getPath().split("/").pop(); // 해당 항목의 경로를 가져옵니다.
+    
+            if (oRow.Uuid) {
+                // DB에 존재하는 항목일 경우
+                aItemsToDelete.push("/" + sBindModel_iEn + "(guid'" + oRow.Uuid + "')");
+                var oTotalModel = self.getView().getModel("totalModel");
+                var oNetwr = sap.ui.getCore().byId("BJIF--Netwr-sfDisp").getValue();
+                oOriginalTotal = sap.ui.getCore().byId("BJIF--Netwr").getValue();
+                oTotalModel.setProperty("/totalAmount", oCurrencyFormat.format(oOriginalTotal - oRow.Reqwr) + ' ' + oNetwr);
+                oTotalModel.refresh();
+            }
+            // 바인딩 된 데이터에서 항목을 제거 (DB에 존재하든 그렇지 않든 동일한 방식으로 처리)
+            oData.splice(sPath, 1);
+        });
+    
+        // 모델에 변경된 데이터를 반영
+        oModel.setData(oData);
+        oModel.refresh();
+        oView.setBusy(false);
+        // '확인' 버튼의 이벤트 핸들러에서 `aItemsToDelete` 배열의 항목을 DB에서 삭제
+        this.aItemsToDelete = aItemsToDelete;
+        this.Viewid = Viewid;
+      },
+
+      onPressPostCancle : function(Viewid) {
+        var self = this,
+           oView = self.getView(),
+           oOdataModel = oView.getModel(sBindModel_hDs);
+        var parts = sPath.split("guid'");
+        var uuid = parts[1].split("'")[0];
+        var oParam = { Uuid : uuid };
+           oOdataModel.callFunction('/delete_invoice', {
+             method: "POST",
+             urlParameters: oParam,
+             success: async function(oData, oResponse) {
+               self.getView().setBusy(false);
+               MessageBox.show("전기취소되었습니다.", {
+                 actions: ["확인", sap.m.MessageBox.Action.CANCEL],
+                 styleClass: "sapUiSizeCompact",
+                 onClose: function(sAction) {
+                   if(sAction === "확인"){
+                     self.onNavBack();
+                     
+                   }
+                 }.bind(self)
+               });
+             },
+             error: function(oError) {
+               console.log(oError);
+             }})
+      },
+    
+    
+    
+      //품목에서 삭제할 아이템이 있으면 삭제 
+      onConfirmDelete: function() {
+        var self = this,
+            oView = self.getView(),
+            oOdataModel = oView.getModel(sBindModel_iDs),
+            aCallDeleteArr = [];
+        if(this.aItemsToDelete.length > 0){
+
+          // `aItemsToDelete` 배열의 항목을 순회하며 DB에서 삭제
+          this.aItemsToDelete.forEach(function(sPath) {
+            aCallDeleteArr.push(self._getODataDelete(oOdataModel, sPath));
+          });
+          
+          $.when.apply($, aCallDeleteArr).done(function(aReturn) {
+            // Message.show("품목이 삭제되었습니다.");
+            self.onPressReplace(this.Viewid);
+            self.getView().setBusy(false);
+            aCallDeleteArr = [];
+            this.aItemsToDelete = [];
+          }.bind(self));
+        };
+        self.getView().setBusy(false);
+      },
+
+      onInitialise: function (oEvent) {
+        var self = this;
+        var oModel = self.getOwnerComponent().getModel(sBindModel_iDs);
+        var oTable = oEvent.getSource().getTable();
+        var aColumns = oTable.getColumns();
+        oTable.setModel(oModel);
+
+        aColumns.forEach((column) => {
+          var sPath = "to_Item>" + column.data("p13nData").columnKey;
+          var sUnitPath = "to_Item>" + column.data("p13nData").unit;
+          var displayControl = column.getTemplate().getDisplay();
+          var editControl = column.getTemplate().getEdit();
+          editControl.bindValue(sPath);
+
+          if (displayControl.getMetadata().getName() === "sap.m.Text") {
+          	displayControl.bindText(sPath);
+          }
+          else if (
+          	displayControl.getMetadata().getName() === "sap.m.HBox" ){
+            displayControl.getAggregation('items')[0].bindText(sPath)
+            displayControl.getAggregation('items')[1].bindText(sUnitPath)
+          }  
+        });
+
+        //필드 너비 조절 로직
+        aColumns.forEach(aColumns => {
+          if (aColumns.getLabel().getText() === "자재명") {
+              aColumns.setWidth("300px");
+          }
+        });
+      },
+
+      //CRUD 처리 시 그리드 데이터 새로고침
+      onPressReplace: async function (Viewid) {
+        var self = this;
+       
+        await self.getRowData();
+        var oTable_edit = sap.ui.getCore().byId(Viewid+"--smartTable_edit");
+        var oTable_view = sap.ui.getCore().byId(Viewid+"--smartTable_view");
+        oTable_edit.rebindTable();
+        oTable_view.rebindTable();
+        self.getView().getModel(sBindModel_hDs).refresh();
+        
+        //Form 데이터 새로고침
+        var oModel = self.getView().getModel();
+        var oView = this.getView();
+        // findAggregatedObjects를 사용하여 SmartField 컨트롤들을 찾습니다.
+        var aSmartForms = oView.findAggregatedObjects(true, function(oControl) {
+            return oControl instanceof sap.ui.comp.smartform.SmartForm;
+        });
+        
+        aSmartForms.forEach(function(aSmartForm) {
+          // console.log(aSmartForms);
+          aSmartForm.getModel().refresh(true);
+        });
+
+        //헤더 문서 번호 업데이트
+        self.setDetailTitle();
+
+      },
+
+      _handleModelReadError: function () {
+        MessageBox.show("oData fetching failed");
+      },
+      _getEmptyDataStructure: function (data) {
+        var oEmptyData = Object.assign({}, data);
+        for (var prop in oEmptyData) {
+          if (oEmptyData.hasOwnProperty(prop)) {
+            if (sUuid === "") {
+              oEmptyData[prop] = "";
+              oEmptyData.Peinh = "1";
+            }
+          }
+        }
+        return oEmptyData;
+      },
+
+
+      //버튼별 메시지
+      _buttonAction: function(paramA,paramV){
+
+        var sMsg;
+        var self = this;
+
+        if(paramA === "bfSave"){//pressSave
+          sMsg = "저장하시겠습니까?";
+        }else if(paramA === "bfSave2"){//pressSave
+          sMsg = "선택한 품목이 없습니다. 그래도 저장하시겠습니까?";
+        }else if(paramA === "bfItemSave"){//onPressCreate
+          sMsg = "품목을 생성하시겠습니까?";
+        }else if(paramA === "bfDelete"){//onDelete
+          sMsg = "삭제하시겠습니까?";
+        }else if(paramA === "bfItemDelete"){//onPressDelete
+          sMsg = "품목을 삭제하시겠습니까?";
+        }else if(paramA === "bfCancel"){//handleCancelBtnPress
+          sMsg = "취소하시겠습니까?";
+        }else if(paramA === "bfCancel2"){//_prePageMove
+          sMsg = "신규 문서 생성을 취소하시겠습니까?";
+        }else if(paramA === "bfPostCancle"){//handleCancelPost
+          sMsg = "전기를 취소하시겠습니까?";
+        }else if(paramA === "bfEdit"){//toggleEditMode
+          var iModel = this.getView().getModel("to_Item");
+          oOriginalTotal = sap.ui.getCore().byId("BJIF--Netwr").getValue();
+          oOriginalData = JSON.parse(JSON.stringify(iModel.getData()));
+          sMsg = "수정하시겠습니까?";
+        }
+
+        MessageBox.confirm(sMsg, {
+          actions: ["확인", sap.m.MessageBox.Action.CANCEL],
+          styleClass: "sapUiSizeCompact",
+          onClose: function(sAction) {
+            if(sAction === "확인"){
+              self._MsgReturn(paramA,paramV);
+            }
+          }.bind(self)
+        });
+      },
+
+      //버튼별 실행함수
+      _MsgReturn: function (paramA,paramV) {
+        
+        var sVal;
+        var self = this;
+        if(paramV){
+          sVal = paramV.split('|');
+        }
+
+        if(! self._Validation(paramA,paramV)){
+          return;
+        }
+
+        self.getView().setBusy(true);
+
+        if(paramA === "bfSave"){//pressSave
+          self.pressSave('O');//param>>item여부
+        }else if(paramA === "bfSave2"){//pressSave
+          self.pressSave('X');//param>>item여부
+        }else if(paramA === "bfItemSave"){//onPressCreate
+          self.onPressCreate(sVal[0]);//Viewid
+        }else if(paramA === "bfDelete"){//onDelete
+          self.onDelete();//Viewid
+        }else if(paramA === "bfItemDelete"){//onPressDelete
+          self.onPressDelete(sVal[0]);//Viewid
+        }else if(paramA === "bfPostCancle"){//onPressPostCancle
+          self.onPressPostCancle(sVal[0]);//Viewid
+        }else if(paramA === "bfCancel"){//handleCancelBtnPress
+          self.handleCancelBtnPress();
+        }else if(paramA === "bfCancel2"){//_prePageMove
+          self._prePageMove();
+        }else if(paramA === "bfEdit"){//toggleEditMode
+          self.toggleEditMode(sVal[0]);//bfEdit
+        }
+
+      },
+
+      _prePageMove: function () {
+        var self = this;
+        self.getOwnerComponent().getRouter().navTo(sDetalView);
+        self.getView().setBusy(false);
+      },
+      
+
+      //벨리데이션체크
+      _Validation: function (paramA,paramV) {
+
+        var self = this;
+        var sVal;
+        if(paramV){
+          sVal = paramV.split('|');
+        }
+
+        if(paramA === "bfSave"){//pressSave
+
+          var oModel = self.getView().getModel();
+          var oTable = sap.ui.getCore().byId("IMIT--smartTable_edit").getTable();
+          var aSelectedRows = self._getSelectedRow(oModel, oTable);
+          var aSmartForms = oDataView;
+          var bErrorFound = false;
+          var chkB = false;
+          
+          for (const item of oDataView) {
+            bErrorFound = self._ValidationCheck(item);
+            if(bErrorFound || chkB){
+              chkB = true;
+            }
+          }
+
+          if(chkB){
+            MessageBoxUtil.showMessage("필수값을 입력하여 주세요.", function() {
+                self.getView().setBusy(false);
+            });
+            return false;
+          }
+          
+          if(sUuid === "" && aSelectedRows.length === 0){
+              MessageBoxUtil.showMessage("품목을 선택하여 주세요.", function() {
+                  self.getView().setBusy(false);
+              });
+              return false;
+          }
+          
+          if(sUuid !== "" && aSelectedRows.length === 0){
+            this._buttonAction("bfSave2","");
+            return false;
+          }
+
+          return true;
+
+        }else if(paramA === "bfSave2"){//pressSave
+
+          return true;
+
+        }else if(paramA === "bfItemSave"){//onPressCreate
+
+          return true;
+
+        }else if(paramA === "bfDelete"){//onDelete
+
+          if(sUuid === ""){
+            MessageBox.show("해당문서는 저장되지 않았습니다.");
+            return false;
+          }
+          return true;
+
+        }else if(paramA === "bfItemDelete"){//onPressDelete
+
+          var oView = self.getView(),
+          oModel = oView.getModel("to_Item"),
+          oTable = sap.ui.getCore().byId(sVal[0]+"--smartTable_edit").getTable(),
+          aSelectedRows = self._getSelectedRow(oModel, oTable);
+
+          if(!aSelectedRows.length) { 
+            MessageBox.show("삭제할 품목을 체크해주세요.");
+            return false;
+          }
+          return true;
+
+        }else if(paramA === "bfCancel"){//handleCancelBtnPress
+
+          if(sEditMode === "create"){
+            this._buttonAction("bfCancel2","");
+            return false;
+          }else{
+            return true;
+          }
+
+        }else if(paramA === "bfCancel2"){//_prePageMove
+
+            return true;
+        
+        }else if(paramA === "bfEdit"){//toggleEditMode
+
+          var oObjectPage = self.getView().byId("ObjectPageLayout"),
+            bCurrentShowFooterState = oObjectPage.getShowFooter();
+
+          if (sVal[0] === "update") {
+            if (bCurrentShowFooterState) {
+              MessageBox.show("현재 수정중입니다.");
+              return false;
+            }
+          }
+          return true;
+
+        }
+
+      },
+
+      _ValidationCheck: function(item){
+        if (item.Viewtp === "B") {
+          var oSmartForm = Fragment.byId(
+            item.Viewid,
+            item.Viewid,
+            "Form"
+          );
+
+          try {
+            const result = oSmartForm.check().then(function (oReturn) {
+              if (oReturn && oReturn.length === 0) {
+                return false;
+              } else {
+                return true;
+              }
+            })
+          } catch (error) {
+            console.error("Error checking smart form validation:", error);
+            return true;
+          }
+        }else{
+          return false;
+        }
+      },
+
+      //footer save btn
+      pressSave: async function (param) {
+        var sResponsivePaddingClasses = "sapUiResponsivePadding--header sapUiResponsivePadding--content sapUiResponsivePadding--footer";
+
+        var self = this;
+        var oModel = self.getView().getModel();
+
+        // 페이지 또는 뷰의 참조를 가져옵니다.
+        // 예를 들어, 현재의 컨트롤러에서 뷰를 가져오려면 다음과 같이 작성합니다.
+        var oView = this.getView();
+        var oObject = self.getView().getBindingContext().getObject();
+        // findAggregatedObjects를 사용하여 SmartField 컨트롤들을 찾습니다.
+        var aSmartFields = oView.findAggregatedObjects(true, function(oControl) {
+            return oControl instanceof sap.ui.comp.smartfield.SmartField;
+        });
+
+        var aErrorFields = []; // 에러 상태의 필드 이름들을 담을 배열
+
+        //계약문서1 Cont1 중복검사 분기처리를 진행합니다.
+        if( sPreView === "수입계약" && sDetalView !== "IM01" && sEditMode === "create"){
+          //Cont1 필드에 한해서만 중복 검사를 합니다
+          var oCont1Field = aSmartFields.find(function(oField) {
+              return oField.getId() === "IMIF--Cont1";
+          });
+      
+          if(oCont1Field) {
+              var sCont1Value = oCont1Field.getValue();
+              var sValueHelpValueKey = "ZASIMV_CONT1";
+              var context = {
+                oFieldKey : "Cont1",
+                oFieldKeyUpper : "CONT1",
+                oForm : sap.ui.getCore().byId("IMIF--IMIF"),
+                oModel : self.getView().getModel(),
+                sValueHelpValue : sCont1Value,
+                sValueHelpKey : "YI_ASIM0010N",
+                vOriginalValue : '',
+                oSmartField : sap.ui.getCore().byId("IMIF--Cont1"),
+              }
+
+      
+
+              await FieldValidators[context.oFieldKeyUpper].validate(context, sValueHelpValueKey);
+          }
+        } 
+
+        //전기여부 체크 오류 처리 내부 함수
+        async function checkForUnpostedDocuments(self, sKey, field, service, path) {
+          var chkFilter = [new Filter(field, "EQ", sKey)];
+          try {
+              var oData = await self._getODataRead(service, path, chkFilter);
+              return oData.some(item => !item.Postgb);
+          } catch (error) {
+              console.error("Error reading OData service:", error);
+              return false;
+          }
+        }
+      
+        if (sEditMode === "create") {
+            // var oObject = self.getView().getBindingContext().getObject();
+            var oExService = self.getOwnerComponent().getModel('asim13Service');
+            var hasUnpostedEntry = false;
+        
+            // B/L 생성
+            if (sDetalView.indexOf("BL") >= 0) {
+                hasUnpostedEntry = await checkForUnpostedDocuments(self, oObject.Reqmu, "Reqmu", oExService, '/YI_ASIM0130N');
+            } else if (sDetalView.indexOf("CC") >= 0 || sDetalView.indexOf("EC") >= 0) {
+                hasUnpostedEntry = await checkForUnpostedDocuments(self, oObject.Bleno, "Bleno", oExService, '/YI_ASIM0130N');
+            } else if (sDetalView.indexOf("IG") >= 0) {
+                var keys = [
+                    { field: "Bleno", value: oObject.Bleno },
+                    { field: "Reqno", value: oObject.Reqno },
+                    { field: "Cclno", value: oObject.Cclno }
+                ];
+                for (let key of keys) {
+                    hasUnpostedEntry = await checkForUnpostedDocuments(self, key.value, key.field, oExService, '/YI_ASIM0130N');
+                    if (hasUnpostedEntry) break;
+                }
+            }
+        
+            if (hasUnpostedEntry) {
+                aErrorFields.push('참조된 부대비문서 중 미전기 건이 존재합니다. 먼저 부대비 전기처리를 수행해주세요.');
+            }
+          }
+
+          //부대비 생성시 공금가액 초과분 계산
+          //선급지시전환에 해당하는 문서인 경우에만 확인 
+          if (sDetalView.indexOf("EX") >= 0){
+
+            var codeServiceModel = self.getOwnerComponent().getModel('codeManage');
+            var codeFilters = []
+            codeFilters.push(new Filter('Zcode', 'EQ', 'E02.ZCDNO'));
+            codeFilters.push(new Filter('Zcdno', 'EQ', oObject.Zcdno));
+
+            var currentCode = await self._getODataRead(codeServiceModel, '/YI_ASIM0001N', codeFilters);
+            console.log(currentCode);
+            if(currentCode[0].Zvalu4 === "S"){
+              // 선행 부대비 문서 조회
+              var preDocCode = currentCode[0].Zvalu5;
+              codeFilters = []
+              codeFilters.push(new Filter("Reqmu", "EQ", oObject.Reqmu))
+              codeFilters.push(new Filter("Zcdno", "EQ", preDocCode))
+              codeFilters.push(new Filter("Loekz", "EQ", ''))
+              var aPreDoc = await self._getODataRead(oModel, '/YI_ASIM0130N', codeFilters);
+              console.log(aPreDoc)
+
+
+              if(aPreDoc.length > 0){
+                //선행 문서의 공급가액
+                var totalAmount = parseFloat(aPreDoc[0].IvamtFees);
+
+                //현재 생성중인 문서의 총금액
+                var createdDocAmount = parseFloat(oObject.IvamtFees)
+
+                // 차액 계산
+                var remainingAmount = totalAmount - createdDocAmount;
+
+                //동일한 관리번호로 기 생성된 선급전환부대비 문서 확인
+                codeFilters = []
+                codeFilters.push(new Filter("Reqmu", "EQ", oObject.Reqmu))
+                codeFilters.push(new Filter("Zcdno", "EQ", oObject.Zcdno))
+                codeFilters.push(new Filter("Loekz", "EQ", ''))
+
+                var aSameRefDoc = await self._getODataRead(oModel, '/YI_ASIM0130N', codeFilters);
+                
+                if(aSameRefDoc.length > 0){
+                  var nSameRefFees = 0;
+                  aSameRefDoc.forEach(item => {
+                    nSameRefFees = nSameRefFees + parseFloat(item.IvamtFees)
+                  })
+                  remainingAmount = remainingAmount - nSameRefFees;
+                }
+
+                if(remainingAmount < 0){
+                  aErrorFields.push('공급가액 및 세액이 선급부대비 금액을 초과했습니다.')
+                }
+
+              }
+
+                //B/L 참조 생성 해더에 선행 문서가 있는 경우 
+                if(oObject.Feegb === 'B'){
+                  //선행 수입계약문서의 품목 정보 조회
+                  var oImItemModel = self.getOwnerComponent().getModel('asim02Service');
+                  var oImItemFilter = [];
+                  oImItemFilter.push(new Filter('Reqno', 'EQ', oObject.Reqno))
+                  var oImItemData = await self._getODataRead(oImItemModel, '/YI_ASIM0020N',oImItemFilter);
+                  console.log(oImItemData)
+                  
+                  if (oImItemData.every(item => item.Chk === 'X')){
+                    if(Number(oObject.IvamtFees) != Number(aPreDoc[0].IvamtFees)){
+                      aErrorFields.push('마지막 선급 전환 금액은 선급 잔금과 동일해야합니다.')
+                    }
+                  }
+                }
+                
+            }
+            
+          }
+      
+        // 각 SmartField의 상태를 검사합니다.
+        aSmartFields.forEach(function(oSmartField) {
+            var sValueState = oSmartField.getValueState();
+
+            
+            if (sValueState === "Error") {
+                var sFieldName = oSmartField.getProperty('valueStateText');
+                if (sFieldName !== "") {
+                    aErrorFields.push(sFieldName);
+                } else {
+                  sFieldName = oSmartField._sAnnotationLabel + "은(는) 필수 입력값입니다.";
+                  aErrorFields.push(sFieldName);
+                }
+            }
+        });
+        
+        // 품목 정보 필수값 검사
+        var oTableResults = await this._getGridKeyCheck("IMIT");
+
+        var oSmartTable = sap.ui.getCore().byId("IMIT--smartTable_edit") // 스마트 테이블의 ID를 기반으로 참조를 가져옵니다.
+
+        // 스마트 테이블의 내부 테이블을 가져옵니다.
+        var oTable = oSmartTable.getTable();
+
+        // findAggregatedObjects를 사용하여 스마트 필드 컨트롤들을 찾습니다.
+        var aSmartFields = oTable.findAggregatedObjects(true, function(oControl) {
+            return oControl instanceof sap.m.Input || oControl instanceof sap.m.DatePicker;
+        });
+
+        // 각 SmartField의 상태를 검사합니다.
+        await aSmartFields.forEach(function(oSmartField) {
+            var sValueState = oSmartField.getValueState();
+            
+            if (sValueState === "Error") {
+                var sFieldName = oSmartField.getProperty('valueStateText');
+                if (sFieldName !== "") {
+                    aErrorFields.push(sFieldName);
+                } else {
+                    sFieldName = oSmartField._sAnnotationLabel + "은(는) 필수 입력값입니다.";
+                    aErrorFields.push(sFieldName);
+                }
+            }
+        });
+
+        //부대비 품목 유효성 검사 추가
+        if (sDetalView.indexOf("EX") >= 0) {
+          var oSelectedRows = oTable.getSelectedIndices();
+          var oRowsData = oTable.getRows();
+          
+          var aTotalFees = { NetwrFees : 0, WmwstFees: 0 };
+        
+          for (let index of oSelectedRows) {
+            var rowData = oRowsData[index].getRowBindingContext().getObject();
+            aTotalFees.NetwrFees += parseFloat(rowData.NetwrFees) || 0;
+            aTotalFees.WmwstFees += parseFloat(rowData.WmwstFees) || 0;
+          }
+          if(aTotalFees.NetwrFees  > parseFloat(oObject.RmwwrFees)  || aTotalFees.WmwstFees  > parseFloat(oObject.Wmwst1Fees)  ){
+            aErrorFields.push('품목 금액 및 세액이 총 금액을 초과했습니다.');
+          }
+        }
+        
+ 
+        // 에러 상태의 필드가 있을 경우 메세지 박스를 표시하고 함수를 종료합니다.
+        if (aErrorFields.length > 0) {
+          sap.m.MessageBox.error("저장 중 오류가 발생하였습니다.", {
+              title: "Error",
+              id: "errorMessageBox",
+              details: "<p><strong>상세 내용:</strong></p>" +
+                  "<ul>" +
+                  aErrorFields.map(function(field) {
+                      return "<li>" + field + "</li>";
+                  }).join("") +
+                  "</ul>",
+              contentWidth: "auto",
+              styleClass: sResponsivePaddingClasses
+          });
+          self.getView().setBusy(false);
+          return;
+      }
+  
+        await this._masterTableColSet(oModel);
+
+        //신규 생성일시
+        if(sEditMode === "create"){
+          //신규 생성 진행전 참조 생성을 고려하여 관리번호와 계약번호 초기화
+          var oObject = this.getView().getBindingContext().getPath().substring(1);
+
+          //생성 구분 필드 
+          oModel.mChangedEntities[oObject].CreatedType = sDetalView;
+
+          //수입 계약인경우
+          if(sDetalView.indexOf("IM") >= 0){
+            oModel.mChangedEntities[oObject].Reqno = '';
+            oModel.mChangedEntities[oObject].Reqmu = '';
+          }
+        }
+
+        console.log(oModel)
+        oModel.submitChanges({
+          success: function (oReturn) {
+            if(sEditMode === "update"){
+              sCreateUuid = sUuid;
+            }else{
+              sCreateUuid = oReturn.__batchResponses[0].__changeResponses[0].data.Uuid;
+              sUuid = sCreateUuid;
+              self.byId("oEditButton").setVisible(true);
+              self.byId("oDeleteButton").setVisible(true);
+              // sEditMode = "update";
+            }
+            self.getOwnerComponent().getModel(sBindModel_hDs).refresh();
+            self.onItemRowSave();
+            // self.toggleEditMode("cancel");
+            //Message.show("Data saved successfully.");
+            if(sEditMode === "update"){
+              if(self.aItemsToDelete.length > 0){
+                self.onConfirmDelete();
+              }
+            }
+          },
+          error: function () {
+            MessageBox.show("Error occurred while saving data.");
+            self.getView().setBusy(false);
+          },
+        });
+        
+      },
+
+      _getSelectedRow : function(oModel, oTable) {
+        var aSelectedRows = [],
+          aSelectedIndex = oTable.getSelectedIndices();
+        var oItemModel = this.getView().getModel("to_Item");
+        aSelectedRows = aSelectedIndex.map(function(item, idx) {
+          var sSelectedPath = oTable.getContextByIndex(item).getPath(),
+            oSelectedRow = oItemModel.getProperty(sSelectedPath);
+          return oSelectedRow;
+        });
+        
+        return aSelectedRows;
+      },
+
+      onItemRowSave: async function () {
+        var sResponsivePaddingClasses = "sapUiResponsivePadding--header sapUiResponsivePadding--content sapUiResponsivePadding--footer";
+
+        var self = this,
+        oView = self.getView(),
+        oModel = oView.getModel("to_Item");
+        
+        sStList.forEach(function (sId) {
+
+          var oTable = sap.ui.getCore().byId(sId+"--smartTable_edit").getTable(),
+          aSelectedRows = self._getSelectedRow(oModel, oTable),
+          oOdataModel = self.getView().getModel(sBindModel_iDs),
+          aCallCreateArr = [],
+          aCallUpdateArr = [];
+
+          oOdataModel.setDeferredGroups(["createUpdateBatchGroup"]);
+
+
+          self.getView().setBusy(true);
+
+          if (aSelectedRows.length > 0) {
+
+            // 변환해야 할 필드들의 목록
+            var aFieldsToConvert = ["Reqwr", "Reqnr", "Blmwr", "Zdc1_n", "Zdc2_n"]; // 여기에 필요한 필드 이름을 추가하거나 제거할 수 있습니다.
+        
+            aSelectedRows.forEach(async function(idx, i) {
+                
+                var odata = idx;
+
+               
+                  
+                // 각 필드에 대해 변환 작업 수행
+                aFieldsToConvert.forEach( function(sField) {
+                    if (odata[sField]) {
+                        odata[sField] = extractNumberFromCurrency(odata[sField]);
+                        odata[sField] = parseFloat(odata[sField].replace(/,/g, '')).toString();
+                    }
+                });
+                // 인덱스 순번 넣기
+                odata.ItemIndex = i.toString();
+
+                //신규 생성일시
+                if(sEditMode === "create" && sDetalView.indexOf("IM") >= 0){
+                  if (odata.Itmno) {
+                    odata.Itmno = "";
+                  }
+                }
+
+                //B/L 생성 시 납품일 날짜 포맷 설정
+                if(sDetalView.indexOf("BL") >= 0 ){
+                  ['Eindt'].forEach((prop) => {
+                  if(odata[prop] !== '' && !odata[prop].includes("T")){
+                    odata[prop] = odata[prop] + "T00:00:00"
+                  }});
+                  //필수 필드가 아니기에 공란일수도있음,
+                  ['Hsdat'].forEach((prop) => {
+                    if(odata[prop]){
+                      if(!odata[prop].includes("T")){
+                        odata[prop] = odata[prop] + "T00:00:00"
+                      }
+                  }});
+                }
+
+                //통관 예정, 통관 문서 생성 시 유통기한 날짜 포맷 설정
+                if(sDetalView.indexOf("EC") >= 0 || sDetalView === "CC02" ){
+                  ['Quadt'].forEach((prop) => {
+                  if(odata[prop] !== '' && !odata[prop].includes("T")){
+                    odata[prop] = odata[prop] + "T00:00:00"
+                  }});
+                }
+
+                //입고 문서 생성 시 유통기한 날짜 포맷 설정
+                if(sDetalView.indexOf("IG") >= 0 ){
+                  ['Vfdat'].forEach((prop) => {
+                  if(odata[prop] !== '' && !odata[prop].includes("T")){  
+                    odata[prop] = odata[prop] + "T00:00:00"
+                  }});
+                }
+
+                 //부대비 생성 시 환율 포맷 설정
+                 if(sDetalView.indexOf("EX") >= 0 ){
+                  if(odata.Waers === "KRW"){
+                    odata.UnitPrice = ((parseFloat(odata.UnitPrice) * 100).toString()).split('.')[0];
+                    
+
+                  }
+                
+                }
+        
+                if (!odata.Uuid) {
+                    if (sCreateUuid) {
+                        odata.ParentUUID = sCreateUuid;
+                    } else {
+                        odata.ParentUUID = oView.getModel(sBindModel_hDs).getData(sPath + "/Uuid");
+                    }
+                    
+                    var odataObj = Object.keys(odata);
+                    odataObj.forEach((item) => {
+                        if (odata[item] === "" || odata[item] === null || odata[item] == 0) {
+                            delete odata[item];
+                        }
+                    });
+                    ['Uuid', '__metadata', 'Delete_mc', 'Update_mc', "Ccwaek", "PurchaseOrderQuantityUnit"].forEach((prop) => {
+                        delete odata[prop];
+                    });
+                    aCallCreateArr.push(self._getODataCreate(oOdataModel, "/" + sBindModel_iEn, odata));
+                } else {
+                    aCallUpdateArr.push(self._getODataUpdate(oOdataModel, "/" + sBindModel_iEn + "(guid'" + odata.Uuid + "')", odata));
+                }
+            }.bind(self));
+          }
+        
+          //신규저장시 품목저장 실패의 경우 해더데이터를 삭제한다.
+          if(sEditMode === "create" && sCreateUuid !== "" && aCallCreateArr.length > 0){
+            $.when.apply($, aCallCreateArr).done(function(aReturn){
+              if(aReturn !== undefined){
+                MessageBoxUtil.showMessage("정상적으로 저장되었습니다.", function() {
+                  var vArray = Array.isArray(aReturn);
+
+                  //2024.3.7 부대비 연속 생성 시 품목 속성이 헤더에 포함되는 오류 해결 방안
+                 
+                  //I/V
+                  if(sDetalView.indexOf("IV") >= 0 ){
+                    if (vArray) {
+                      sap.ui.getCore().byId("IVIF--BelnrFi").setValue(aReturn[0].BelnrFi);
+                      sap.ui.getCore().byId("IVIF--Belnr").setValue(aReturn[0].Belnr);
+                    } else {
+                      sap.ui.getCore().byId("IVIF--BelnrFi").setValue(aReturn.BelnrFi);
+                      sap.ui.getCore().byId("IVIF--Belnr").setValue(aReturn.Belnr);
+                    }
+                  }
+                  //B/l
+                  if(sDetalView.indexOf("BL") >= 0){
+                    if (vArray) {
+                      sap.ui.getCore().byId("BLIF--Ebeln").setValue(aReturn[0].Ebeln);
+                    } else {
+                      sap.ui.getCore().byId("BLIF--Ebeln").setValue(aReturn.Ebeln);
+                    }   
+                  }
+
+                  if(sDetalView.indexOf("IG") >= 0){
+                    if (vArray) {
+                      sap.ui.getCore().byId("IGIF--Mblnr").setValue(aReturn[0].Mblnr);
+                      self.getView().getBindingContext().getObject().Mjahr = aReturn[0].Mjahr
+                    } else {
+                      sap.ui.getCore().byId("IGIF--Mblnr").setValue(aReturn.Mblnr);
+                      self.getView().getBindingContext().getObject().Mjahr = aReturn.Mjahr
+                    }   
+                  }
+                  self.getView().getModel().refresh();
+                  sEditMode = "update";
+                  self.onPressReplace(sId);
+                  self.getView().setBusy(false);
+                  self.toggleEditMode("save");
+                });
+              }
+            }.bind(self))
+            .fail(function(oError, textStatus, errorThrown){
+            var oResponseTextData = JSON.parse(oError.responseText);
+            console.log("fail");
+            sap.m.MessageBox.error("저장 중 오류가 발생하였습니다.", {
+              title: "Error",
+              id: "errorMessageBox",
+              details: "<p><strong>" +
+              oResponseTextData.error.message.value + "</strong></p>" ,
+              contentWidth: "auto",
+              onClose: function (oAction) {
+              }
+            });
+            var oModel = self.getView().getModel();
+            self._getODataDelete(oModel, "/" + sBindModel_hEn + "(guid'" + sCreateUuid + "')");
+            self.getView().setBusy(false);
+            self.toggleEditMode("fail");
+            self._bindElement();
+          
+            });
+          } else {
+            $.when.apply($, aCallUpdateArr).done(function(aReturn){
+              if(aReturn !== undefined){
+                MessageBoxUtil.showMessage("정상적으로 저장되었습니다.", function() {
+                  sEditMode = "update";
+                  self.onPressReplace(sId);
+                  self.getView().setBusy(false);
+                  self.toggleEditMode("save");
+                });
+              } else {
+                MessageBoxUtil.showMessage("정상적으로 저장되었습니다.", function() {
+                  sEditMode = "update";
+                  self.onPressReplace(sId);
+                  self.getView().setBusy(false);
+                  self.toggleEditMode("save");
+                });
+              }
+            }.bind(self))
+            .fail(function(data, textStatus, errorThrown){
+              console.log("fail");
+              MessageBoxUtil.showMessage("저장을 실패하였습니다.", function() {
+                sEditMode = "update";
+                self.onPressReplace(sId);
+                self.getView().setBusy(false);
+                self.toggleEditMode("fail");
+              });
+            });
+
+          }
+
+          var oModel = self.getView().getModel();
+      
+        });
+
+        function extractNumberFromCurrency(currencyString) {
+          // 비숫자 문자를 제거하고 결과를 숫자로 변환
+          return currencyString.replace(/[^0-9.]/g, '');
+        }
+      
+      },
+
+      refreshTotalPrice: function () {
+        var self = this;
+        var oTotalModel = self.getView().getModel("totalModel");
+
+        //화폐단위
+        var oNetwr = sap.ui.getCore().byId("BJIF--Netwr-sfDisp").getValue();
+        //계약금액을 가지고 있는 테이블
+        var oTable = sap.ui.getCore().byId("IMIT--smartTable_edit");
+        var oList = oTable.getTable().getRows();
+        var sum = 0;
+
+        oList.forEach((item) => {
+          var oCells = item.getCells(); 
+
+          oCells.forEach((cell) => {
+            var ariaLabelledBy = cell.getAggregation('edit').getAriaLabelledBy();
+            
+            // 'Reqwr' 문자열이 포함된 셀을 찾습니다.
+            var containsReqwr = ariaLabelledBy.some((id) => {
+              return id.indexOf('Reqwr') !== -1;
+            });
+
+            if (containsReqwr) {
+              var cellValueStr = cell.getAggregation('edit').getValue().replace(/,/g, '');
+              var cellValue = parseFloat(cellValueStr);
+              if (!isNaN(cellValue)) {
+                sum += cellValue;
+              }
+            }
+          });
+        });
+
+        // console.log("Total Sum: ", sum);
+
+        if(sum){
+          oTotalModel.setProperty("/totalAmount", sum + ' ' + oNetwr);
+          oTotalModel.refresh();
+        } else {
+          oTotalModel.setProperty("/totalAmount", oNetwr);
+          oTotalModel.refresh();
+        }
+     
+      },
+
+      //footer cancel btn
+      handleCancelBtnPress: function () {
+        var self = this;
+        var hModel = self.getOwnerComponent().getModel(sBindModel_hDs);
+        var iModel = self.getView().getModel("to_Item");
+        var oTotalModel = this.getView().getModel("totalModel");
+        //수입 계약 발주정보-총금액 화폐 단위 
+        // var oNetwr = sap.ui.getCore().byId("BJIF--Netwr")._getUomControl().getProperty('value');
+        var oNetwr = sap.ui.getCore().byId("BJIF--Netwr-sfDisp").getValue();
+        self.toggleEditMode("cancel");
+        hModel.resetChanges();
+        iModel.setData(oOriginalData);
+        oTotalModel.setProperty("/totalAmount", oOriginalTotal + ' ' + oNetwr);
+        hModel.refresh(); // UI에 변경사항을 반영하기 위해 모델을 갱신합니다.
+        iModel.refresh(); 
+        //Message.show("footer cancel btn.");
+      },
+
+      //footer show function
+      onEditToggleButtonPress: function () {
+        var self = this;
+        var oObjectPage = self.getView().byId("ObjectPageLayout"),
+          bCurrentShowFooterState = oObjectPage.getShowFooter();
+
+        oObjectPage.setShowFooter(!bCurrentShowFooterState);
+        onTableToggle();
+      },
+
+      _getViewManage: function (sViewId,sColumn){
+        var sReturnVal = "";
+        oDataView.forEach((item) => {
+          if(item.Viewid === sViewId){
+            sReturnVal = item[sColumn];
+          }
+        });
+        return sReturnVal;
+      },
+
+      _getGridKeyCheck: function (sViewId){
+
+        var self = this;
+        var sFieldkey = self._getViewManage(sViewId,"Fieldkey");
+        sFieldkey = sFieldkey.split("|");
+        var oTable = sap.ui.getCore().byId(sViewId+"--smartTable_edit").getTable(),
+        oModel = self.getView().getModel("to_Item"),
+        aSelectedRows = self._getSelectedRow(oModel, oTable),
+        aSelectedIndex = oTable.getSelectedIndices(),
+        sKeyChk = 0,
+        aErrorFields = [];
+
+        oTable.getRows().forEach((oRow, rowIndex) => {
+          // console.log(rowIndex)
+          // self._markNoneInRow(oTable,rowIndex)
+        });
+        if(aSelectedRows.length) { 
+          aSelectedRows.forEach(function(rowIdx, i){
+            sFieldkey.forEach(function(cellIdx){
+               if(rowIdx[cellIdx] === "" || rowIdx[cellIdx] === undefined || rowIdx[cellIdx] === null ){
+                oTable.getRows()[aSelectedIndex[i]].getCells().forEach((cell) => {
+                  var oInput = cell.getAggregation("edit");
+                  if (oInput && oInput instanceof sap.m.Input || oInput instanceof sap.m.DatePicker) {
+                    var bindingPath =
+                      oInput.getBindingInfo("value") &&
+                      oInput.getBindingInfo("value").binding &&
+                      oInput.getBindingInfo("value").binding.sPath;
+                    if (cellIdx.includes(bindingPath)) { 
+                      var oInputLabel = oInput.getLabels()[0].getAggregation('label').getProperty('text');
+                      oInputLabel = oInputLabel + "은(는) 필수 입력값입니다.";
+                      aErrorFields.push(oInputLabel);
+                      oInput.setValueState("Error");
+                      oInput.setValueStateText(oInputLabel)
+                      sKeyChk++;
+                    }
+                  }
+                });
+              }
+            });
+          }.bind(self));
+          
+        }
+        return aErrorFields;
+
+      },
+
+      _markNoneInRow: function (oTable, rowIndex) {
+        oTable
+          .getRows()
+          [rowIndex].getCells()
+          .forEach((cell) => {
+            var oInput = cell.getAggregation("edit");
+            if (oInput && oInput instanceof sap.m.Input) {
+                oInput.setValueState("None");
+            }
+          });
+      },
+      onSmartFieldChange: async function (oEvent) {
+        //스마트 필드가 어떤 폼에 존재하는지 찾기 위한 내부 함수
+        function findParentForm(control) {
+          while (control) {
+              if (control instanceof sap.ui.layout.form.Form) { // 또는 해당 폼의 실제 타입에 따라 조정
+                  return control;
+              }
+              control = control.getParent();
+          }
+          return null;
+        }
+        var oSource = oEvent.getSource()
+        var oInputControl = oSource;
+        var getParamValue = oEvent.getParameter("value");
+        var oItemModel = this.getView().getModel("to_Item")
+        var self = this;
+        let context = {
+          oModel: oSource.getModel(),
+          oFieldKey: oSource.getBindingInfo('value').binding.sPath,
+          oSmartField: oSource,
+          oForm: findParentForm(oInputControl),
+          oData: this.getOwnerComponent().getModel("asim01Service"),
+          oItemData: oItemModel,
+          sValueHelpValue: getParamValue,
+          sEditMode : sEditMode,
+          oCurrency : this.oCurrency,
+          oPageConfig : this.getView().getModel("viewManage"),
+          vOriginalValue : oInputControl.getBindingInfo('value').binding.vOriginalValue,
+          self : self
+        };
+
+        //참조생성인 경우에는 기존 값을 지워주고 체크한다
+        if (sDetalView !== "IM01") {
+          context.vOriginalValue = '';
+        }
+        
+        var sFieldKeyUpper = context.oFieldKey.toUpperCase();        
+        // 괄호 '(' 이후 첫 번째 공백이 나오기 전까지의 문자열을 매치하기 위한 정규 표현식
+        var oMatch = context.sValueHelpValue.match(/^\s*(\w+)(?:\s|\))/);
+
+        if (oMatch !== null) {
+            // oMatch[1]은 첫 번째 공백 전까지의 키 값을 포함합니다.
+            oMatch = oMatch[1]; // '1000010', 'A1001', 'AAAA' 등의 키 값
+            // 이제 sKey 변수에 키 값만 담겨 있습니다.
+            var sViewUpperParam = "ZASIMV_" + sFieldKeyUpper + "('" + oMatch + "')";
+        }else{
+            var sViewUpperParam = "ZASIMV_" + sFieldKeyUpper + "('" + context.sValueHelpValue + "')";
+        }
+
+
+        context.oForm.setBusy(true);
+        if (FieldValidators[sFieldKeyUpper]) {
+          context = await FieldValidators[sFieldKeyUpper].validate(context, sViewUpperParam);
+          // 1초 후에 refreshTotalPrice 함수를 호출합니다.
+          setTimeout(() => {
+            this.refreshTotalPrice();
+          }, 1000); // 1000 밀리초 = 1초
+        }
+      },
+
+      onFieldChange: async function (oEvent) {
+        var self = this;
+        const oSource = oEvent.getParameter("changeEvent").getSource();
+        const oRow = this._getRowFromEvent(oEvent);
+        const iRowIndex = this._getRowIndexFromEvent(oEvent);
+        const oFieldKey = this._getFieldKeyFromEvent(oEvent);
+        // 프로퍼티가 존재하는지 먼저 확인
+        const bValueHelp = oSource.getMetadata().hasProperty("showValueHelp") ?  oSource.getProperty("showValueHelp") : false;
+        const oTable = oEvent.getSource().getTable();
+        const fieldMapping = {
+          Werks: [
+            { vhField: 'Werkst', outputField: 'Werkst' }
+          ],
+          Lgort: [
+            { vhField: 'Lgortt', outputField: 'Lgortt' }
+          ]
+          
+        };
+
+        if(sDetalView.indexOf("IM") >= 0){
+          fieldMapping.Matnr = [
+            { vhField: 'Maktx', outputField: 'Maktx' },
+            { vhField: 'Meins', outputField: 'Reqms' }
+          ];
+        }
+
+        if(sDetalView.indexOf("BL") >= 0){
+          fieldMapping.Matnr = [
+            { vhField: 'Maktx', outputField: 'Maktx' },
+            { vhField: 'Meins', outputField: 'Blmns' }
+          ];
+        }
+
+
+        const sValueHelpValue = oEvent.getParameter('changeEvent').getParameter('value');
+        
+        var oInputId = oEvent.getParameter('changeEvent').getParameter('id')
+        var oInputControl = sap.ui.getCore().byId(oInputId);
+
+        let context = {
+          oModel: this.getView().getModel("asim02Service"),  
+          sValueHelp: "ZASIMV", 
+          bValueHelp: bValueHelp,  
+          oFieldKey: oFieldKey,  
+          oFieldKeyUpper: oFieldKey.toUpperCase(),  
+          oSmartField: oInputControl,  
+          oForm: oTable,  
+          oData: this.getOwnerComponent().getModel("asim02Service"),  
+          oItemData: this.getView().getModel("to_Item"), 
+          oItemDataResult: this.getView().getModel("to_Item").getData(),  
+          sValueHelpValue: sValueHelpValue, 
+          oCurrency: this.oCurrency,  
+          sEditMode: sEditMode,  
+          oPageConfig: this.getView().getModel("viewManage"),  
+          vOriginalValue: '',  
+          sValueHelpKey: '', 
+          iRowIndex : iRowIndex,
+          oSource : oSource,
+          this : self
+      };
+
+      context.sValueHelpKey = context.sValueHelp + "_" + context.oFieldKeyUpper;
+
+      if (context.bValueHelp) {
+        context.oForm.setBusy(true);
+        var sValueHelpKey = context.sValueHelp + "_" + context.oFieldKeyUpper; //ex) ASIMV_MATNR_MATNR
+        var sValueHelpValueKey = sValueHelpKey + "('" + sValueHelpValue + "')"; //ex) ASIMV_MATNR_MATNR(5)
+        //키 값 뒤에 텍스트가 붙으면 제거하고 해당 키 값 조회
+        var oMatch = sValueHelpValueKey.match(/(ZASIMV_\w+'\w+?)(?:\s|$)/);
+        if (oMatch) {
+            var sCleaned = oMatch[1] + "')";
+            sValueHelpValueKey = sCleaned;
+        }
+        //oItemData를 이용하여 sValueHelpValue과 일치하는 값을 찾아서 가져오기 필터값으로 sValueHelpValue 사용
+        if (context.bValueHelp && sValueHelpKey.includes(context.oFieldKeyUpper)) {
+          if (FieldValidators[context.oFieldKeyUpper] && typeof FieldValidators[context.oFieldKeyUpper].validate === 'function') {
+            context = await FieldValidators[context.oFieldKeyUpper].validate(context, sValueHelpValueKey);
+          } else {
+              sap.m.MessageToast.show(`${context.oFieldKeyUpper} 유효성 검사는 아직 존재하지 않습니다.`);
+          }
+        } 
+      
+      } else {
+        if (FieldValidators[context.oFieldKeyUpper] && typeof FieldValidators[context.oFieldKeyUpper].validate === 'function') {
+          context = await FieldValidators[context.oFieldKeyUpper].validate(context, sValueHelpValueKey);
+        } else {
+            sap.m.MessageToast.show(`${context.oFieldKeyUpper} 유효성 검사는 아직 존재하지 않습니다.`);
+        }
+      }
+      
+        
+        if (oFieldKey === "Reqmg" || oFieldKey === "Reqnr" ||  oFieldKey === "Peinh" ||  oFieldKey === "Waers" ||  oFieldKey === "Blmng" ||  oFieldKey === "Blmpr" ||  oFieldKey === "Blpnh" || oFieldKey === "Zdc1_p" || oFieldKey === "Zdc2_p" ) {
+          this._calculateContractAmount(oTable, oRow, iRowIndex);
+        }
+
+        if (oFieldKey === "Hsdat" || oFieldKey === "Maxlz") {
+          this._calculateDate(oTable, oRow, iRowIndex);
+        }
+    
+
+        const _updateRowData = (oRow, iRowIndex, oData, oFieldKey) => {
+          const oModel = oRow.getBindingContext("to_Item").getModel();
+          const rowData = oModel.getData()[iRowIndex];
+      
+          const mappedFields = fieldMapping[oFieldKey];
+
+          
+          if (mappedFields) {
+              mappedFields.forEach((mapping) => {
+                  if (oData[mapping.vhField]) {  // VH 모델에서 해당 필드가 있는지 확인합니다.
+                      rowData[mapping.outputField] = oData[mapping.vhField];
+                  }
+              });
+          }
+          oModel.refresh();
+          oTable.setBusy(false);
+        };
+      
+        const _resetRowData = (oRow, iRowIndex, oFieldKey) => {
+          const oModel = oRow.getBindingContext("to_Item").getModel();
+          const rowData = oModel.getData()[iRowIndex];
+      
+          const mappedFields = fieldMapping[oFieldKey];
+          if (mappedFields) {
+              mappedFields.forEach((mapping) => {
+                  rowData[mapping.outputField] = '';
+              });
+          }
+      
+          oModel.refresh();
+          oTable.setBusy(false);
+        };
+      
+        if (bValueHelp) {
+            const sValueHelpKey = this._constructValueHelpKey(oFieldKey);
+            const sValueHelpValue = oSource.getProperty("value");
+            const sValueHelpValueKey = `${sValueHelpKey}('${sValueHelpValue}')`;
+            
+            try {
+                const oData = await this._fetchValueHelpData(sValueHelpValueKey);
+                _updateRowData(oRow, iRowIndex, oData, oFieldKey);
+            } catch (error) {
+                _resetRowData(oRow, iRowIndex, oFieldKey);
+            }
+        } else {
+            oTable.setBusy(false);
+        }
+
+        adjustColumnWidthsBasedOnData(oTable);
+        
+        function adjustColumnWidthsBasedOnData(oTable) {
+          const oRows = oTable.getRows();
+      
+          if (!oRows || oRows.length === 0) {
+              return;
+          }
+
+           // Value Help를 가지고 있는지 확인하는 함수
+            function hasValueHelp(oColumn) {
+              const oTemplate = oColumn.getTemplate();
+              return oTemplate && oTemplate.hasListeners('valueHelpRequest');
+            }
+      
+          oTable.getColumns().forEach((oColumn, columnIndex) => {
+              let maxWidth = 0;
+      
+              // 현재 열의 너비를 가져옵니다.
+              const currentWidth = parseInt(oColumn.getWidth(), 10);
+      
+              oRows.forEach(oRow => {
+                  const oCell = oRow.getCells()[columnIndex];
+                  const sText = oCell.getAggregation("edit").getValue();
+      
+                  // 5자리 이하의 텍스트는 너비를 조절하지 않습니다.
+                  if (sText.length <= 2) {
+                      return;
+                  }
+      
+                  const tempSpan = document.createElement("span");
+                  tempSpan.style.visibility = "hidden";
+                  tempSpan.style.whiteSpace = "nowrap";
+                  tempSpan.textContent = sText;
+                  document.body.appendChild(tempSpan);
+      
+                  if (tempSpan.offsetWidth > maxWidth) {
+                      maxWidth = tempSpan.offsetWidth;
+                  }
+      
+                  document.body.removeChild(tempSpan);
+              });
+
+               // Value Help가 있는 경우 추가 여유 너비 부여
+              if (hasValueHelp(oColumn)) {
+                  maxWidth += 20;
+              }
+      
+              // Add some padding or margin if needed
+              maxWidth += 20;
+      
+              // 최소 너비 설정
+              const min_width = 120; // 예: 80px, 원하는 최소 너비값으로 변경 가능
+              if (maxWidth < min_width) {
+                  maxWidth = min_width;
+              }
+      
+              // 기존 너비보다 계산된 너비가 큰 경우에만 너비를 변경합니다.
+              if (maxWidth > currentWidth) {
+                  oColumn.setWidth(maxWidth + "px");
+              }
+          });
+        }
+     
+      },
+    
+      _getRowFromEvent: function (oEvent) {
+          return oEvent.getParameter("changeEvent").getSource().getParent().getParent();
+      },
+    
+      _getRowIndexFromEvent: function (oEvent) {
+          const sPath = this._getRowFromEvent(oEvent).getBindingContext("to_Item").sPath;
+          const aMatches = sPath.match(/\/([0-9]+)$/);
+          return aMatches && aMatches.length > 1 ? parseInt(aMatches[1], 10) : -1;
+      },
+    
+      _getFieldKeyFromEvent: function (oEvent) {
+          return oEvent.getParameter("changeEvent").getSource().getBindingInfo("value").binding.sPath;
+      },
+    
+      _constructValueHelpKey: function (oFieldKey) {
+          return `ZASIMV_${oFieldKey.toUpperCase()}`;
+      },
+    
+      async _fetchValueHelpData(sValueHelpValueKey) {
+          const oItemData = this.getOwnerComponent().getModel(sBindModel_iDs);
+          return new Promise((resolve, reject) => {
+              oItemData.read("/" + sValueHelpValueKey, {
+                  success: function (oData) {
+                      resolve(oData);
+                  },
+                  error: function (error) {
+                      reject(error);
+                  }
+              });
+          });
+      },
+
+      _calculateDate: function(oTable, oRow, iRowIndex){
+        const oModel = oRow.getBindingContext("to_Item").getModel();
+        const rowData = oModel.getData()[iRowIndex];
+
+        //입고 생성시 날짜 계산
+        if(sDetalView.indexOf("IG") >= 0){
+          var date = new Date(rowData.Hsdat); 
+
+          // 기간을 일 수로 변환하여 날짜에 추가
+          var periodDays = parseInt(rowData.Maxlz, 10) + 1;
+          date.setDate(date.getDate() + periodDays);
+         
+          rowData.Vfdat =  oDateFormat.format(date);
+          // // 변경된 날짜를 ISO 8601 형식의 문자열로 반환 ('YYYY-MM-DDT00:00:00' 형식)
+          // rowData.Vfdat = date.toISOString().split('T')[0] + "T00:00:00";
+        }
+      },
+
+      _calculateContractAmount: function(oTable, oRow, iRowIndex) {
+        const oModel = oRow.getBindingContext("to_Item").getModel();
+        const rowData = oModel.getData()[iRowIndex];
+        const oWaers = rowData.Waers;
+        var formatted;
+        var amountOnly;
+
+        if(sDetalView.indexOf("IM") >= 0){
+          rowData.Reqwr = Number(rowData.Reqwr);
+          rowData.Reqwr = rowData.Reqmg * rowData.Reqnr / rowData.Peinh;
+          formatted = oCurrencyFormat.format(rowData.Reqwr,oWaers).trim();
+          amountOnly = formatted.replace(/\s+\w+$/, ''); // 공백 뒤의 글자들 제거
+          rowData.Reqwr = amountOnly;
+          //B/L 생성 시 숫자 계산
+        } else if (sDetalView.indexOf("BL") >= 0){ 
+          rowData.Blmwr = Number(rowData.Blmwr);
+          rowData.Blmwr = rowData.Blmng * rowData.Blmpr / rowData.Blpnh;
+          rowData.Zdc1_n =  ( rowData.Blmwr * Number(rowData.Zdc1_p) ) / 100
+          rowData.Zdc2_n =  ( rowData.Blmwr * Number(rowData.Zdc2_p) ) / 100
+          formatted = oCurrencyFormat.format(rowData.Blmwr,oWaers).trim();
+          amountOnly = formatted.replace(/\s+\w+$/, ''); // 공백 뒤의 글자들 제거
+          rowData.Blmwr = amountOnly;
+          
+
+          formatted = oCurrencyFormat.format(rowData.Zdc1_n,oWaers).trim();
+          amountOnly = formatted.replace(/\s+\w+$/, ''); // 공백 뒤의 글자들 제거
+          rowData.Zdc1_n = amountOnly;
+        
+
+          formatted = oCurrencyFormat.format(rowData.Zdc2_n,oWaers).trim();
+          amountOnly = formatted.replace(/\s+\w+$/, ''); // 공백 뒤의 글자들 제거
+          rowData.Zdc2_n = amountOnly;
+        
+        }
+
+        var oBinding = oTable.getBinding("rows"); // "rows"는 테이블의 행 바인딩에 대한 이름입니다.
+        
+        if (iRowIndex === 0) {
+          this._setTotalPriceCurrency(oRow, iRowIndex);            
+        }
+        
+        var aData = oBinding.getContexts().map(function(oContext) { return oContext.getObject(); });
+        
+        // "Reqwr" 필드의 합계 계산
+        var fTotal = 0;
+        aData.forEach(function(oItem) {
+          if (sDetalView.indexOf("IM") >= 0){
+            var fValue = parseFloat(oItem.Reqwr.replace(/,/g, ''));
+            fTotal += fValue;
+          } else if (sDetalView.indexOf("BL") >= 0){
+            var fValue = parseFloat(oItem.Blmwr.replace(/,/g, ''));
+            fTotal += fValue;
+          }
+        });
+        
+        
+        fTotal = oCurrencyFormat.format(fTotal,oWaers).trim();
+        this.totalCurrency = fTotal;
+        // fTotal = fTotal.replace(/\s+\w+$/, '');
+        // 합계 표시
+        // totalAmount 값을 업데이트
+        var oTotalModel = this.getView().getModel("totalModel");
+        oTotalModel.setProperty("/totalAmount", fTotal);
+        oTotalModel.refresh();
+        oModel.refresh();
+      },
+    
+    
+
+    _setTotalPriceCurrency: function (oRow, iRowIndex) {
+      const oModel = oRow.getBindingContext("to_Item").getModel();
+      const rowData = oModel.getData()[iRowIndex];
+      const oWaers = rowData.Waers;
+      var oTotalPriceCurrency 
+      if (sEditMode === "create") {
+        sap.ui.getCore().byId("BJIF--Netwr-sfDisp").setValue(oWaers)
+        this.oCurrency = oWaers;
+      } else {
+        sap.ui.getCore().byId("BJIF--Netwr-sfDisp").setValue(oWaers)
+        this.oCurrency = oWaers;
+      }
+
+    
+
+    },
+    
+
+    onBukrsInit : function () {
+      if (sPath === "new") {
+        var oBukrs = localStorage.getItem("Bukrs");
+        var oBukrsInput =  sap.ui.getCore().byId("BJIF--Bukrs")
+        if(oBukrsInput){
+          oBukrsInput.setValue(oBukrs);
+        }
+      }
+    },
+
+    onEkorgInit : function () {
+      if (sPath === "new") {
+        var oEkorg = localStorage.getItem("Ekorg");
+        var oEkorgInput =  sap.ui.getCore().byId("BJIF--Ekorg")
+        if(oEkorgInput){
+          oEkorgInput.setValue(oEkorg);        
+        }
+      }
+    },
+
+    onNetwrInit : function() {
+      if (sEditMode === "create") {
+        var oField = sap.ui.getCore().byId("BJIF--Netwr")
+        oField.setEnabled(false);
+        oField.setUomEditable(false);
+      }
+      //수입 계약 발주정보-총금액 화폐 단위 
+      var oNetwrElement = sap.ui.getCore().byId("BJIF--Netwr-sfDisp");
+      var oTotalElement = sap.ui.getCore().byId("BJIF--Netwr");
+      var oNetwr;
+
+      if (oNetwrElement && typeof oNetwrElement.getValue === "function") {
+          oNetwr = oNetwrElement.getValue();
+      } else if (oNetwrElement && typeof oNetwrElement.getText === "function") {
+          oNetwr = oNetwrElement.getText();
+      }
+
+      if(oNetwr === undefined){
+        oNetwr = '';
+      }
+
+      if (oTotalElement && typeof oTotalElement.getValue === "function") {
+        oTotalAmount = oTotalElement.getValue();
+      } else if (oTotalElement && typeof oTotalElement.getText === "function") {
+        oTotalAmount = oTotalElement.getText();
+      }
+
+      oTotalAmount = oCurrencyFormat.format(oTotalAmount, oNetwr).trim();
+      oTotalAmount = oTotalAmount.replace(/\s+\w+$/, ''); // 공백 뒤의 글자들 제거
+      // oTotalModel 초기화
+      var oTotalModel = new sap.ui.model.json.JSONModel({
+        totalAmount: oTotalAmount + ' ' + oNetwr // 초기값 설정
+      });
+
+      // 컨트롤러에 모델 설정
+      this.getView().setModel(oTotalModel, "totalModel");
+    },
+
+    onSaveValidation : function () {
+      
+    },
+    onBeforeRebindTable: async function (oEvent) {
+      var self = this;
+      var oSmartTable = oEvent.getSource();
+      var oTable = oSmartTable.getTable();
+      var sTableType = oSmartTable.getTableType();
+  
+      oSmartTable.setBusy(true);
+  
+      await this.sleep(2000);
+      
+      // 1. viewService oData 서비스 조회
+      var oOdataModel = this.getView().getModel("viewManage");  // viewService 모델 이름을 가정
+      var aFilter = [];
+      aFilter.push(new Filter("Progid", "EQ", sDetalView));
+      var sSorter = [];
+      sSorter.push(new Sorter("Viewtp", true));
+      sSorter.push(new Sorter("Viewob", false));
+
+      //후속문서 확인을 위한 준비
+      var _object;
+      await self.waitForBindingContext(self.getView()).then((oBindingContext) => {
+        _bindingContext = oBindingContext;
+        _object = _bindingContext.getObject();
+      });
+      var oChkFollow = _object.ChkFollow;
+
+      oOdataModel.read("/YI_ASIM0000C", {
+        filters: aFilter,
+        sorters: sSorter,
+          success: function(oData) {
+              var oRelevantData = oData.results.filter(function(oItem) {
+                  // 2. 지정된 조건에 따라 필터
+                  return oItem.Progid === sDetalView && oItem.Viewtp === "G";
+              });
+  
+              if (oRelevantData.length > 0) {
+                  var sFieldAll = oRelevantData[0].Fieldall;
+                  var sFieldCre = oRelevantData[0].Fieldcre;
+                  var sFieldUpd = oRelevantData[0].Fieldupd;
+                  var sFieldSeq = oRelevantData[0].Fieldseq;
+  
+                  var aFieldAll = sFieldAll.split("|");
+                  var aFieldCre = sFieldCre.split("|");
+                  var aFieldUpd = sFieldUpd.split("|");
+                  var aFieldSeq = sFieldSeq.split("|");
+
+                  //신규 생성, 수정에 따른 테이블 필드 제어
+                  if( sEditMode === 'update' ){
+                    if(oChkFollow){
+                      var aFieldsToCheck = aFieldAll.filter(function(sField) {
+                        return !aFieldSeq.includes(sField);
+                      });
+                    } else {
+                      var aFieldsToCheck = aFieldAll.filter(function(sField) {
+                        return !aFieldUpd.includes(sField);
+                      });
+                    }
+
+                    var aRows = oTable.getRows();
+                    aRows.forEach(function (oRow) {
+                        oRow.getCells().forEach(function (oCell) {
+                            var sAriaLabel = oCell.getAriaLabelledBy();
+                            var matches = /-(\w+)$/.exec(sAriaLabel);
+                            if (matches && aFieldsToCheck.includes(matches[1])) {
+                                var oInputControl;
+                                if (oCell.getEdit()) {
+                                    oInputControl = oCell.getEdit();
+                                    oInputControl.setEditable(false);
+                                }
+                            }
+                        });
+
+                        //부대비 품목 통화 단위 'KRW'
+                        // oRow.getCells().forEach(function (oCell) {
+                        //   var sAriaLabel = oCell.getAriaLabelledBy();
+                        //   var matches = /-(\w+)$/.exec(sAriaLabel);
+                        //   var oEditAggr = oCell.getEdit();
+                        //   if (matches[1].includes('WaersFees')) {
+                        //         oEditAggr.setValue('KRW'); 
+                        //     }
+                        // });
+
+                        //품목 테이블 새로고침시 날짜 포맷 변환
+                        oRow.getCells().forEach(function (oCell) {
+                          var oEditAggr = oCell.getEdit();
+                          if (oEditAggr.getId().includes('picker')) {
+                            var oInputValue;
+                              if (oEditAggr.getValue() !== ""){
+                                oInputValue = oEditAggr.getValue();
+                                oInputValue = oDateFormat.format(new Date(oInputValue));
+                                oEditAggr.setValue(oInputValue); 
+                              }
+                          }
+                        
+                        });
+                    });
+
+                  } else {
+                    var aFieldsToCheck = aFieldAll.filter(function(sField) {
+                      return !aFieldCre.includes(sField);
+                    });
+    
+                    var aRows = oTable.getRows();
+                    aRows.forEach(function (oRow) {
+                        oRow.getCells().forEach(function (oCell) {
+                            var sAriaLabel = oCell.getAriaLabelledBy();
+                            var matches = /-(\w+)$/.exec(sAriaLabel);
+                            if (matches && aFieldsToCheck.includes(matches[1])) {
+                                var oInputControl;
+                                if (oCell.getEdit()) {
+                                    oInputControl = oCell.getEdit();
+                                    oInputControl.setEditable(false);
+                                }
+                            }
+                        });
+
+                        //부대비 품목 통화 단위 'KRW'
+                        oRow.getCells().forEach(function (oCell) {
+                          var sAriaLabel = oCell.getAriaLabelledBy();
+                          var matches = /-(\w+)$/.exec(sAriaLabel);
+                          var oEditAggr = oCell.getEdit();
+                          if (matches[1].includes('WaersFees')) {
+                                oEditAggr.setValue('KRW'); 
+                            }
+                        });
+
+                        //품목 테이블 새로고침시 날짜 포맷 변환
+                        oRow.getCells().forEach(function (oCell) {
+                          var oEditAggr = oCell.getEdit();
+                          if (oEditAggr.getId().includes('picker')) {
+                            var oInputValue;
+                              if (oEditAggr.getValue() !== ""){
+                                oInputValue = oEditAggr.getValue();
+                                oInputValue = oDateFormat.format(new Date(oInputValue));
+                                oEditAggr.setValue(oInputValue); 
+                              }
+                          }
+                        
+                        });
+                    });
+                  }
+              } else {
+                  console.log("조건에 맞는 데이터가 없습니다.");
+              }
+              oSmartTable.setBusy(false);
+          },
+          error: function(oError) {
+              console.log("데이터 조회 오류:", oError);
+              oSmartTable.setBusy(false);
+          }
+      });
+    },
+
+    onTestConsole : function (oEvent) {
+      debugger;      
+    },
+
+    onTableToggle: function(oEvent) {
+	
+		},
+    
+    onPressItem: function(oEvent) {
+      var sPath, oRow, oIndex, oTable, oObject, pTable, pRow, oDataModelContext, oDataModelData, oDialog;
+       oRow = oEvent.getParameter('row');
+       oIndex =oRow.getIndex();
+       oTable = oRow.getParent();
+       oObject =  oRow.getBindingContext().getObject();
+       pTable = sap.ui.getCore().byId("IMIT--smartTable_view").getTable();
+       pRow = pTable.getRows()[oIndex];
+       oDataModelContext;
+       oDataModelData;
+      
+      if(sDetalView.indexOf("IM") >= 0){
+        sPath = "IMDE"
+      } else if (sDetalView.indexOf("BL") >= 0){
+        sPath = "BLDE"
+      } else if (sDetalView.indexOf("IV") >= 0){
+        sPath = "IVDE"
+      } else if (sDetalView.indexOf("EC") >= 0){
+        sPath = "ECDE"
+      } else if (sDetalView.indexOf("CC") >= 0){
+        sPath = "CCDE"
+      } else if (sDetalView.indexOf("IG") >= 0){
+        sPath = "IGDE"
+      } else if (sDetalView.indexOf("EX") >= 0){
+        sPath = "EXDE"
+      }
+      oDialog = this._getDialog(sPath);
+
+  
+      // 스마트 테이블에서 선택된 행의 바인딩 컨텍스트를 가져옵니다.
+      var oSelectedRowContext = oEvent.getParameter('row').getBindingContext();
+
+      // 필요한 모든 데이터를 포함하는 새로운 바인딩 컨텍스트를 생성합니다.
+      var sBindingPath = oSelectedRowContext.getPath();
+
+      // 스마트 폼에 새로운 데이터를 바인딩합니다.
+      oDialog.bindElement({ path: sBindingPath });
+  
+      // 다이얼로그 열기
+      oDialog.open();
+    },
+  
+
+    _getDialog: function(sPath) {
+      if (!this._oDialog) {
+          this._oDialog = sap.ui.xmlfragment(`asim.view.ST.Fragments.${sPath}`, this); 
+          this._oDialog.attachAfterClose(function() {
+            this._oDialog.destroy();
+            this._oDialog = null;
+          }.bind(this));
+          this.getView().addDependent(this._oDialog); 
+       
+      }
+      return this._oDialog;
+    },
+    
+    onDialogClose : function (oEvent) {
+        var oDialog = oEvent.getSource().getParent();
+        oDialog.close();
+    },
+
+    onConfirmPress : function (oEvent) {
+        var oDialog = oEvent.getSource().getParent();
+
+        
+        oDialog.close();
+    },
+
+    _masterTableColSet: function (oModel){
+
+      var oObject = this.getView().getBindingContext().getPath().substring(1);
+      var mChangeObject = oModel.mChangedEntities[oObject];
+      if(mChangeObject === undefined){
+        mChangeObject = [];
+      }
+      var mOdataObject = oModel.oData[oObject];
+      var mOdataObjectKeys = Object.keys(mOdataObject); // mOdataObject의 키 배열 추출
+      var tempObj = Object.keys(mChangeObject);
+      var sTable = [];
+      
+      if(sDetalView.indexOf("IM") >= 0){//10 IM
+        sTable = ["__metadata","Uuid","Reqyr","Reqno","Reqmu","Reqdt","Bukrs","Ekorg","Ekgrp","Lifnr","Loekz","Lifre","Inco1","Inco2","Zterm","Zcdno1","Zcdno2","Zcdno3","Zcdno4","Netwr","Waers","Opdat","Opbnk","Opnum","Opamt","Opwrs","Pterm","Zbd1t","Pedat","Pdate","Oedat","Opdat","Oplif","Sdate","Edate","Colif","Filif","Cont1","Cont2","Acdat","Bokno","Conrt","Trdat","Trbln","Rqrsf","Bbrsf","Bbamt","Bbwrs","Bbdat","Bbgb","Rqche","Isdat","Rqweek","Bbno","Bblif","Bbrate","Blsep","Remak", "CreatedType"];
+      }else if(sDetalView.indexOf("BL") >= 0){//30 BL
+        sTable = ["__metadata","Uuid","Bliyr","BlinoA","Reqyr","Reqno","Reqmu","Ebeln","Bukrs","Ekorg","Ekgrp","Lifnr","Loekz","Bleno","Bldat","Bleta","Bletd","Rqetd","Rqeta","Bld1t","Bledt","Bldat2","Blgrd","Brgew","Negew","Gewei","Lgnum","Cntno","Mosno","Blamt","Waers","Blitx","Blche","Eccgb","CreatedType"];
+      }else if(sDetalView.indexOf("IV") >= 0){//50 IV
+        sTable = ["__metadata","Uuid","Belnr","Gjahr","BudatIv","BelnrFi","Stblg","Stjah","Reqyr","Reqno","Reqmu","Bliyr","Blino","Loekz","Bukrs","Ekorg","Ivlif","Bleno","Decno","Rmwwr","Ivamt","Wmwst1","Ivwae","Kursf","Invno","Iverm","Zlsch","Zfbdt","Zbd1t","Fbedt","Mwskz","Bktxt","Sgtxt","Clgb","Ivgb", "CreatedType"]
+      }else if(sDetalView.indexOf("CC") >= 0){//70 수입통관
+        sTable = ["__metadata","Uuid","Cclno","Cclyr","Reqmu","Reqno","Reqyr","Reqdt","Blino","Bliyr","Eccno","Eccyr","Decno","Loekz","Bukrs","Ekorg","Cclif","Decdt","Ccldt","Ccper","Ccamt","Ccamtk","Ccvat1","Ccvat2","Hwbas","Ccwae","Ccwaek","Ccrsf","Ccdat1","Ccdat2","Cclog","Ccmos","Cclgort","Ccltx", "CreatedType"]
+      }else if(sDetalView === "IG01"){//90 입고
+        sTable = ["__metadata","Uuid","Mblnr","Mjahr","BudatGr","BelnrGr","GjahrGr","SmblnGr","SjahrGr","Reqyr","Reqno","Reqmu","Blino","Bliyr","Loekz","Eccno","Eccyr","Cclno","Cclyr","Bukrs","Ekorg","Lifnr","Bktxt","Grche", "CreatedType"]
+      }else if(sDetalView.indexOf("EX") >= 0){//130 부대비
+        sTable = ["__metadata","Uuid","Feeno","Feeyr","Zcdno","Loekz","Feegb","Gbno","Feeno1","Bukrs","Ekorg","Reqmu","Reqno","Reqyr","Blino","Bliyr","Cclno","Cclyr","Mblnr","Mjahr","BudatFees","LifreFees","TrlifFees","ZtermFees","IvamtFees","Wmwst1Fees","WaersFees","Zlsch","Mwskz","Zfbdt","Fbedt","Kursf","Bktxt","UnitPrice","Belnr","Gjahr","BelnrFi","GjahrFi","BelnrAp","GjahrAp","BelnrTr","GjahrTr","Mesg","Code","Zetno","RmwwrFees", "CreatedType"]
+      }else if(sDetalView === "01"){//150 마감
+        sTable = ["__metadata","Uuid","Ebeln","Ebelp","Budat","Imche","Belnr","Gjahr", "CreatedType"]
+      }else if(sDetalView === "EC01"){//190 통관예정
+        sTable = ["__metadata","Uuid","Eccno","Eccyr","Reqmu","Reqno","Reqyr","Reqdt","Blino","Bliyr","Loekz","Bukrs","Ekorg","Eccdt","Egrdt","Eccmrn","Ecctrn","Eccwmn","Ccldt","Cclgort","Cclog","Quacdyn","CreatedType"]
+      }
+
+      var arr = [];
+      tempObj.forEach((element) => {
+        let name = sTable.indexOf(element);
+        if(name === -1){
+          arr.push(element);
+        }
+      });
+    
+      arr.forEach((prop) => {
+        delete mChangeObject[prop];
+        delete mOdataObject[prop];
+      });
+
+    },
+
+    onChangeModel : async function (oEvent) {
+      // function findParentForm(control) {
+      //   while (control) {
+      //       if (control instanceof sap.ui.layout.form.Form) { // 또는 해당 폼의 실제 타입에 따라 조정
+      //           return control;
+      //       }
+      //       control = control.getParent();
+      //   }
+      //   return null;
+      // }
+
+      // oEvent.getSource().setValueState("None");
+      // if (sDetalView !== "IM01" ){
+      //   var oValue = oEvent.getSource().getProperty('value');
+      //   var vOriginalValue = oEvent.getSource().getBindingInfo('value').binding.vOriginalValue;
+      //   var oInputControl = oEvent.getSource();
+      //   let context = {
+      //     oModel: oEvent.getSource().getModel(),
+      //     sValueHelp: "ZASIMV",
+      //     bValueHelp: true,
+      //     oFieldKey: oEvent.getSource().getBindingInfo('value').binding.sPath,
+      //     oFieldKeyUpper: oEvent.getSource().getBindingInfo('value').binding.sPath.toUpperCase(),
+      //     oSmartField: oEvent.getSource(),
+      //     oForm: findParentForm(oInputControl),
+      //     oData: this.getOwnerComponent().getModel("asim01Service"),
+      //     oItemData: this.getView().getModel("to_Item"),
+      //     oItemDataResult: this.getView().getModel("to_Item").getData(),
+      //     sValueHelpValue: oValue,
+      //     oCurrency : this.oCurrency,
+      //     sEditMode : sEditMode,
+      //     oPageConfig : this.getView().getModel("viewManage"),
+      //     vOriginalValue : '',
+      //     sValueHelpKey : ''
+      //   };
+        
+      //   context.sValueHelpKey = context.sValueHelp + "_" + context.oFieldKeyUpper;
+  
+      //   if (context.bValueHelp) {
+      //     context.oForm.setBusy(true);
+      //     var sValueHelpKey = context.sValueHelp + "_" + context.oFieldKeyUpper; //ex) ASIMV_MATNR_MATNR
+      //     var sValueHelpValueKey = sValueHelpKey + "('" + oValue + "')"; //ex) ASIMV_MATNR_MATNR(5)
+      //     //키 값 뒤에 텍스트가 붙으면 제거하고 해당 키 값 조회
+      //     var oMatch = sValueHelpValueKey.match(/(ZASIMV_\w+'\w+?)(?:\s|$)/);
+      //     if (oMatch) {
+      //         var sCleaned = oMatch[1] + "')";
+      //         sValueHelpValueKey = sCleaned;
+      //     }
+      //     //oItemData를 이용하여 sValueHelpValue과 일치하는 값을 찾아서 가져오기 필터값으로 sValueHelpValue 사용
+      //     if (context.bValueHelp && sValueHelpKey.includes(context.oFieldKeyUpper)) {
+      //       context = await FieldValidators[context.oFieldKeyUpper].validate(context, sValueHelpValueKey);
+      //     }
+        
+      //   }      
+      // } 
+
+    },
+
+     onRebindViewTable : function (oEvent) {
+      var oSorter = new sap.ui.model.Sorter("Itmno", false); // 두 번째 파라미터는 내림차순 여부입니다. false = 오름차순
+      oEvent.getParameter('bindingParams').sorter.push(oSorter);
+      
+    },
+
+    onCcTaxRate : async function (SField) {
+      var nCcamtk
+      var nCcamt = sap.ui.getCore().byId("CCIF--Ccamt").getValue().replace(/[^0-9.]/g, '');
+      await this.sleep(1000);
+      var nCcrsf = sap.ui.getCore().byId("CCIF--Ccrsf").getValue().replace(/[^0-9.]/g, '');
+      var nIvamt;
+
+ 
+        if(SField === "nCcamt"){ //총과세가격 입력했을 경우
+          nCcamtk = Number(nCcamt)*Number(nCcrsf);
+        }else{ //통관 환율 입력했을 경우
+          nCcamtk = Number(nCcamt)*Number(nCcrsf);
+        }
+
+        sap.ui.getCore().byId("CCIF--Ccamtk").setValue(nCcamtk.toString());
+    
+    },
+  
+    onIvTaxRate : async function (oEvent,SField) {
+
+      function findParentForm(control) {
+        while (control) {
+            if (control instanceof sap.ui.layout.form.Form) { // 또는 해당 폼의 실제 타입에 따라 조정
+                return control;
+            }
+            control = control.getParent();
+        }
+        return null;
+      }
+      var oSource = oEvent.getSource()
+      var getParamValue = oEvent.getParameter("value");
+      var oItemModel = this.getView().getModel("to_Item")
+  
+      let context = {
+        oModel: oSource.getModel(),
+        oFieldKey: oSource.getBindingInfo('value').binding.sPath,
+        oSmartField: oSource,
+        oForm: findParentForm(oSource),
+        oData: this.getOwnerComponent().getModel("asim05Service"),
+        oItemData: oItemModel,
+        sValueHelpValue: getParamValue,
+        sEditMode : sEditMode,
+        oCurrency : this.oCurrency,
+        oPageConfig : this.getView().getModel("viewManage"),
+        vOriginalValue : ""
+      };
+      
+      var sFieldKeyUpper = context.oFieldKey.toUpperCase();        
+      var oMatch = context.sValueHelpValue.match(/^\s*(\w+)(?:\s|\))/);
+
+      if (oMatch !== null) {
+          oMatch = oMatch[1];
+          var sViewUpperParam = "ZASIMV_" + sFieldKeyUpper + "('" + oMatch + "')";
+      }else{
+          var sViewUpperParam = "ZASIMV_" + sFieldKeyUpper + "('" + context.sValueHelpValue + "')";
+      }
+
+      var nRmwwr = sap.ui.getCore().byId("IVIF--Rmwwr").getValue().replace(/[^0-9.]/g, '');//공급가액
+      var nWmwst1 = sap.ui.getCore().byId("IVIF--Wmwst1").getValue().replace(/[^0-9.]/g, '');//부가가치세
+      await this.sleep(1000);
+      var nTaxRate = sap.ui.getCore().byId("IVIF--TaxRate").getValue();//세금비율
+      var nIvamt;
+      if (SField === "Mwskz"){
+        context.oForm.setBusy(true);
+        if (FieldValidators[sFieldKeyUpper]) {
+          context = await FieldValidators[sFieldKeyUpper].validate(context, sViewUpperParam);
+        }
+      }
+
+      if(nRmwwr !== ""){
+        if(SField === "Wmwst1"){//부가가치세를 입력했을 경우
+          nIvamt = Number(nWmwst1)+Number(nRmwwr);
+        }else{
+          nWmwst1 = Number(nRmwwr)*Number(nTaxRate)/100;
+          sap.ui.getCore().byId("IVIF--Wmwst1").setValue(nWmwst1.toString());
+          nIvamt = Number(nRmwwr)+Number(nWmwst1);
+        }
+        sap.ui.getCore().byId("IVIF--Ivamt").setValue(nIvamt.toString());
+      }
+    },
+
+    onExTaxRate : async function (oEvent, SField) {
+      function findParentForm(control) {
+        while (control) {
+            if (control instanceof sap.ui.layout.form.Form) { // 또는 해당 폼의 실제 타입에 따라 조정
+                return control;
+            }
+            control = control.getParent();
+        }
+        return null;
+      }
+      var oSource = oEvent.getSource()
+      var getParamValue = oEvent.getParameter("value");
+      var oItemModel = this.getView().getModel("to_Item")
+  
+      let context = {
+        oModel: oSource.getModel(),
+        oFieldKey: oSource.getBindingInfo('value').binding.sPath,
+        oSmartField: oSource,
+        oForm: findParentForm(oSource),
+        oData: this.getOwnerComponent().getModel("asim05Service"),
+        oItemData: oItemModel,
+        sValueHelpValue: getParamValue,
+        sEditMode : sEditMode,
+        oCurrency : this.oCurrency,
+        oPageConfig : this.getView().getModel("viewManage"),
+        vOriginalValue : ""
+      };
+      
+      var sFieldKeyUpper = context.oFieldKey.toUpperCase();        
+      var oMatch = context.sValueHelpValue.match(/^\s*(\w+)(?:\s|\))/);
+
+      if (oMatch !== null) {
+          oMatch = oMatch[1];
+          var sViewUpperParam = "ZASIMV_" + sFieldKeyUpper + "('" + oMatch + "')";
+      }else{
+          var sViewUpperParam = "ZASIMV_" + sFieldKeyUpper + "('" + context.sValueHelpValue + "')";
+      }
+
+      var nRmwwr = sap.ui.getCore().byId("BDIF--RmwwrFees").getValue().replace(/[^0-9.]/g, '');//공급가액
+      var nWmwst1 = sap.ui.getCore().byId("BDIF--Wmwst1Fees").getValue().replace(/[^0-9.]/g, '');//부가가치세
+      await this.sleep(1000);
+      var nTaxRate = sap.ui.getCore().byId("BDIF--TaxRate").getValue();//세금비율
+      var nIvamt;
+
+      
+      if (SField === "Mwskz"){
+        context.oForm.setBusy(true);
+        if (FieldValidators[sFieldKeyUpper]) {
+          context = await FieldValidators[sFieldKeyUpper].validate(context, sViewUpperParam);
+        }
+      }
+
+      if(nRmwwr !== ""){
+        if(SField === "Wmwst1Fees"){//부가가치세를 입력했을 경우
+          nIvamt = Number(nWmwst1)+Number(nRmwwr);
+        }else{
+          nWmwst1 = Number(nRmwwr)*Number(nTaxRate)/100;
+          sap.ui.getCore().byId("BDIF--Wmwst1Fees").setValue(nWmwst1.toString());
+          nIvamt = Number(nRmwwr)+Number(nWmwst1);
+        }
+        sap.ui.getCore().byId("BDIF--IvamtFees").setValue(nIvamt.toString());
+      }
+    },
+
+    onIvFbedt : function (SField) {
+      var dZfbdt = sap.ui.getCore().byId("IVIF--Zfbdt").getValue();//만기기준일
+      var dZbd1t = sap.ui.getCore().byId("IVIF--Zbd1t").getValue().replace(/[^0-9.]/g, '');
+      var to_Zfbdt = this.convertStringToDate(dZfbdt);
+      var sDate = to_Zfbdt.getDate()+Number(dZbd1t);
+      to_Zfbdt.setDate(sDate);
+      sap.ui.getCore().byId("IVIF--Fbedt").setValue(to_Zfbdt);
+    },
+
+    onExFbedt : function (SField) {
+      var dZfbdt = sap.ui.getCore().byId("BDIF--Zfbdt").getValue();//만기기준일
+      var dZbd1t = sap.ui.getCore().byId("BDIF--Zbd1tFees").getValue().replace(/[^0-9.]/g, '');
+      var to_Zfbdt = this.convertStringToDate(dZfbdt);
+      var sDate = to_Zfbdt.getDate()+Number(dZbd1t);
+      to_Zfbdt.setDate(sDate);
+      sap.ui.getCore().byId("BDIF--Fbedt").setValue(to_Zfbdt);
+    },
+
+    onIvPressDiv : async function () {
+      var self = this;
+      if(sDetalView.indexOf("IV") >= 0){
+         
+      var nIvamt = sap.ui.getCore().byId("IVIF--Ivamt").getValue();//총송장금액
+      var nRmwwr = sap.ui.getCore().byId("IVIF--Rmwwr").getValue().replace(/[^0-9.]/g, '');//공급가액
+      var nWmwst1 = sap.ui.getCore().byId("IVIF--Wmwst1").getValue().replace(/[^0-9.]/g, '');//세액
+      if(nIvamt === "" || nIvamt === "0" || nIvamt === null){
+        MessageBox.error("송장금액이 없습니다.");
+        return;
+      }
+      if(nRmwwr === "" || nRmwwr === "0" || nRmwwr === null){
+        MessageBox.error("공급가액이 없습니다.");
+        return;
+      }
+
+      var vTotalAmount = 0;
+
+      //전체 row의 수량*단가 의 합을 구한다.
+      oIvItem.results.forEach((item, idx) => {
+        var vIvmng = item.Ivmng;
+        var vUnitPrice = item.UnitPrice;
+        vTotalAmount = Number(vTotalAmount)+(Number(vIvmng)*Number(vUnitPrice));
+      });
+
+      var vTotalToAmount = 0;
+      var vTotalToAmountTax = 0;
+      var vTableModel = sap.ui.getCore().byId("IMIT--smartTable_edit").getTable().getRows()[0].getBindingContext("to_Item").getModel();
+
+      oIvItem.results.forEach((item, idx) => {
+
+        var vIvmng = vTableModel.getData()[idx].Ivmng;
+        var vUnitPrice = vTableModel.getData()[idx].UnitPrice;
+
+        var vAmount = Number(vIvmng)*Number(vUnitPrice);
+
+        const vToAmount = Number(vAmount)/Number(vTotalAmount)*Number(nRmwwr);
+        var roundVal = Math.round(vToAmount * 100) / 100;
+        vTotalToAmount = Number(vTotalToAmount)+Number(roundVal);
+        vTableModel.getData()[idx].Ivwra = roundVal.toString();
+        
+        const vToAmountTax = Number(vAmount)/Number(vTotalAmount)*Number(nWmwst1);
+        var roundValTax = Math.round(vToAmountTax * 100) / 100;
+        vTotalToAmountTax = Number(vTotalToAmountTax)+Number(roundValTax);
+        vTableModel.getData()[idx].Ivwmw = roundValTax.toString();
+
+        vTableModel.refresh();
+        
+      });
+      
+      if(Number(nRmwwr) !== vTotalToAmount){
+        var vDif = Number(nRmwwr)-Number(vTotalToAmount);
+        var vIvwra = vTableModel.getData()[idx].Ivwra;
+        vIvwra = Number(vIvwra)+Number(vDif);
+        
+        vTableModel.getData()[idx].Ivwra = vIvwra.toString();
+        vTableModel.refresh();
+      }
+      
+      if(Number(nWmwst1) !== vTotalToAmountTax){
+        var vDif = Number(nWmwst1)-Number(vTotalToAmountTax);
+        var vIvwmw = vTableModel.getData()[idx].Ivwmw;
+        vIvwmw = Number(vIvwmw)+Number(vDif);
+        
+        vTableModel.getData()[idx].Ivwra = vIvwmw.toString();
+        vTableModel.refresh();
+      }
+    } 
+
+    if(sDetalView.indexOf("EX") >= 0){
+      var nIvamt = sap.ui.getCore().byId("BDIF--IvamtFees").getValue();//총송장금액
+      var nRmwwr = sap.ui.getCore().byId("BDIF--RmwwrFees").getValue().replace(/[^0-9.]/g, '');//공급가액
+      var nWmwst1 = sap.ui.getCore().byId("BDIF--Wmwst1Fees").getValue().replace(/[^0-9.]/g, '');//세액
+      if(nIvamt === "" || nIvamt === "0" || nIvamt === null){
+        MessageBox.error("송장금액이 없습니다.");
+        return;
+      }
+      if(nRmwwr === "" || nRmwwr === "0" || nRmwwr === null){
+        MessageBox.error("공급가액이 없습니다.");
+        return;
+      }
+
+      var vTotalAmount = 0;
+
+      //전체 row의 수량*단가 의 합을 구한다.
+      oExItem.results.forEach((item, idx) => {
+        var vIvmng = item.MengeFees;
+        var vUnitPrice = item.UnitPrice;
+        var vPricePer =item.Peinh;
+        vTotalAmount = Number(vTotalAmount)+((Number(vIvmng)*Number(vUnitPrice) / Number(vPricePer)));
+      });
+
+      var vTotalToAmount = 0;
+      var vTotalToAmountTax = 0;
+      var vTableModel = sap.ui.getCore().byId("IMIT--smartTable_edit").getTable().getRows()[0].getBindingContext("to_Item").getModel();
+      var oHeaderData = self.getView().getBindingContext().getObject();
+      
+      var codeServiceModel = self.getOwnerComponent().getModel('codeManage');
+      var codeFilters = []
+      codeFilters.push(new Filter('Zcode', 'EQ', 'E02.ZCDNO'));
+      codeFilters.push(new Filter('Zcdno', 'EQ', oHeaderData.Zcdno));
+
+      var currentCode = await self._getODataRead(codeServiceModel, '/YI_ASIM0001N', codeFilters);
+      console.log(currentCode);
+
+      oExItem.results.forEach((item, idx) => {
+        var vIvmng = vTableModel.getData()[idx].MengeFees;
+        var vUnitPrice = vTableModel.getData()[idx].UnitPrice;
+        var vPricePer =  vTableModel.getData()[idx].Peinh;
+
+        if(currentCode[0].Zvalu1 === "ZDC1"){
+          var vZdc1_p = vTableModel.getData()[idx].Zdc1_p;
+          var vAmount = ((Number(vBlmng)*Number(vUnitPrice)) / Number(vPricePer)) * (Number(vZdc1_p) / 100);
+        } else {
+          var vAmount = (Number(vIvmng)*Number(vUnitPrice)) / Number(vPricePer);
+        }
+
+        const vToAmount = Number(vAmount)/Number(vTotalAmount)*Number(nRmwwr);
+        var roundVal = Math.round(vToAmount);//부대비는 소숫점 사용안함
+        vTotalToAmount = Number(vTotalToAmount)+Number(roundVal);
+        vTableModel.getData()[idx].NetwrFees = roundVal.toString();
+        
+        const vToAmountTax = Number(vAmount)/Number(vTotalAmount)*Number(nWmwst1);
+        var roundValTax = Math.round(vToAmountTax);//부대비는 소숫점 사용안함
+        vTotalToAmountTax = Number(vTotalToAmountTax)+Number(roundValTax);
+        vTableModel.getData()[idx].WmwstFees = roundValTax.toString();
+
+        vTableModel.refresh();
+      });
+      
+      if(Number(nRmwwr) !== vTotalToAmount){
+        var vDif = Number(nRmwwr)-Number(vTotalToAmount);
+        var vIvwra = vTableModel.getData()[0].NetwrFees;
+        vIvwra = Number(vIvwra)+Number(vDif);
+        
+        vTableModel.getData()[0].NetwrFees = vIvwra.toString();
+        vTableModel.refresh();
+      }
+      
+      if(Number(nWmwst1) !== vTotalToAmountTax){
+        var vDif = Number(nWmwst1)-Number(vTotalToAmountTax);
+        var vIvwmw = vTableModel.getData()[0].WmwstFees;
+        vIvwmw = Number(vIvwmw)+Number(vDif);
+        
+        vTableModel.getData()[0].NetwrFees = vIvwmw.toString();
+        vTableModel.refresh();
+      }
+    }
+      
+    },
+
+    onExPressDiv : function () {
+      
+      
+      
+    },
+
+    onIvCurrateApi : function () {
+
+      var self = this;
+      self.getView().setBusy(true);
+      
+      var dBudatIv = sap.ui.getCore().byId("IVIF--BudatIv").getValue();
+      dBudatIv = this.convertDateToString(dBudatIv,"YYYY-MM-DD");
+      
+      // 240513 *환율 정보 부보대상 통화에서 계약/BL 총금액 통화로 변경
+      var zBbwrs = sap.ui.getCore().byId("BJIF--Netwr").getContent().getItems()[1].getValue();
+      var oOdataModel = this.getView().getModel("CURRATE_SRV");
+
+      var aFilter = [];
+        aFilter.push(new Filter("SourceCurrency", "EQ", zBbwrs));
+        aFilter.push(new Filter("TargetCurrency", "EQ", "KRW"));
+        aFilter.push(new Filter("ValidityStartDate", "LE", dBudatIv));
+        var sSorter = [];
+        sSorter.push(new Sorter("ValidityStartDate", true));
+
+        oOdataModel.read("/YI_ASIM_CURRATE", {
+          filters: aFilter,
+          sorters: sSorter,
+          urlParameters: {
+            "$top": 1,
+          },
+          success: function (oResults) {
+            console.log(oResults);
+            var cMonth = oResults.results[0].ValidityStartDate.getMonth()+1;
+            var currateDate = oResults.results[0].ValidityStartDate.getFullYear() + ". "
+               + cMonth + ". "
+               + oResults.results[0].ValidityStartDate.getDate();
+            sap.ui.getCore().byId("IVIF--Kursf").setValue(oResults.results[0].Exrate);
+            
+            self.getView().setBusy(false);
+
+            MessageBoxUtil.showMessage("환율기준일 : "+currateDate);
+          }
+        });
+
+
+
+            
+    },
+
+    onExCurrateApi : function () {
+
+      var self = this;
+      self.getView().setBusy(true);
+                                          //전기일
+      var dBudatFees = sap.ui.getCore().byId("BDIF--BudatFees").getValue();
+      dBudatFees = this.convertDateToString(dBudatFees,"YYYY-MM-DD");
+      var zBbwrs = sap.ui.getCore().byId("BDIF--WaersFees").getValue();
+      var oOdataModel = this.getView().getModel("CURRATE_SRV");
+      if(!zBbwrs) {
+        sap.m.MessageToast.show(`송장발행처를 선택해주세요.`);
+        sap.ui.getCore().byId("BDIF--BudatFees").setValue('');
+        self.getView().setBusy(false);
+        return;
+      }
+      if (zBbwrs !== "KRW"){
+
+        var aFilter = [];
+        aFilter.push(new Filter("SourceCurrency", "EQ", zBbwrs));
+        aFilter.push(new Filter("TargetCurrency", "EQ", "KRW"));
+        aFilter.push(new Filter("ValidityStartDate", "LE", dBudatFees));
+        var sSorter = [];
+        sSorter.push(new Sorter("ValidityStartDate", true));
+        
+        oOdataModel.read("/YI_ASIM_CURRATE", {
+          filters: aFilter,
+          sorters: sSorter,
+          urlParameters: {
+            "$top": 1,
+          },
+          success: function (oResults) {
+            console.log(oResults);
+            var cMonth = oResults.results[0].ValidityStartDate.getMonth()+1;
+            var currateDate = oResults.results[0].ValidityStartDate.getFullYear() + ". "
+            + cMonth + ". "
+            + oResults.results[0].ValidityStartDate.getDate();
+            sap.ui.getCore().byId("BDIF--Kursf").setValue(oResults.results[0].Exrate);
+            
+            self.getView().setBusy(false);
+            
+            MessageBoxUtil.showMessage("환율기준일 : "+currateDate);
+          },
+          
+          error: function (){
+            
+          }
+        });
+      } else {
+        sap.ui.getCore().byId("BDIF--Kursf").setValue('1');
+        self.getView().setBusy(false);
+      }
+
+
+
+            
+    },
+    onNavigateToWebGui: function() {
+      var sBuKrs = "4310"; // 예시 파라미터 값
+  
+      if (sap.ushell && sap.ushell.Container && sap.ushell.Container.getService) {
+          var oCrossAppNavigator = sap.ushell.Container.getService("CrossApplicationNavigation");
+  
+          // WebGUI로의 이동을 위한 Hash 생성
+          var sHash = oCrossAppNavigator.hrefForExternal({
+              target: {
+                  semanticObject: "Action",
+                  action: "executeGui" // WebGUI를 실행하는 표준 액션
+              },
+              params: {
+                  "Transaction": "*mr11",
+                  "PA_BUKRS": sBuKrs
+              }
+          }) || "";
+  
+          // 내비게이션 실행
+          oCrossAppNavigator.toExternal({
+              target: {
+                  shellHash: sHash
+              }
+          });
+      } else {
+          console.error("Cross-Application Navigation 서비스를 사용할 수 없습니다.");
+      }
+    },
+  
+
+    onNavigateToStandardPOApp: function(oEvent) {
+      var sPurchasingDocumentNumber = oEvent.getSource().getValue(); // SmartField에서 구매 주문 번호 값을 가져옵니다.
+  
+      if (sap.ushell && sap.ushell.Container && sap.ushell.Container.getService) {
+          var oCrossAppNavigator = sap.ushell.Container.getService("CrossApplicationNavigation");
+  
+          // 네비게이션 파라미터 객체를 구성합니다.
+          var oNavParams = {
+              "PurchaseOrder": sPurchasingDocumentNumber,
+              "sap-app-origin-hint": "",
+              "sap-hide-intent-link": "true"
+          };
+  
+          // Hash 생성
+          var sHash = oCrossAppNavigator.hrefForExternal({
+              target: {
+                  semanticObject: "PurchaseOrder",
+                  action: "manage"
+              },
+              params: oNavParams
+          }) || "";
+  
+          // 내비게이션 실행
+          oCrossAppNavigator.toExternal({
+              target: {
+                  shellHash: sHash
+              }
+          });
+      } else {
+          console.error("Cross-Application Navigation 서비스를 사용할 수 없습니다.");
+      }
+    },
+
+    onNavigateToStandardBLApp: function(oEvent) {
+      var sBLNumber = oEvent.getSource().getValue(); // SmartField에서 구매 주문 번호 값을 가져옵니다.
+  
+      if (sap.ushell && sap.ushell.Container && sap.ushell.Container.getService) {
+          var oCrossAppNavigator = sap.ushell.Container.getService("CrossApplicationNavigation");
+  
+          // 네비게이션 파라미터 객체를 구성합니다.
+          var oNavParams = {
+              "Blno": "",
+              "Blyear": "",
+              "Cargmtno": sBLNumber,
+              "sap-app-origin-hint": "",
+              "sap-hide-intent-link": "true"
+          };
+  
+          // Hash 생성
+          var sHash = oCrossAppNavigator.hrefForExternal({
+              target: {
+                  semanticObject: "YMOON_DEV",
+                  action: "Display2"
+              },
+              params: oNavParams
+          }) || "";
+  
+          // 내비게이션 실행
+          oCrossAppNavigator.toExternal({
+              target: {
+                  shellHash: sHash
+              }
+          });
+      } else {
+          console.error("Cross-Application Navigation 서비스를 사용할 수 없습니다.");
+      }
+    },
+
+    
+    onLifreFeesInit : function (oEvent) {
+                
+    },
+
+    excelTempletDown : function(oEvent){
+      var aCols, oSettings, oDataSample, oDataTemp;
+      oDataTemp = [];
+      aCols = this.excelColumnTempConfig();
+  
+      oDataSample = {};
+      oDataSample.Itmno = "";
+      oDataSample.Zebeln = "4500001234";
+      oDataSample.Zebelp = "10";
+      oDataSample.Matnr = "5";
+      oDataSample.Reqmg = "100";
+      oDataSample.Reqms = "EA";
+      oDataSample.Reqnr = "500";
+      oDataSample.Reqwr = "1000";
+      oDataSample.Waers = "KRW";
+      oDataSample.Werks = "4310";
+      oDataSample.Lgort = "431A";
+      oDataSample.Remak = "Sample Remark";
+      oDataSample.Peinh = "1";
+      oDataTemp.push(oDataSample);
+
+      oDataSample = {};
+      oDataSample.Itmno = "";
+      oDataSample.Zebeln = "4500001235";
+      oDataSample.Zebelp = "10";
+      oDataSample.Matnr = "4";
+      oDataSample.Reqmg = "10";
+      oDataSample.Reqms = "EA";
+      oDataSample.Reqnr = "200";
+      oDataSample.Reqwr = "5000";
+      oDataSample.Waers = "KRW";
+      oDataSample.Werks = "4310";
+      oDataSample.Lgort = "431A";
+      oDataSample.Remak = "Sample Remark";
+      oDataSample.Peinh = "1";
+      oDataTemp.push(oDataSample);
+  
+  
+      oSettings = {
+          workbook: { columns: aCols },
+          dataSource: oDataTemp
+      };
+  
+      var oSheet = new Spreadsheet(oSettings);
+      oSheet.build();
+    },
+
+    excelColumnTempConfig: function() {
+      return [
+          { label: _i18n.getText("Itmno"), property: "Itmno"},
+          { label: _i18n.getText("Zebeln"), property: "Zebeln" },
+          { label: _i18n.getText("Zebelp"), property: "Zebelp" },
+          { label: _i18n.getText("Matnr"), property: "Matnr" },
+          { label: _i18n.getText("Reqmg"), property: "Reqmg" },
+          { label: _i18n.getText("Reqms"), property: "Reqms" },
+          { label: _i18n.getText("Reqnr"), property: "Reqnr" },
+          { label: _i18n.getText("Reqwr"), property: "Reqwr" },
+          { label: _i18n.getText("Waers"), property: "Waers" },
+          { label: _i18n.getText("Werks"), property: "Werks" },
+          { label: _i18n.getText("Lgort"), property: "Lgort" },
+          { label: _i18n.getText("Remak"), property: "Remak" },
+          { label: _i18n.getText("Peinh"), property: "Peinh" }
+      ];
+  },
+
+  excelHandleUploadPress: function() {
+      var self = this,
+      _oTable = sap.ui.getCore().byId("IMIT--smartTable_edit"),
+      oFileUploader = sap.ui.getCore().byId("IMIT--iFileUploader");
+      
+  if(!oFileUploader.getShortenValue()) {
+      return MessageToast.show(_i18n.getText("MSG_EXCEL_FILE"), { width: "30em", at: "center" });
+  }else{
+      _vFlg = true;
+  }
+
+  MessageBox.confirm(_i18n.getText("MSG_CHECK_EXCEL"), {
+      actions: ["Confirm", sap.m.MessageBox.Action.CANCEL],
+      styleClass: "sapUiSizeCompact",
+      onClose: function(sAction) {
+          if(sAction === "Confirm"){
+              _oTable.setBusy(true);
+              oFileUploader.upload();
+          }
+      }.bind(this)
+  });
+  },
+
+  excelHandleUploadComplete: function(oEvent) {
+      var oFileForm = oEvent.getSource().getDomRef();
+      var $oFileInput = $(oFileForm).find("input[type='file']");
+      this.excelUpload($oFileInput[0]);
+  },
+
+  excelImport: function() {
+      // Implement Excel import functionality
+  },
+
+  excelExport: function() {
+      var self = this,
+          oView = this.getView(),
+          aColumns = oView.byId("iTable").getColumns(),
+          aColumnConfig = [],
+          sTitle = _i18n.getText("EXPORT_TITLE");
+      
+      aColumns.forEach(function(col) {
+          var sProperty = col.getTemplate().getBindingPath("text") || col.getTemplate().getBindingPath("value");
+          var sText = col.getLabel() ? col.getLabel().getText() : col.getMultiLabels()[0].getText().trim();
+          
+          if (col.getVisible()) {
+              aColumnConfig.push({ label: sText, property: sProperty });
+          }
+      });
+
+      var oRowBinding = oView.byId("IMIT--smartTable_edit").getBinding("rows"),
+          oModel = oRowBinding.getModel(),
+          sPath = oRowBinding.getPath(),
+          aModelData = oModel.getProperty(sPath);
+
+      if (!aModelData || !aModelData.length) return;
+
+
+
+      var oSettings = {
+          workbook: { columns: aColumnConfig },
+          dataSource: aModelData,
+          fileName: sTitle + ".xlsx"
+      };
+
+      var oSheet = new Spreadsheet(oSettings);
+      oSheet.build().finally(function() {
+          oSheet.destroy();
+      });
+  },
+
+  excelUpload: function(fileUpload) {
+    var self = this;
+    if (typeof FileReader !== "undefined") {
+        var reader = new FileReader();
+
+        if (reader.readAsBinaryString) {
+            reader.onload = function(e) {
+                self.excelProcess(e.target.result);
+            };
+            reader.readAsBinaryString(fileUpload.files[0]);
+        } else {
+            reader.onload = function(e) {
+                var data = "",
+                    bytes = new Uint8Array(e.target.result);
+                for (var i = 0; i < bytes.byteLength; i++) {
+                    data += String.fromCharCode(bytes[i]);
+                }
+                self.excelProcess(data);
+            };
+            reader.readAsArrayBuffer(fileUpload.files[0]);
+        }
+    } else {
+        MessageToast.show(_i18n.getText("MSG_EXCEL_ERROR"));
+    }
+  },
+    excelColumnConfig: function() {
+      var  _oTable = sap.ui.getCore().byId("IMIT--smartTable_edit"),
+            aColumns = _oTable.getTable().getColumns(),
+            aColumnConfig = aColumns.map(function(oCol) {
+                if (oCol.getVisible()) {
+                    var sLabel = $.trim(oCol.getLabel().getText()),
+                        oBindingInfo = this.excelBindingInfo(oCol),
+                        sPath = oBindingInfo ? oBindingInfo.parts[0].path : '';
+                    return {
+                        label: sLabel,
+                        property: sPath
+                    };
+                }
+            }.bind(this));
+        return aColumnConfig;
+    },
+
+    excelProcess: async function(data) {
+      var _this = this;
+      var _oTable = sap.ui.getCore().byId("IMIT--smartTable_edit");
+      var workbook = XLSX.read(data, { type: 'binary' });
+      var firstSheet = workbook.SheetNames[0];
+      var excelRows = XLSX.utils.sheet_to_row_object_array(workbook.Sheets[firstSheet]),
+          aCols = this.excelColumnConfig(),
+          aUploadData = [];
+  
+      // 유효성 검사 및 매핑 함수
+      const triggerOnChange = async function(exData, rowIndex) {
+          const oRow = _oTable.getTable().getRows()[rowIndex];
+          const aCells = oRow.getCells();
+  
+          for (let field in exData) {
+              let oSmartField = null;
+              for (let cell of aCells) {
+                  if (cell.mAssociations && cell.mAssociations.ariaLabelledBy) {
+                      for (let association of cell.mAssociations.ariaLabelledBy) {
+                          if (association.includes(field)) {
+                              oSmartField = cell.getEdit();
+                              break;
+                          }
+                      }
+                  }
+                  if (oSmartField) break;
+              }
+  
+              if (oSmartField) {
+                  oSmartField.attachChange(function() {
+                      var model = _this.getView().getModel();
+                      var path = oSmartField.getBindingInfo('value').binding.getContext().getPath() + "/" + field;
+                      model.setProperty(path, oSmartField.getValue());
+                  });
+                  oSmartField.fireChange({value: exData[field]});
+              }
+          }
+      };
+  
+      // API를 호출하여 구매계약품목번호를 찾는 함수
+      const fetchContractItemNumber = async function(purchaseOrder, materialNumber, plant) {
+          // const response = await fetch(`API_URL?purchaseOrder=${purchaseOrder}&materialNumber=${materialNumber}&plant=${plant}`);
+          // const data = await response.json();
+          // return data.contractItemNumber;
+          return 'mockContractItemNumber'; // (API 구현 필요)
+      };
+  
+      let invalidRows = [];
+  
+      // 공급업체 필드 유효성 검사
+      const supplierField = sap.ui.getCore().byId("BJIF--Lifnr");
+      const supplierValue = supplierField.getValue();
+      if (!supplierValue) {
+          sap.m.MessageToast.show("공급업체를 먼저 입력하세요.");
+          _oTable.setBusy(false);
+          return;
+      }
+  
+      // 엑셀 데이터 처리 로직
+      for (let i = 0; i < excelRows.length; i++) {
+          let item = excelRows[i];
+          let exData = {};
+  
+          // 유효성 검사
+          let invalidFields = [];
+          if (!item.자재번호) {
+              invalidFields.push("자재번호");
+          }
+          if (isNaN(parseFloat(item.계약수량)) || parseFloat(item.계약수량) <= 0) {
+              invalidFields.push("계약수량");
+          }
+          if (isNaN(parseFloat(item.계약단가)) || parseFloat(item.계약단가) <= 0) {
+              invalidFields.push("계약단가");
+          }
+          if (!item.플랜트) {
+              invalidFields.push("플랜트");
+          }
+  
+          if (invalidFields.length > 0) {
+              invalidRows.push(`행 ${i + 1}: ${invalidFields.join(", ")}`);
+          } else {
+              aCols.forEach(function(col) {
+                  var label = col.label,
+                      tempPath = col.property;
+                  exData[tempPath] = item[label];
+              });
+  
+              // 추가된 필드 매핑
+              exData.Zebeln = item[_i18n.getText("Zebeln")];
+              exData.Zebelp = item[_i18n.getText("Zebelp")];
+              exData.Matnr = item[_i18n.getText("Matnr")];
+              exData.Reqmg = item[_i18n.getText("Reqmg")];
+              exData.Reqms = item[_i18n.getText("Reqms")];
+              exData.Reqnr = item[_i18n.getText("Reqnr")];
+              exData.Reqwr = item[_i18n.getText("Reqwr")];
+              exData.Waers = item[_i18n.getText("Waers")];
+              exData.Werks = item[_i18n.getText("Werks")];
+              exData.Lgort = item[_i18n.getText("Lgort")];
+              exData.Remak = item[_i18n.getText("Remak")];
+              exData.Peinh = '1';
+  
+              // 구매계약품목번호가 없는 경우 API 호출
+              if (!exData.Zebelp && exData.Zebeln && exData.Matnr && exData.Werks) {
+                  exData.Zebelp = await fetchContractItemNumber(exData.Zebeln, exData.Matnr, exData.Werks);
+              }
+  
+              aUploadData.push(exData);
+          }
+      }
+  
+      // 유효성 실패한 행이 있는 경우 메시지 박스로 출력 및 aUploadData에서 제거
+      if (invalidRows.length > 0) {
+          sap.m.MessageBox.error("다음 행의 데이터가 유효하지 않습니다:\n" + invalidRows.join("\n"));
+          aUploadData = []; // 유효성 실패한 경우 데이터 제거
+          _oTable.setBusy(false);
+          return;
+      }
+      
+      // 유효성 검사 및 값 매핑 수행
+      for (let i = 0; i < aUploadData.length; i++) {
+          _this.onPressCreate("IMIT");
+          await triggerOnChange(aUploadData[i], i);
+      }
+  
+      // 모델 및 UI 업데이트
+      var oModel = this.getView().getModel("to_Item");
+      oModel.setData(aUploadData);
+      var oFileUploader = sap.ui.getCore().byId("IMIT--iFileUploader");
+      oFileUploader.setValue("");
+      this.excelImport();  // 추가 처리
+      if (!_vFlg) {
+          return MessageToast.show(errText);
+      }
+  
+      // 유효성검사 진행 이후
+      _oTable.setBusy(false);
+  },
+  
+  
+  
+  
+  
+  
+
+
+    excelBindingInfo: function(col) {
+        var colTemp = col.getTemplate().getEdit();
+        if (colTemp.getText) {
+            return colTemp.getBindingInfo("text");
+        } else if (colTemp.getValue) {
+            return colTemp.getBindingInfo("value");
+        }
+        return null;
+    },
+
+
+  
+    });
+  }
+);

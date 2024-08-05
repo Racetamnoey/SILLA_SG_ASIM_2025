@@ -1,0 +1,97 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	id="BLInfoFrag">
+
+	<SmartForm id="BLIF"
+		validationMode="Async"
+		editToggled="handleEditToggled">
+		<layout>
+			<ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+		</layout>
+		<Group>
+			<GroupElement>
+				<!-- B/L내부번호 -->
+				<s:SmartField id="Blino" enabled="false" value="{Blino}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- B/L번호 -->
+				<s:SmartField id="Bleno" mandatory="true" value="{Bleno}" change="onSmartFieldChange"  />
+			</GroupElement>
+			<GroupElement>
+				<!-- ETD -->
+				<s:SmartField id="Rqetd" value="{Rqetd}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 총중량 -->
+				<s:SmartField id="Brgew" value="{Brgew}"/>
+			</GroupElement>
+        </Group>
+        <Group>
+			<GroupElement>
+				<!-- 구매문서번호  -->
+					<s:SmartField id="Ebeln" value="{Ebeln}"  url="YourURLPath"
+					press=".onNavigateToStandardPOApp">
+					</s:SmartField>	
+			</GroupElement>
+			<GroupElement>
+				<!-- B/L발행일 -->
+				<s:SmartField id="Bldat" value="{Bldat}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- ETA -->
+				<s:SmartField id="Rqeta" value="{Rqeta}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 순중량 -->
+				<s:SmartField id="Negew" value="{Negew}"/>
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 검역여부체크 -->
+				<s:SmartField id="Eccgb" value="{Eccgb}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- B/L접수일 -->
+				<s:SmartField id="Bldat2" value="{Bldat2}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 선적일 -->
+				<s:SmartField id="Bletd" value="{Bletd}"/>
+			</GroupElement>
+            <GroupElement>
+				<!-- 모선번호 -->
+				<s:SmartField id="Mosno" value="{Mosno}" change="onSmartFieldChange"  />
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 납품완료체크 -->
+				<s:SmartField id="Blche" value="{Blche}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- L/G번호 -->
+				<s:SmartField id="Lgnum" value="{Lgnum}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 입항일 -->
+				<s:SmartField id="Bleta" value="{Bleta}"/>
+			</GroupElement>
+			<GroupElement>	
+				<!-- B/L총금액 -->
+				<s:SmartField id="Blamt" enabled="false" uomEnabled="false" value="{Blamt}" />
+			</GroupElement>
+        </Group>
+		<Group id="Grp_css">
+			<GroupElement >
+				<!-- 비고 -->
+				<s:SmartField id="Blitx" value="{Blitx}" width="100%" url="YourURLPath"
+					press=".onNavigateToStandardBLApp">
+					</s:SmartField>	
+			</GroupElement>
+		</Group>
+	</SmartForm>
+</core:FragmentDefinition>

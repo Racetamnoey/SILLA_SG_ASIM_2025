@@ -1,0 +1,83 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:ui="sap.ui.table"
+  xmlns:core="sap.ui.core"
+  xmlns:smartFilter="sap.ui.comp.smartfilterbar"
+  xmlns:smartTable="sap.ui.comp.smarttable">
+
+  <Dialog
+    id="EC01Popup"
+    title="통관예정생성"
+    class="sapUiContentPadding"
+    showHeader="true"
+    resizable="true"
+    draggable="true"
+    contentHeight="950px"
+    contentWidth="1950px"
+    horizontalScrolling="true"
+    verticalScrolling="true"
+    > 
+    <!-- 다이얼로그 0번째 컨텐트 -->
+    <smartFilter:SmartFilterBar
+      id="EC01PopupSF"
+      search="onSearch($event,'EC01PopupST')"
+      entitySet="YI_ASIM0191N">
+
+      <smartFilter:controlConfiguration>
+        <smartFilter:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>        
+        <smartFilter:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Bleno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Ebeln" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Blino" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Bletd" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Bleta" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Cont1" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Cont2" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Zcdno3t" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Zcdno1t" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Opdat" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Opnum" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Zterm" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+      </smartFilter:controlConfiguration>
+
+    </smartFilter:SmartFilterBar>
+    <!-- 다이얼로그 1번째 컨텐트 -->
+    <smartTable:SmartTable
+      id="EC01PopupST"
+      entitySet="YI_ASIM0191N"
+      tableType="ResponsiveTable"
+      smartFilterId="application-ASIM-MAIN-component---EC01--EC01PopupSF"
+      showRowCount="true"
+      alignItems="Stretch"
+      enableAutoColumnWidth="true"
+      initiallyVisibleFields="Reqmu,Bleno,Blino,Lifnr,Itmno,Matnr,Werks,Blmng,Bletd,Bleta,Ebeln,Inco1"
+      enableAutoBinding="true">
+      <smartTable:customToolbar>
+        <Toolbar >
+            <content>
+                <ToolbarSpacer />
+            </content>
+        </Toolbar>
+     </smartTable:customToolbar>
+     <Table
+     sticky="ColumnHeaders,HeaderToolbar"
+     growing="true"
+     growingThreshold="15"
+     mode="MultiSelect"
+     selectionChange="onTableItemSelectionChange" >
+       <ColumnListItem type="Inactive"></ColumnListItem>
+
+      </Table>
+      
+    </smartTable:SmartTable>
+    <beginButton>
+      <Button enabled="false" id="EC01PopupBtn" text="생성" type="Emphasized" press="onCreate($event, 'EC')"/>
+    </beginButton>
+    <endButton >
+        <Button text="닫기" press="onDialogClose"/>
+    </endButton>
+
+  </Dialog>
+
+</core:FragmentDefinition>

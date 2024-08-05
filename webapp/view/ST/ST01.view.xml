@@ -1,0 +1,80 @@
+<mvc:View
+	xmlns="sap.f"
+	xmlns:m="sap.m"
+	xmlns:ui="sap.ui.table"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:sfb="sap.ui.comp.smartfilterbar"
+	xmlns:smartTable="sap.ui.comp.smarttable"
+	xmlns:sv="sap.ui.comp.smartvariants"
+	controllerName="asim.controller.ST.ST01"
+	height="100%">
+
+	<DynamicPage id="dynamicPage" fitContent="true">
+		<header>
+			<DynamicPageHeader>
+				<sfb:SmartFilterBar
+					id="smartFilterBar"
+					entitySet=""
+					enableBasicSearch="true" 
+					basicSearchFieldName="Reqno"
+
+					persistencyKey="UniqueAndStablePersistencyKey">
+					<sfb:controlConfiguration>
+						<sfb:ControlConfiguration
+							key="Reqno" visibleInAdvancedArea="true"
+							preventInitialDataFetchInValueHelpDialog="false">
+						</sfb:ControlConfiguration>
+					</sfb:controlConfiguration>
+				</sfb:SmartFilterBar >
+			</DynamicPageHeader>
+		</header>
+		<content>
+			<smartTable:SmartTable
+				id="smartTable"
+				entitySet=""
+				smartFilterId="smartFilterBar"
+				tableType="Table"
+				initiallyVisibleFields="Reqno,Reqmu"
+				enableAutoColumnWidth="true"
+				enableAutoBinding="true"
+				useTablePersonalisation="true"
+				header="수입 계약 문서 리스트"
+				showRowCount="true"
+				>
+				<!-- add toolbar -->
+                <smartTable:customToolbar>
+                    <m:Toolbar>
+                        <m:content>
+                            
+                            <m:ToolbarSpacer/>
+                            <m:Button text="생성" id="createBtn" press="onPressCreate" ariaHasPopup="Menu" enabled="{listView>/createButton}"/>
+                            <m:Button text="수입이력" press="onPressLog" enabled="{listView>/createButton}"/>
+                            <m:Button text="부대비생성" press="onPressEX" enabled="{listView>/createButton}"/>
+                            <m:Button text="삭제" press="onDelete"/>
+                            <m:ToolbarSeparator />
+                        </m:content>
+                    </m:Toolbar>
+
+                </smartTable:customToolbar>
+				<ui:Table id="innerTable" selectionMode="MultiToggle"  rowActionCount="1">
+					<ui:columns>
+						<ui:Column >
+							
+							<m:Text text="{Uuid}"/>
+						</ui:Column>
+
+					</ui:columns>
+					<ui:rowActionTemplate>
+						<ui:RowAction>
+							<ui:RowActionItem type="Navigation" press="onPressItem"></ui:RowActionItem>	
+						</ui:RowAction>
+					</ui:rowActionTemplate>
+
+				</ui:Table>
+				<smartTable:layoutData>
+					<m:FlexItemData growFactor="1" baseSize="0%"/>
+				</smartTable:layoutData>
+			</smartTable:SmartTable>
+		</content>
+	</DynamicPage>
+</mvc:View>

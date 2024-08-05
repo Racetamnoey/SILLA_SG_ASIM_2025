@@ -1,0 +1,74 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:ui="sap.ui.table"
+  xmlns:core="sap.ui.core"
+  xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+ xmlns:sv="sap.ui.comp.smartvariants"
+ xmlns:l="sap.ui.layout"
+ xmlns:smartForm="sap.ui.comp.smartform"
+ xmlns:smartField="sap.ui.comp.smartfield"
+  xmlns:smartFilter="sap.ui.comp.smartfilterbar"
+  xmlns:smartTable="sap.ui.comp.smarttable">
+
+  <Dialog
+    models="BL01PopupService2"
+    id="BL01"
+    title="선급전환 생성"
+    class="sapUiContentPadding"
+    showHeader="true"
+    resizable="true"
+    afterOpen="onDialogAfterOpen"
+    draggable="true"
+    contentHeight="550px"
+    contentWidth="1700px"
+    horizontalScrolling="true"
+    verticalScrolling="true"
+    > 
+
+    <!-- 다이얼로그 1번째 컨텐트 -->
+    
+   
+    <smartTable:SmartTable
+      id="BL01PRST"
+      header="선급전환 리스트"
+      showRowCount="true"
+      entitySet="YI_ASIM0032N"
+      tableType="Table"
+      class="sapUiResponsiveContentPadding"
+      requestAtLeastFields="Zcdnoa,Zcdnota"
+      initiallyVisibleFields="Reqmu,Reqno,Cont1,Zcdnoa,Zcdnota,WaersFees,RmwwrFeest,Wmwst1Feest,RmwwrFeesa,Wmwst1Feesa,RmwwrFees,Wmwst1Fees"
+      enableAutoColumnWidth="true"
+      enableAutoBinding="true"
+      fieldChange="onTableFieldChange"
+			app:useSmartField = "true"
+      beforeRebindTable="onBeforeRebindTable"
+      initialise="onPreConvSmartTableInit">
+      <smartTable:customData>
+				<core:CustomData key="useSmartToggle" value="false" />
+				<core:CustomData key="useSmartField" value="true" />
+      </smartTable:customData>
+      <smartTable:customToolbar>
+        <Toolbar >
+            <content>
+                <ToolbarSpacer />
+            </content>
+        </Toolbar>
+     </smartTable:customToolbar>
+     <ui:Table
+     rowSelectionChange="onTableRowSelectionChange"
+     selectionMode="Multi" rowActionCount="1">
+					<ui:columns>
+					</ui:columns>
+				</ui:Table>
+				<smartTable:layoutData>
+					<FlexItemData growFactor="1" baseSize="0%"/>
+				</smartTable:layoutData>
+    </smartTable:SmartTable>
+    <beginButton>
+      <Button enabled="false" id="BL01PrBtn" text="생성" type="Emphasized" press="onCreatePr"/>
+    </beginButton>
+    <endButton >
+        <Button text="닫기" press="onDialogClose"/>
+    </endButton>
+  </Dialog>
+</core:FragmentDefinition>

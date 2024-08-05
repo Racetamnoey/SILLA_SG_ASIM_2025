@@ -1,0 +1,122 @@
+[
+    {
+        "CurrencyCode": "bSxat",
+        "ISOCode": "IS1",
+        "Text": "Text1",
+        "DecimalPlaces": 56
+    },
+    {
+        "CurrencyCode": "vtsGR",
+        "ISOCode": "IS2",
+        "Text": "Text2",
+        "DecimalPlaces": 180
+    },
+    {
+        "CurrencyCode": "OKByf",
+        "ISOCode": "IS3",
+        "Text": "Text3",
+        "DecimalPlaces": 83
+    },
+    {
+        "CurrencyCode": "RSwBi",
+        "ISOCode": "IS4",
+        "Text": "Text4",
+        "DecimalPlaces": 31
+    },
+    {
+        "CurrencyCode": "zeUAe",
+        "ISOCode": "IS5",
+        "Text": "Text5",
+        "DecimalPlaces": 211
+    },
+    {
+        "CurrencyCode": "MQZEb",
+        "ISOCode": "IS6",
+        "Text": "Text6",
+        "DecimalPlaces": 101
+    },
+    {
+        "CurrencyCode": "gRUyL",
+        "ISOCode": "IS7",
+        "Text": "Text7",
+        "DecimalPlaces": 188
+    },
+    {
+        "CurrencyCode": "elyXm",
+        "ISOCode": "IS8",
+        "Text": "Text8",
+        "DecimalPlaces": 248
+    },
+    {
+        "CurrencyCode": "GdSFH",
+        "ISOCode": "IS9",
+        "Text": "Text9",
+        "DecimalPlaces": 2
+    },
+    {
+        "CurrencyCode": "FEAND",
+        "ISOCode": "I10",
+        "Text": "Text10",
+        "DecimalPlaces": 125
+    },
+    {
+        "CurrencyCode": "ENLRg",
+        "ISOCode": "I11",
+        "Text": "Text11",
+        "DecimalPlaces": 252
+    },
+    {
+        "CurrencyCode": "vloSL",
+        "ISOCode": "I12",
+        "Text": "Text12",
+        "DecimalPlaces": 200
+    },
+    {
+        "CurrencyCode": "UytDs",
+        "ISOCode": "I13",
+        "Text": "Text13",
+        "DecimalPlaces": 237
+    },
+    {
+        "CurrencyCode": "XPUug",
+        "ISOCode": "I14",
+        "Text": "Text14",
+        "DecimalPlaces": 31
+    },
+    {
+        "CurrencyCode": "NwGQh",
+        "ISOCode": "I15",
+        "Text": "Text15",
+        "DecimalPlaces": 179
+    },
+    {
+        "CurrencyCode": "YTIfq",
+        "ISOCode": "I16",
+        "Text": "Text16",
+        "DecimalPlaces": 99
+    },
+    {
+        "CurrencyCode": "dBGgi",
+        "ISOCode": "I17",
+        "Text": "Text17",
+        "DecimalPlaces": 101
+    },
+    {
+        "CurrencyCode": "UAbxJ",
+        "ISOCode": "I18",
+        "Text": "Text18",
+        "DecimalPlaces": 237
+    },
+    {
+        "CurrencyCode": "DaLLV",
+        "ISOCode": "I19",
+        "Text": "Text19",
+        "DecimalPlaces": 175
+    },
+    {
+        "CurrencyCode": "yigdL",
+        "ISOCode": "I20",
+        "Text": "Text20",
+        "DecimalPlaces": 45
+    }
+]

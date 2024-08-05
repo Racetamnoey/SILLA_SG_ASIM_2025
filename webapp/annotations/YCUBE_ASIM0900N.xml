@@ -1,0 +1,325 @@
+<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx" Version="4.0">
+    <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+        <edmx:Include Namespace="Org.OData.Capabilities.V1" Alias="Capabilities"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/HTML5.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.HTML5.v1" Alias="HTML5" />
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="Common" />
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.UI.v1" Alias="UI" />
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Communication.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.Communication.v1" Alias="Communication" />
+    </edmx:Reference>
+    <edmx:Reference Uri="/sap/opu/odata/sap/YUI_ASIM0900N_O2/$metadata">
+        <edmx:Include Namespace="cds_ysd_asim0900n" />
+    </edmx:Reference>
+    <edmx:DataServices>
+        <Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="local">
+            <Annotations Target="cds_ysd_asim0900n.cds_ysd_asim0900n_Entities/YCUBE_ASIM0900N">
+                <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+                    <Record>
+                        <PropertyValue Property="RequiresFilter" Bool="true" />
+
+                        <PropertyValue Property="RequiredProperties">
+                            <Collection>
+                                <!-- <PropertyPath>Bukrs</PropertyPath>
+                                <PropertyPath>Ekorg</PropertyPath> -->
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="cds_ysd_asim0900n.YCUBE_ASIM0900NType"
+                xmlns="http://docs.oasis-open.org/odata/ns/edm">
+                <Annotation Term="com.sap.vocabularies.UI.v1.Chart">
+                    <Record>
+                        <PropertyValue Property="Title" String="Line Items" />
+                        <PropertyValue Property="ChartType"
+                            EnumMember="com.sap.vocabularies.UI.v1.ChartType/Column" />
+                        <PropertyValue Property="Dimensions">
+                            <Collection>
+                                <PropertyPath>Reqmu</PropertyPath>
+                                <PropertyPath>Ebeln</PropertyPath>								
+                            </Collection>
+                        </PropertyValue>
+                        <PropertyValue Property="Measures">
+                            <Collection>
+                                <PropertyPath>Rmmwrk</PropertyPath>
+                                <PropertyPath>Menge</PropertyPath>
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="cds_ysd_asim0900n.YCUBE_ASIM0900NType">
+                <Annotation Term="com.sap.vocabularies.Common.v1.SemanticKey">
+                    <Collection>
+                        <!-- <PropertyPath>Categoryname</PropertyPath> -->
+                        <PropertyPath>Reqmu</PropertyPath>
+                    </Collection>
+                </Annotation>
+                <Annotation Term="com.sap.vocabularies.Common.v1.SemanticObject" String="Productname" />
+
+                <Annotation Term="UI.PresentationVariant">
+                    <Record Type="UI.PresentationVariantType">
+                        <PropertyValue Property="GroupBy">
+                            <Collection>
+                                <PropertyPath>Reqmu</PropertyPath>
+                                <PropertyPath>Ebeln</PropertyPath>
+                                <PropertyPath>Ebelp</PropertyPath>
+                            </Collection>
+                        </PropertyValue>
+                        <PropertyValue Property="Visualizations">
+                            <Collection>
+                                <AnnotationPath>@UI.LineItem</AnnotationPath>
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+
+                <Annotation Term="UI.SelectionFields">
+                    <Collection>
+                        <PropertyPath>Bukrs</PropertyPath>
+                        <PropertyPath>Ekorg</PropertyPath>
+                        <PropertyPath>Reqmu</PropertyPath>
+                        <PropertyPath>Ebeln</PropertyPath>
+                        <PropertyPath>Cont1</PropertyPath>
+                        <PropertyPath>Lgort</PropertyPath>
+                        <PropertyPath>Matnr</PropertyPath>
+                        <PropertyPath>Werks</PropertyPath>
+                        <!-- 추가 필터 필드들 -->
+                    </Collection>
+                </Annotation>
+
+                <Annotation Term="UI.LineItem">
+                    <Collection>
+                        <!--관리번호 -->
+                        <Record Type="UI.DataField">
+                            <Annotation Term="com.sap.vocabularies.HTML5.v1.CssDefaults">
+                                <Record>
+                                    <PropertyValue Property="width" String="10rem" />
+                                </Record>
+                            </Annotation>
+                            <PropertyValue Property="Value" Path="Reqmu" />
+                        </Record>
+                        <!--구매문서 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Ebeln" />
+                        </Record>
+                        <!--구매문서품목 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Ebelp" />
+                        </Record>
+                        <!--자재 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Matnr" />
+                            <PropertyValue Property="Label" Path="Maktx" />
+                        </Record>
+                     
+                        <!-- 플랜트 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Werks" />
+                        </Record>
+                      
+                        <!-- 공급업체 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Lifnr" />
+                        </Record>
+                     
+                        <!-- 계약번호1 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Cont1" />
+                        </Record>
+                        <!-- B/L 번호 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Bleno" />
+                        </Record>
+                        <!-- 전기일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Budat" />
+                        </Record>
+                        <!-- 참조구분명 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Feegb" />
+                        </Record>
+                     
+                        <!-- 비용코드명 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Budat" />
+                        </Record>
+                        <!-- 지급처 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Lifre" />
+                        </Record>
+                     
+                        <!-- 수량 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Menge" />
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Meins" />
+                        </Record>
+                        <!-- 전기 결과 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="GrStatus" />
+                        </Record>
+                        <!-- 공급가액 (KRW) -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Netwrk" />
+                        </Record>
+                        <!-- 세금코드 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Mwskz" />
+                        </Record>
+               
+                        <!-- 세액 (KRW) -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Wmwstk" />
+                        </Record>
+                        <!-- 총금액 (KRW) -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Rmmwrk" />
+                        </Record>
+                        <!-- 입고수량 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="MengeGr" />
+                        </Record>
+                        <!-- 입고금액 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="DmbtrGr" />
+                        </Record>
+                        <!-- 보세창고수량 -->
+                        <!-- <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path=""/>
+                        </Record> -->
+                        <!-- 미착금액 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="DmbtrGrir" />
+                        </Record>
+                        <!-- 총입고금액 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="DmbtrGrir" />
+                        </Record>
+                        <!-- 매입가 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="NetprGr" />
+                        </Record>
+
+                        <!-- 공급가액 -->
+                        <!-- <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Netwr" />
+                        </Record> -->
+                        <!-- 세액 -->
+                        <!-- <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Rmmwr" />
+                        </Record> -->
+                        <!-- 총금액 -->
+                        <!-- <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Wmwstk" />
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Waers" />
+                        </Record> -->
+                        
+                        <!-- 마감 여부 -->
+                        <!-- <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Netwrk"/>
+                        </Record> -->
+                        <!-- 수입 신고 번호 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Decno" />
+                        </Record>
+                        <!-- 세관 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Cclif" />
+                        </Record>
+                        <!-- 신고일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Decdt" />
+                        </Record>
+                        <!-- 반입일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Ccldt" />
+                        </Record>
+                        <!-- B/L 발행일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Bldat" />
+                        </Record>
+                        <!-- 입항일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Bleta" />
+                        </Record>
+                        <!-- 선적일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Bletd" />
+                        </Record>
+
+                        <!-- 모선번호 -->
+                        <!-- <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path=""/>
+                        </Record> -->
+                        <!--모선명 -->
+                        <!-- <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Netwrk"/>
+                        </Record> -->
+
+                        <!-- 공급처 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Lifre" />
+                        </Record>
+                      
+                        <!-- 요청일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Reqdt" />
+                        </Record>
+                        <!-- 지급조건 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Zterm" />
+                        </Record>
+                 
+                        <!-- 도착지 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Zcdno1" />
+                        </Record>
+                      
+                        <!-- 운송수단 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Zcdno2" />
+                        </Record>
+                        
+                        <!-- 선적지 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Zcdno3" />
+                        </Record>
+                      
+                        <!-- 운송형태 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Zcdno4" />
+                        </Record>
+                      
+                        <!-- 계약번호2 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Cont2" />
+                        </Record>
+                        <!-- L/C 오픈일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Opdat" />
+                        </Record>
+                        <!-- 개설은행 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Opbnk" />
+                        </Record>
+                        <!-- L/C 번호 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Opnum" />
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>

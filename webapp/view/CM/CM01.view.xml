@@ -1,0 +1,47 @@
+<mvc:View xmlns="sap.f" xmlns:m="sap.m"
+xmlns:tnt="sap.tnt" xmlns:ui="sap.ui.table" xmlns:mvc="sap.ui.core.mvc" xmlns:sfb="sap.ui.comp.smartfilterbar" xmlns:smartTable="sap.ui.comp.smarttable" xmlns:sv="sap.ui.comp.smartvariants" controllerName="asim.controller.CM.CM01" height="100%">
+    <!-- 수입계약조회화면 -->
+    <DynamicPage id="dynamicPage" fitContent="true">
+        <header>
+            <DynamicPageHeader>
+                <sfb:SmartFilterBar id="smartFilterBar" entitySet="YI_ASIM0000N" enableBasicSearch="true"  filterBarExpanded="false" persistencyKey="UniqueAndStablePersistencyKey">
+                    <sfb:controlConfiguration>
+                        <sfb:ControlConfiguration key="Zcode" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Ztext" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                    </sfb:controlConfiguration>
+                </sfb:SmartFilterBar>
+                <tnt:InfoLabel id="il7" text="0919_2 수정 삭제 반영 완료" colorScheme="6" width="auto"/>
+            </DynamicPageHeader>
+        </header>
+        <content>
+            <smartTable:SmartTable
+            id="smartTable" entitySet="YI_ASIM0000N" smartFilterId="smartFilterBar" tableType="Table" initiallyVisibleFields="Zcode,Ztext" 
+                showVariantManagement="true"  showTablePersonalisation="true" persistencyKey="codeTable" enableAutoColumnWidth="true" enableAutoBinding="true" useTablePersonalisation="true" header="[IM]코드 관리" showRowCount="true">
+                <smartTable:customToolbar>
+                    <m:Toolbar>
+                        <m:content>
+                            <m:ToolbarSpacer/>
+
+                            <m:Button text="생성" id="createBtn" press="onPressCreate" ariaHasPopup="Menu" enabled="{listView>/createButton}"/>                            
+                            <m:Button text="수정" id="editBtn" press="onPressEdit" ariaHasPopup="Menu" enabled="{listView>/editButton}"/>                            
+                            <m:Button text="삭제" press="onPressDelete"/>
+                            <m:ToolbarSeparator />
+                        </m:content>
+                    </m:Toolbar>
+                </smartTable:customToolbar>
+                <!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
+                <ui:Table id="innerTable" selectionMode="MultiToggle" rowActionCount="1" visibleRowCount="20">
+                    <ui:columns></ui:columns>
+                    <ui:rowActionTemplate>
+                        <ui:RowAction>
+                            <ui:RowActionItem type="Navigation" press="onPressItem"></ui:RowActionItem>
+                        </ui:RowAction>
+                    </ui:rowActionTemplate>
+                </ui:Table>
+                <smartTable:layoutData>
+                    <m:FlexItemData growFactor="1" baseSize="0%"/>
+                </smartTable:layoutData>
+            </smartTable:SmartTable>
+        </content>
+    </DynamicPage>
+</mvc:View>

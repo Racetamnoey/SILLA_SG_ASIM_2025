@@ -1,0 +1,90 @@
+<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx" Version="4.0">
+    <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+        <edmx:Include Namespace="Org.OData.Capabilities.V1" Alias="Capabilities"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/HTML5.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.HTML5.v1" Alias="HTML5" />
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="Common" />
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.UI.v1" Alias="UI" />
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Communication.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.Communication.v1" Alias="Communication" />
+    </edmx:Reference>
+    <edmx:Reference Uri="/sap/opu/odata/sap/YUI_ASIM0910N_O2/$metadata">
+        <edmx:Include Namespace="cds_ysd_asim0150n" />
+    </edmx:Reference>
+    <edmx:DataServices>
+        <Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="local">
+            <Annotations Target="cds_ysd_asim0150n.cds_ysd_asim0150n_Entities/YC_ASIM0150N"  >
+                <Annotation Term="Capabilities.FilterRestrictions">
+                    <Record>
+                       <PropertyValue Property="FilterExpressionRestrictions">
+                        <Collection>
+                            <Record>
+                               <PropertyValue Property="Property" PropertyPath="Grirche" />
+                               <PropertyValue Property="AllowedExpressions" String="SingleValue" />
+                            </Record>
+                            <Record>
+                                <PropertyValue Property="Property" PropertyPath="Blche" />
+                                <PropertyValue Property="AllowedExpressions" String="SingleValue" />
+                             </Record>
+                             <Record>
+                                <PropertyValue Property="Property" PropertyPath="Rqche" />
+                                <PropertyValue Property="AllowedExpressions" String="SingleValue" />
+                             </Record>
+                        </Collection>
+                       </PropertyValue>
+                    </Record> 
+                </Annotation>
+            </Annotations >
+            <Annotations Target="cds_ysd_asim0150n.YC_ASIM0150NType">
+                <Annotation Term="com.sap.vocabularies.Common.v1.SemanticKey">
+                    <Collection>
+                        <!-- <PropertyPath>Categoryname</PropertyPath> -->
+                        <PropertyPath>Reqmu</PropertyPath>
+                    </Collection>
+                </Annotation>
+                <Annotation Term="UI.LineItem">
+                    <Collection>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Reqmu"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Cont1"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Blino"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Ebeln"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Rqche"/>
+                            <PropertyValue Property="Criticality" Path="RqcheIcon"/>
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <Annotation Term="com.sap.vocabularies.HTML5.v1.CssDefaults">
+                                <Record>
+                                    <PropertyValue Property="width" String="8rem" />
+                                </Record>
+                            </Annotation>
+                            <PropertyValue Property="Value" Path="Blche"/>
+                            <PropertyValue Property="Criticality" Path="BlcheIcon"/>
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Grirche"/>
+                            <PropertyValue Property="Criticality" Path="GrircheIcon"/>
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>

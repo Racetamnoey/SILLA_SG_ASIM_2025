@@ -1,0 +1,60 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:ui="sap.ui.table"
+  xmlns:core="sap.ui.core"
+  xmlns:smartFilter="sap.ui.comp.smartfilterbar"
+  xmlns:smartTable="sap.ui.comp.smarttable">
+
+  <Dialog
+    id="PRVH"
+    title="구매요청 참조생성"
+    class="sapUiContentPadding"
+    showHeader="true"
+    resizable="true"
+    draggable="true"
+    contentHeight="650px"
+    contentWidth="1450px"
+    horizontalScrolling="true"
+    verticalScrolling="true"
+    > 
+    <!-- 다이얼로그 0번째 컨텐트 -->
+    <smartFilter:SmartFilterBar
+      id="PRVHSF"
+      entitySet="A_PurchaseOrder">
+
+      <smartFilter:controlConfiguration>
+       
+      </smartFilter:controlConfiguration>
+
+    </smartFilter:SmartFilterBar>
+    <!-- 다이얼로그 1번째 컨텐트 -->
+    <smartTable:SmartTable
+      id="PRVHST"
+      entitySet="A_PurchaseOrder"
+      tableType="ResponsiveTable"
+      
+      smartFilterId="application-ASIM-MAIN-component---PRVH--PRVHSF"
+      showRowCount="true"
+      alignItems="Stretch"
+      enableAutoColumnWidth="true"
+      initiallyVisibleFields=""
+      enableAutoBinding="true">
+      <smartTable:customToolbar>
+        <Toolbar >
+            <content>
+                <ToolbarSpacer />
+                <Button text="생성" type="Emphasized" press="onCreate($event, 'PR')"/>
+            </content>
+        </Toolbar>
+     </smartTable:customToolbar>
+      <Table
+      mode="SingleSelectMaster"
+      itemPress="onPRVHitemPress" >
+      <ColumnListItem type="Active"></ColumnListItem>
+
+      </Table>
+    </smartTable:SmartTable>
+
+  </Dialog>
+
+</core:FragmentDefinition>

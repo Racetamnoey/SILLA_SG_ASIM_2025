@@ -1,0 +1,221 @@
+<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx" Version="4.0">
+    <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+        <edmx:Include Namespace="Org.OData.Capabilities.V1" Alias="Capabilities"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/HTML5.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.HTML5.v1" Alias="HTML5" />
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="Common" />
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.UI.v1" Alias="UI" />
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Communication.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.Communication.v1" Alias="Communication" />
+    </edmx:Reference>
+    <edmx:Reference Uri="/sap/opu/odata/sap/YUI_ASIM0910N_O2/$metadata">
+        <edmx:Include Namespace="cds_ysd_asim0910n" />
+    </edmx:Reference>
+    <edmx:DataServices>
+        <Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="local">
+            <Annotations Target="cds_ysd_asim0910n.cds_ysd_asim0910n_Entities/YCUBE_ASIM0910N">
+                <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+                    <Record>
+                        <PropertyValue Property="RequiresFilter" Bool="true" />
+
+                        <PropertyValue Property="RequiredProperties">
+                            <Collection>
+                                <!-- <PropertyPath>Bukrs</PropertyPath>
+                                <PropertyPath>Ekorg</PropertyPath> -->
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="cds_ysd_asim0910n.YCUBE_ASIM0910NType">
+                <Annotation Term="com.sap.vocabularies.Common.v1.SemanticKey">
+                    <Collection>
+                        <!-- <PropertyPath>Categoryname</PropertyPath> -->
+                        <PropertyPath>Reqmu</PropertyPath>
+                    </Collection>
+                </Annotation>
+                <Annotation Term="UI.PresentationVariant">
+                    <Record Type="UI.PresentationVariantType">
+                        <PropertyValue Property="GroupBy">
+                            <Collection>
+                                <PropertyPath>Reqmu</PropertyPath>
+                                <PropertyPath>Matnr</PropertyPath>
+                            </Collection>
+                        </PropertyValue>
+                        <PropertyValue Property="Visualizations">
+                            <Collection>
+                                <AnnotationPath>@UI.LineItem</AnnotationPath>
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+
+                <Annotation Term="UI.SelectionFields">
+                    <Collection>
+                        <PropertyPath>Bukrs</PropertyPath>
+                        <PropertyPath>Ekorg</PropertyPath>
+                        <PropertyPath>Reqmu</PropertyPath>
+                        <PropertyPath>Ebeln</PropertyPath>
+                        <PropertyPath>Cont1</PropertyPath>
+                        <PropertyPath>Lgort</PropertyPath>
+                        <PropertyPath>Matnr</PropertyPath>
+                        <PropertyPath>Werks</PropertyPath>
+                        <!-- 추가 필터 필드들 -->
+                    </Collection>
+                </Annotation>
+
+                <Annotation Term="UI.LineItem">
+                    <Collection>
+                        <!-- <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Reqicon"/>
+                            <PropertyValue Property="Criticality" Path="Reqicon"/>
+                            <PropertyValue Property="CriticalityRepresentation" Path="Reqicon" EnumMember="UI.CriticalityRepresentationType/WithIcon"  />
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record> -->
+                        //연결정보
+
+                        <!--관리번호 -->
+                        <Record Type="UI.DataField">
+                            <Annotation Term="com.sap.vocabularies.HTML5.v1.CssDefaults">
+                                <Record>
+                                    <PropertyValue Property="width" String="10rem" />
+                                </Record>
+                            </Annotation>
+                            <PropertyValue Property="Value" Path="Reqmu" />
+                        </Record>
+
+                        <!-- 계약번호 1 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Cont1" />
+                        </Record>
+                        <!-- 공급업체 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Lifnr" />
+                        </Record>
+                        <!-- 자재 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Matnr" />
+                        </Record>
+                        <!-- 계약 상태 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="ReqStatus"/>
+                            <PropertyValue Property="Criticality" Path="ReqIcon"/>
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                        <!-- B/L 상태 -->
+                        <Record Type="UI.DataField">
+                            <Annotation Term="com.sap.vocabularies.HTML5.v1.CssDefaults">
+                                <Record>
+                                    <PropertyValue Property="width" String="8rem" />
+                                </Record>
+                            </Annotation>
+                            <PropertyValue Property="Value" Path="BlStatus"/>
+                            <PropertyValue Property="Criticality" Path="BlIcon"/>
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                        <!-- 통관예정상태 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="EccStatus"/>
+                            <PropertyValue Property="Criticality" Path="EccIcon"/>
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                        <!-- 통관상태 -->
+                        <Record Type="UI.DataField">
+                            <Annotation Term="com.sap.vocabularies.HTML5.v1.CssDefaults">
+                                <Record>
+                                    <PropertyValue Property="width" String="8rem" />
+                                </Record>
+                            </Annotation>
+                            <PropertyValue Property="Value" Path="CcStatus"/>
+                            <PropertyValue Property="Criticality" Path="CcIcon"/>
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                        <!-- 입고상태 -->
+                        <Record Type="UI.DataField">
+                            <Annotation Term="com.sap.vocabularies.HTML5.v1.CssDefaults">
+                                <Record>
+                                    <PropertyValue Property="width" String="8rem" />
+                                </Record>
+                            </Annotation>
+                            <PropertyValue Property="Value"  Path="GrStatus"/>
+                            <PropertyValue Property="Criticality"  Path="GrIcon" />
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                        <!-- 인도조건 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Inco1" />
+                        </Record>
+                        <!-- 수량 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Reqmg" />
+                        </Record>
+                        <!-- 계약단가 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Reqnr" />
+                        </Record>
+                        <!-- 계약금액 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Reqwr" />
+                        </Record>
+                        <!-- B/L단가 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Blmpr" />
+                        </Record>
+                        <!-- B/L금액 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Blmwr" />
+                        </Record>
+                        <!-- 요청일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Reqdt" />
+                        </Record>
+                        <!-- 선적지 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Zcdno3" />
+                        </Record>
+                        <!-- 선적일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Bletd" />
+                        </Record>
+                        <!-- 도착지 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Zcdno1" />
+                        </Record>
+                        <!-- 입항일 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Bleta" />
+                        </Record>
+                        <!-- 수입신고번호 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="Decno" />
+                        </Record>
+
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="ReqIcon" />
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="BlIcon" />
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="EccIcon" />
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="CcIcon" />
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="GrIcon" />
+                        </Record>
+
+            
+                    </Collection>
+                </Annotation>
+            </Annotations>
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>

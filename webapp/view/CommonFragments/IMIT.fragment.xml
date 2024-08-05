@@ -1,0 +1,116 @@
+<core:FragmentDefinition xmlns:m="sap.m"
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+xmlns:ui="sap.ui.table"
+xmlns:smartTable="sap.ui.comp.smarttable"
+xmlns:u="sap.ui.unified"
+ xmlns:sv="sap.ui.comp.smartvariants"
+ xmlns:l="sap.ui.layout"
+ height="100%">
+
+ 	<l:VerticalLayout width="100%">
+
+		<m:Panel>
+
+			<smartTable:SmartTable 
+			id="smartTable_edit"
+			visible="false" 			
+			beforeRebindTable="onBeforeRebindTable"
+			enableAutoBinding="true"  
+			showVariantManagement="false" 
+			showTablePersonalisation="false"
+			useVariantManagement="false"
+			enableExport="false" 
+			useTablePersonalisation="false"
+			fullScreenToggled=""
+			editToggled="onTableToggle" 
+			demandPopin="false" 
+			class="sapUiSizeCompact"
+			app:useSmartToggle="true" 
+			app:useSmartField = "false"
+			initialise = "onInitialise"
+			fieldChange="onFieldChange"
+			
+			enableAutoColumnWidth="true" 
+			editable="true" >
+			<smartTable:customData>
+				<core:CustomData key="useSmartToggle" value="true" />
+				<core:CustomData key="useSmartField" value="false" />
+				</smartTable:customData>
+			
+				<!-- 테이블 상단에 커스텀이 필요할시 아래에 추가 --><!-- ResponsiveTable-->
+				<smartTable:customToolbar>
+					<m:Toolbar>
+						<m:content>
+							<m:ToolbarSpacer/>
+							<m:Button id="templateBtn" icon="sap-icon://excel-attachment" tooltip="Template File" visible="false" text="{i18n>BTN_TEMP}" press="excelTempletDown" />
+							<u:FileUploader id="iFileUploader" buttonText="{i18n>BTN_FILEUPLOADER}" visible="false" uploadComplete="excelHandleUploadComplete"/>
+							<m:Button id="uploadBtn" icon="sap-icon://upload" text="{i18n>BTN_UPLOAD}" tooltip="Upload File" visible="false" press="excelHandleUploadPress"/>
+							<m:ToolbarSeparator id="uploadSeparator" visible="false" />
+							<m:Button text="생성" id="createBtn" press="onPressCreate('IMIT')"   enabled="{listView>/createButton}"/>
+							<m:Button text="삭제" id="deleteBtn" press="_buttonAction('bfItemDelete','IMIT')" enabled="{listView>/deleteButton}"/>
+							<m:Button text="금액배분" id="divBtn" press="onIvPressDiv('IMIT')" visible="false"/>
+							<m:ToolbarSeparator />
+						</m:content>
+					</m:Toolbar>
+				</smartTable:customToolbar>
+				<!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
+				<ui:Table id="innerTable_edit" selectionMode="MultiToggle" rowActionCount="1">
+					<ui:columns></ui:columns>
+					<ui:rowActionTemplate>
+                        <ui:RowAction>
+                            <ui:RowActionItem></ui:RowActionItem>
+                        </ui:RowAction>
+                    </ui:rowActionTemplate>
+					<ui:footer>
+						<m:ObjectIdentifier 
+							id="totalAmount"
+    						title="{i18n>totalAmountLabel} {totalModel>/totalAmount}" />
+					</ui:footer>
+				</ui:Table>
+				<smartTable:layoutData>
+					<m:FlexItemData growFactor="1" baseSize="0%"/>
+				</smartTable:layoutData>
+			</smartTable:SmartTable>
+			
+			
+			<smartTable:SmartTable 
+			visible="true"
+			id="smartTable_view" 			
+			enableAutoBinding="true"  
+			useVariantManagement="true" 
+			editToggled="true" 
+			demandPopin="false" 
+			initialise="onInitViewTable"
+			
+			enableAutoColumnWidth="true" 
+			initiallyVisibleFields="Itmno"
+			editable="false" 
+			beforeRebindTable="onRebindViewTable"
+			>
+			
+				<!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
+				<ui:Table id="innerTable_view" enableGrouping="true" alternateRowColors="true"  selectionMode="MultiToggle" rowActionCount="1">
+					<ui:columns>
+					</ui:columns>
+					<ui:rowActionTemplate>
+                        <ui:RowAction>
+                            <ui:RowActionItem type="Navigation" press="onPressItem"></ui:RowActionItem>
+                        </ui:RowAction>
+                    </ui:rowActionTemplate>
+					<ui:footer>
+						<m:ObjectIdentifier 
+							id="totalAmount_view"
+    						title="{i18n>totalAmountLabel} {totalModel>/totalAmount}" />
+					</ui:footer>
+				</ui:Table>
+				<smartTable:layoutData>
+					<m:FlexItemData growFactor="1" baseSize="0%"/>
+				</smartTable:layoutData>
+			</smartTable:SmartTable>
+		</m:Panel>	
+	</l:VerticalLayout>
+</core:FragmentDefinition>

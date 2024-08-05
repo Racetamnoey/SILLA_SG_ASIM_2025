@@ -1,0 +1,54 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	>
+
+	<SmartForm id="BBIF"
+		validationMode="Async"
+		editToggled="handleEditToggled"
+        >
+        <layout>
+            <ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+        </layout>
+		<!-- 그룹은 세로 기준 -->
+		<Group>
+			<GroupElement>
+				<!-- 보험증권번호 -->
+				<s:SmartField id="Bbno" value="{Bbno}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 보험회사 -->
+				<s:SmartField id="Bblif" value="{Bblif}" change="onSmartFieldChange" />
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 보험조건 -->
+				<s:SmartField id="Bbgb" value="{Bbgb}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 부보일 -->
+				<s:SmartField id="Bbdat" value="{Bbdat}" />
+			</GroupElement>
+			
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 부보대상금액 -->
+				<s:SmartField id="Bbamt" value="{Bbamt}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 부보환율 -->
+				<s:SmartField id="Bbrsf" value="{Bbrsf}"/>
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 부보 Basic Rate -->
+				<s:SmartField id="Bbrate" value="{Bbrate}"/>
+			</GroupElement>
+        </Group>
+	</SmartForm>
+</core:FragmentDefinition>

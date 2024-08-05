@@ -1,0 +1,48 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	>
+
+	<SmartForm id="POIF"
+		validationMode="Async"
+		editToggled="handleEditToggled"
+        >
+        <layout>
+            <ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+        </layout>
+		<Group>
+			<GroupElement>
+				<s:SmartField mandatory="true" value="{Bukrs}" />
+			</GroupElement>
+			<GroupElement>
+				<s:SmartField value="{Ekorg}"/>
+			</GroupElement>
+        </Group>
+        <Group>
+			<GroupElement>
+				<s:SmartField value="{Ekgrp}"/>
+			</GroupElement>
+            <GroupElement>
+				<s:SmartField value="{Lifnr}"/>
+			</GroupElement>
+        </Group>
+        <Group>
+            <GroupElement>
+                <s:SmartField value="{Ekgrp}"/>
+            </GroupElement>
+            <GroupElement>
+                <s:SmartField value="{Zterm}"/>
+			</GroupElement>
+        </Group>
+        <Group>
+            <GroupElement>
+				<s:SmartField value="{Inco1}"/>
+			</GroupElement>
+            <GroupElement>
+				<s:SmartField value="{Netwr}"/>
+			</GroupElement>
+		</Group>
+	</SmartForm>
+</core:FragmentDefinition>

@@ -1,0 +1,105 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:m="sap.m"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	id="IVInfoFrag">
+
+	<SmartForm id="IVIF"
+		validationMode="Async"
+		editToggled="handleEditToggled">
+		<layout>
+			<ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+		</layout>
+		<Group>
+			<GroupElement>
+				<!-- 송장문서번호 -->
+				<s:SmartField id="Belnr" enabled="false" value="{Belnr}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 회계문서번호.  -->
+				<s:SmartField id="BelnrFi" enabled="false" value="{BelnrFi}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- Invoice No -->
+				<s:SmartField id="Invno"  value="{Invno}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 전기일 -->
+				<s:SmartField id="BudatIv"  value="{BudatIv}"  mandatory="true"  change="onIvCurrateApi" />
+			</GroupElement>
+        </Group>
+        <Group>
+			<GroupElement>
+				<!-- 지급처 -->
+				<s:SmartField id="Ivlif" value="{Ivlif}" mandatory="true" textInEditModeSource="ValueListNoValidation" change="onSmartFieldChange">
+					<s:configuration>
+							<s:Configuration  
+								displayBehaviour="idAndDescription" />
+					</s:configuration>
+				</s:SmartField>	
+			</GroupElement>
+			<GroupElement>
+				<!-- 지급조건 -->
+				<s:SmartField id="Iverm"  value="{Iverm}" mandatory="true" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 지급방법 -->
+				<s:SmartField id="Zlsch"  value="{Zlsch}" mandatory="true" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement >
+				<!-- 해더텍스트 -->
+				<s:SmartField id="Bktxt" value="{Bktxt}" width="100%"/>
+			</GroupElement>	
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 만기기준일 -->
+				<s:SmartField id="Zfbdt"  value="{Zfbdt}" mandatory="true" change="onIvFbedt('Zfbdt')"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 만기일 -->
+				<s:SmartField id="Fbedt" value="{Fbedt}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 일수 -->
+				<s:SmartField id="Zbd1t" value="{Zbd1t}" change="onIvFbedt('Zbd1t')"/>
+				<m:Text id="DAY" text="DAY"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 환율 -->
+				<s:SmartField id="Kursf"  value="{Kursf}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 통화 -->
+				<s:SmartField id="Bbwrs"  value="{Bbwrs}" visible="false"/>
+			</GroupElement>
+          
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 세금코드 -->
+				<s:SmartField id="Mwskz"  value="{Mwskz}" mandatory="true" change="onIvTaxRate($event,'Mwskz')"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 세금비율 -->
+				<s:SmartField id="TaxRate"  value="{TaxRate}" visible="false"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 공급가액 -->
+				<s:SmartField id="Rmwwr"  value="{Rmwwr}" mandatory="true" uomEnabled="false" change="onIvTaxRate($event,'Rmwwr')"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 부가가치세 -->
+				<s:SmartField id="Wmwst1" value="{Wmwst1}" uomEnabled="false" change="onIvTaxRate($event,'Wmwst1')"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 총송장금액 -->
+				<s:SmartField id="Ivamt"  value="{Ivamt}" uomEnabled="false" />
+			</GroupElement>
+        </Group>
+        <Group >
+		</Group>
+	</SmartForm>
+</core:FragmentDefinition>

@@ -1,0 +1,51 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:ui="sap.ui.table"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.ui.layout.form"
+	xmlns:form="sap.ui.comp.smartform"
+  xmlns:sf="sap.ui.comp.smartfield"
+  >
+
+  <Dialog
+    id="IM01VH"
+    title="필수 선택"
+    class="sapUiContentPadding"
+    showHeader="true"
+    resizable="true"
+    draggable="true"
+    contentHeight="250px"
+    contentWidth="400px"
+    horizontalScrolling="true"
+    verticalScrolling="true"
+    type="Standard"
+
+    >    
+    <form:SmartForm id="IM01VHForm"
+      editable="true"
+      class="sapUiMediumMarginBottom"
+      
+      validateFieldGroup=".onValidateFieldGroup">
+      <form:Group>
+        <form:GroupElement id="GE--Bukrs">
+
+          <sf:SmartField entitySet="YI_ASIM0010N" id="BukrsText" width="100%" value="{Bukrs}" mandatory="true" change="onFieldChange" validationError="onFieldError"  />
+
+        </form:GroupElement>
+        <form:GroupElement id="GE-Ekorg">
+
+          <sf:SmartField entitySet="YI_ASIM0010N" id="EkorgText" width="100%" value="{Ekorg}" mandatory="true" change="onFieldChange" validationError="onFieldError" />
+
+        </form:GroupElement>
+      </form:Group>
+    </form:SmartForm>
+    <beginButton>
+      <Button id="IM01VHButton"  enabled="false" text="생성" type="Emphasized" press="onCreate" />
+    </beginButton>
+    <endButton >
+        <Button text="닫기" press="onDialogClose"/>
+    </endButton>
+  </Dialog >
+
+
+</core:FragmentDefinition>

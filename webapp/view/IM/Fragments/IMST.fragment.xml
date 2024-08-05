@@ -1,0 +1,50 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+    xmlns:ui="sap.ui.table"
+    xmlns:sfb="sap.ui.comp.smartfilterbar" 
+    xmlns:smartTable="sap.ui.comp.smarttable" 
+    xmlns:m="sap.m"
+	>
+
+	<SmartForm id="IMST"
+		validationMode="Async"
+		editToggled="handleEditToggled">
+		<layout>
+			<ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+		</layout>
+		<Group>
+			<GroupElement>
+				<smartTable:SmartTable
+                id="smartTable" tableBindingPath="to_Item" entitySet="YI_ASIM0010N" smartFilterId="smartFilterBar" tableType="Table" initiallyVisibleFields="Reqno,Reqyr" 
+                showVariantManagement="true"  enableAutoColumnWidth="true" enableAutoBinding="true" useTablePersonalisation="true" header="수입 계약 품목 리스트" showRowCount="true">
+                <!-- 테이블 상단에 커스텀이 필요할시 아래에 추가 -->
+                <smartTable:customToolbar>
+                    <m:Toolbar>
+                        <m:content>
+                            <m:ToolbarSpacer/>
+                            <m:Button text="생성" id="createBtn"  press="onPressCreate" ariaHasPopup="Menu" enabled="{listView>/createButton}"/>
+                            <m:ToolbarSeparator />
+                        </m:content>
+                    </m:Toolbar>
+                </smartTable:customToolbar>
+                <!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
+                <ui:Table id="innerTable" rowHeight="Auto" visibleRowCount="10" selectionMode="MultiToggle"  rowActionCount="1">
+                    <ui:columns></ui:columns>
+                    <ui:rowActionTemplate>
+                        <ui:RowAction>
+                            <ui:RowActionItem type="Navigation" press="onPressItem"></ui:RowActionItem>
+                        </ui:RowAction>
+                    </ui:rowActionTemplate>
+                </ui:Table>
+                <smartTable:layoutData>
+                    <m:FlexItemData growFactor="1" baseSize="0%"/>
+                </smartTable:layoutData>
+            </smartTable:SmartTable>
+				
+			</GroupElement>
+		</Group>	
+	</SmartForm>
+</core:FragmentDefinition>

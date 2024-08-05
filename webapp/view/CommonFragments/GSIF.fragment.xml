@@ -1,0 +1,76 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	>
+
+	<SmartForm id="GSIF"
+		validationMode="Async"
+		editToggled="handleEditToggled"
+        >
+        <layout>
+            <ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+        </layout>
+		<Group>
+			<GroupElement>
+				<!-- L/C번호 -->
+				<s:SmartField id="Opnum" value="{Opnum}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 결제조건 -->
+				<s:SmartField id="Pterm" value="{Pterm}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 결제조건일수  -->
+				<s:SmartField id="Zbd1t"  value="{Zbd1t}" />
+			</GroupElement>
+        </Group>
+        <Group>
+			<GroupElement>
+				<!-- 결제예정일 -->
+				<s:SmartField id="Pedat" value="{Pedat}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 결제일 -->
+				<s:SmartField id="Pdate" value="{Pdate}"/>
+			</GroupElement>
+			<!-- <GroupElement>
+				오픈일
+				<s:SmartField id="Oedat" value="{Oedat}"/>
+			</GroupElement> -->
+			<GroupElement>
+				<!-- L/C 오픈일 -->
+				<s:SmartField id="Opdat" value="{Opdat}"/>
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 개설은행 -->
+				<s:SmartField id="Opbnk" value="{Opbnk}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 오픈금액 -->
+				<s:SmartField id="Opamt" value="{Opamt}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 개설환율 -->
+				<s:SmartField id="Rqrsf" value="{Rqrsf}"/>
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 오픈처 -->
+				<s:SmartField id="Oplif"  value="{Oplif}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- Sdate -->
+				<s:SmartField id="Sdate" value="{Sdate}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- Edate -->
+				<s:SmartField id="Edate" value="{Edate}"/>
+			</GroupElement>
+        </Group>
+	</SmartForm>
+</core:FragmentDefinition>

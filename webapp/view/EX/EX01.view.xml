@@ -1,0 +1,84 @@
+<mvc:View xmlns="sap.f" 
+xmlns:m="sap.m" 
+xmlns:ui="sap.ui.table" 
+xmlns:mvc="sap.ui.core.mvc" 
+xmlns:sfb="sap.ui.comp.smartfilterbar" 
+xmlns:smartTable="sap.ui.comp.smarttable" 
+xmlns:sv="sap.ui.comp.smartvariants" 
+xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+controllerName="asim.controller.EX.EX01" height="100%">
+
+    <!-- 부대비 조회 화면 -->
+    <DynamicPage id="dynamicPage" fitContent="true"  >
+        <header>
+            <DynamicPageHeader>
+                <sfb:SmartFilterBar id="smartFilterBar" search="onSearch" entitySet="YI_ASIM0130N" enableBasicSearch="true" filterBarExpanded="false" basicSearchFieldName="Reqyr, Reqno, Reqmu, Reqdt, Bukrs, Ekorg, Ekgrp, Lifnr, Lifre, Inco1, Inco2, Zterm, Zcdno1, Zcdno2, Zcdno3, Zcdno4, Opdat, Opbnk, Opnum, Pterm, Zbd1t, Pedat, Pdate, Oedat, Oplif, Sdate, Edate, Colif, Filif, Cont1, Cont2, Acdat, Bokno, Conrt, Bbdat, BBgb, Rqche, BBno, BBlif, Crtnm, Crtdt, Crttm " persistencyKey="UniqueAndStablePersistencyKey">
+                    <sfb:controlConfiguration>
+                        <!-- 화면에 기본적으로 보여줄 필터 추가 key 속성에 필드값 입력, visibleInAdvancedArea 속성은 초기 필터값으로 보여줄것인지 설정 -->
+                        <sfb:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Reqno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Cont1" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Blino" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Belnr" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Opnum" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Mblnr" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Ebeln" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Lifnr" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Zcdno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="LifreFees" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="BudatFees" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="TrlifFees" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Zterm" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Zlsch" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Mwskz" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Fbedt" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Feegb" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                       
+                    </sfb:controlConfiguration>
+                </sfb:SmartFilterBar>
+            </DynamicPageHeader>
+        </header>
+        <content>
+            <!-- entitiySet에는 뷰에 바인딩된 모델의 어떤 엔티티셋을 테이블에 쓸건지 입력, 엔티티셋 이름은 오데이터에서 확인 가능, smartFilterId 상단 스마트 필터바 아이디값 입력, initiallyVisibleFields 화면에 보여줄 필드들 입력   -->
+            <smartTable:SmartTable 
+                id="smartTable" entitySet="YI_ASIM0130N" smartFilterId="smartFilterBar" tableType="Table" initiallyVisibleFields="Reqmu,Zdcno,Lifnr,Cont1,Feegb,전기여부,Netwr,Wmwst1Fees,Ebeln,Blino,Decno,LifreFees,BudatFees,Mwskz" 
+                showVariantManagement="true" persistencyKey="pIMkey"  requestAtLeastFields="Feegb,BelnrAp,Augbl,Bukrs,Feeyr,Zcdnot"
+                app:useSmartToggle="true" app:useSmartField="true"
+                enableAutoColumnWidth="true" enableAutoBinding="false" useTablePersonalisation="true" header="수입부대비" showRowCount="true">
+                <!-- 테이블 상단에 커스텀이 필요할시 아래에 추가 -->
+                <smartTable:customToolbar>
+                    <m:Toolbar>
+                        <m:content>
+                            <m:ToolbarSpacer/>
+                            <m:Button text="생성" id="createDocBtn" press="onPressCreate" type="Default" ariaHasPopup="Menu" enabled="{listView>/createButton}"/>
+                            <m:Button text="일괄 생성" id="createExcelDocBtn" press="onPressExcelCreate" type="Default" ariaHasPopup="Menu" enabled="{listView>/createButton}"/>
+                            <m:Button text="수입이력" id="logViewBtn" press="onPressLog" type="Default" enabled="{listView>/createButton}"/>
+                            <m:ToolbarSeparator />
+                            <m:Button text="전기" id="postBtn" press="_buttonAction('postBtn')" type="Default" enabled="{listView>/createButton}"/>
+                            <m:Button text="전기 취소" id="postUndoBtn" press="_buttonAction('postUndoBtn')" type="Default" enabled="{listView>/createButton}"/>
+                            <!-- <m:Button text="삭제" press="onDelete"/> 
+                            <m:Button icon="sap-icon://delete" press="onPressDelete" type="Transparent" visible="true" enabled="{listView>/createButton}"/>
+                            -->
+                        </m:content>
+                    </m:Toolbar>
+                </smartTable:customToolbar>
+                <!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
+                <ui:Table 
+                cellClick="onPressCell"
+                id="innerTable" selectionMode="MultiToggle" rowActionCount="1" visibleRowCount="20">
+                    <ui:columns></ui:columns>
+                    <ui:rowActionTemplate>
+                        <ui:RowAction>
+                            <ui:RowActionItem type="Navigation" press="onPressItem"></ui:RowActionItem>
+                        </ui:RowAction>
+                    </ui:rowActionTemplate>
+                </ui:Table>
+                <smartTable:layoutData>
+                    <m:FlexItemData growFactor="1" baseSize="0%"/>
+                </smartTable:layoutData>
+            </smartTable:SmartTable>
+        </content>
+    </DynamicPage>
+</mvc:View>

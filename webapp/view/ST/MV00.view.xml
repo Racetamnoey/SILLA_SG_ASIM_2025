@@ -1,0 +1,123 @@
+<mvc:View xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:layout="sap.ui.layout" xmlns:table="sap.ui.table"
+    xmlns:uxap="sap.uxap"
+	xmlns:s="sap.ui.comp.smartfield"
+    xmlns:form="sap.ui.layout.form"
+    controllerName="asim.controller.ST.MV00">
+	<Page title="Detail View" showHeader="false"  enableScrolling="false" >
+		<content>
+			<uxap:ObjectPageLayout
+				id="ObjectPageLayout"
+				showTitleInHeaderContent="true"
+				toggleHeaderOnTitleClick="false"
+				showEditHeaderButton="true"
+				showFooter="{= ${listView>/createMode}}"
+				editHeaderButtonPress="handleEditBtnPress">
+				<uxap:headerTitle>
+					<uxap:ObjectPageDynamicHeaderTitle>
+						<uxap:expandedHeading>
+							<HBox>
+								<Title id="headerTitle1" 
+									
+									wrapping="true"/>
+							</HBox>
+						</uxap:expandedHeading>
+						<uxap:expandedContent>
+							<Text id="headerTitle2" text="{= ${Reqmu} ? '관리번호: ' + ${Reqmu} + ' ' : '관리번호: '}"/>
+						</uxap:expandedContent>
+						
+						<uxap:snappedHeading>
+							<FlexBox fitContainer="true" alignItems="Center">
+								<Title id="headerTitle3" 
+										wrapping="true"/>
+							</FlexBox>
+						</uxap:snappedHeading>
+						<uxap:snappedContent>
+							<Text id="headerTitle4" text="{= ${Reqmu} ? '관리번호: ' + ${Reqmu} + ' ' : '관리번호: '}"/>
+						</uxap:snappedContent>
+		
+						<uxap:actions>
+							<Button id="oEditButton" type="Emphasized"  text="{i18n>Edit}"   visible="{= !${listView>/createMode}}" press="_buttonAction('bfEdit','update')"/>
+							<Button  id="oPostCancleButton" type="Transparent" text="{i18n>PostCancle}" visible="false" press="_buttonAction('bfPostCancle','')"/>
+							<Button  id="oDeleteButton" type="Transparent" text="{i18n>Delete}" visible="{= !${listView>/createMode}}" press="_buttonAction('bfDelete','')"/>
+							<OverflowToolbarButton icon="sap-icon://action" type="Transparent" text="Share" tooltip="action" visible="{= !${listView>/createMode}}"/>
+						</uxap:actions>
+					</uxap:ObjectPageDynamicHeaderTitle>
+				</uxap:headerTitle>
+		
+				<uxap:headerContent>
+					<FlexBox wrap="Wrap">
+						<layout:VerticalLayout class="sapUiSmallMarginBeginEnd">
+							<ObjectStatus title="생성자" text="{CreatedBy}"/>
+							<ObjectStatus title="생성일" text="{CreatedAt}"/>
+						</layout:VerticalLayout>
+						<layout:VerticalLayout class="sapUiSmallMarginBeginEnd">
+							<ObjectStatus title="최종 변경자" text="{LastChangedBy}"/>
+							<ObjectStatus title="최종 변경일" text="{LastChangedAt}"/>
+						</layout:VerticalLayout>
+					</FlexBox>
+				</uxap:headerContent>
+
+				<uxap:sections>
+					<uxap:ObjectPageSection id="Section1_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section1">
+								<uxap:blocks id="Block1"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section2_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section2">
+								<uxap:blocks id="Block2"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section3_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section3">
+								<uxap:blocks id="Block3"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section4_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section4">
+								<uxap:blocks id="Block4"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section5_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section5" class="sapUiNoMarginBottom">
+								<uxap:blocks id="Block5"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section6_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section6">
+								<uxap:blocks id="Block6"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section7_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section7">
+								<uxap:blocks id="Block7"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+				</uxap:sections >
+
+				<!-- footer -->
+				<uxap:footer >
+					<OverflowToolbar>
+						<ToolbarSpacer/>
+						<Button text="{i18n>Save}"   type="Emphasized"  press="_buttonAction('bfSave','')"/>
+						<Button text="{i18n>Cancel}" type="Transparent" press="_buttonAction('bfCancel','')"/>
+					</OverflowToolbar>
+				</uxap:footer>
+			</uxap:ObjectPageLayout>
+		</content>
+	</Page>
+</mvc:View>

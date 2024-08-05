@@ -1,0 +1,102 @@
+[
+    {
+        "Id": "ba2fb5df-3765-5b88-b9fc-578d5ec8f4f9",
+        "UsePDFAConformance": false,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "7de10f78-1923-5f43-b0c1-d8a0dc6bc135",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "18f0bc88-9f28-578d-9f99-0dff2913aea3",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "a7fb8f72-fa2a-5b8e-89ba-55af5acbba8f",
+        "UsePDFAConformance": false,
+        "DoEnableAccessibility": true
+    },
+    {
+        "Id": "a2566c43-7001-58e1-8e70-47dfb5ed1236",
+        "UsePDFAConformance": false,
+        "DoEnableAccessibility": true
+    },
+    {
+        "Id": "892f1307-ec19-5cba-9f52-af755fb26563",
+        "UsePDFAConformance": false,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "b28cdb02-57f0-586a-8122-129e53a4db22",
+        "UsePDFAConformance": false,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "2fa2f49f-8c86-5f7d-96f3-0bd27c774cbc",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "1f6ccc79-260d-5444-b425-605b1a564ddc",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "bb69921b-43c5-583e-81a6-3ab2326af2ce",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": true
+    },
+    {
+        "Id": "d46d2e5b-de7c-5dc0-9bde-8fb98f763ed8",
+        "UsePDFAConformance": false,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "ca764905-60da-5e76-9ea7-d04a2ca4d7cd",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "467983ca-f1c6-5b52-bc45-0994c9d93b99",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "1386629e-5249-5a05-89db-ceec031eb9f1",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "1c2921a4-fc6e-5514-b9a0-21d85f4d8e7b",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": true
+    },
+    {
+        "Id": "9f744a2a-e4ee-5a33-8133-7e366f6d9ab4",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": true
+    },
+    {
+        "Id": "f4a661d2-704a-5374-848f-97be9c52025a",
+        "UsePDFAConformance": true,
+        "DoEnableAccessibility": true
+    },
+    {
+        "Id": "3476f757-2ae3-5d99-8d4e-fb7fed17983d",
+        "UsePDFAConformance": false,
+        "DoEnableAccessibility": false
+    },
+    {
+        "Id": "4e52844c-6152-56a9-bd96-8b0c2b455fab",
+        "UsePDFAConformance": false,
+        "DoEnableAccessibility": true
+    },
+    {
+        "Id": "2a77d355-e139-5ebf-93e2-ef8b7994a1f5",
+        "UsePDFAConformance": false,
+        "DoEnableAccessibility": true
+    }
+]

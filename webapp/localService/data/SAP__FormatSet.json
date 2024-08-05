@@ -1,0 +1,282 @@
+[
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe1",
+            "IsEnabled": true,
+            "MinimumFontSize": 687055331
+        },
+        "Id": "f1308821-9158-58ca-89b0-21e0389018cf",
+        "FontSize": 135517265,
+        "Orientation": "Orientati1",
+        "PaperSize": "PaperSize1",
+        "BorderSize": 348267448,
+        "MarginSize": 1301871283,
+        "FontName": "FontName1"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR10",
+            "IsEnabled": false,
+            "MinimumFontSize": 540737600
+        },
+        "Id": "2e679b6f-04b2-5afe-98e9-ec3d8e1820d1",
+        "FontSize": 167296238,
+        "Orientation": "Orientati2",
+        "PaperSize": "PaperSize2",
+        "BorderSize": 1413411136,
+        "MarginSize": 748171685,
+        "FontName": "FontName2"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR20",
+            "IsEnabled": true,
+            "MinimumFontSize": 1999991075
+        },
+        "Id": "ba65502c-6ea6-54db-a353-11b8f4350bc6",
+        "FontSize": 1892822365,
+        "Orientation": "Orientati3",
+        "PaperSize": "PaperSize3",
+        "BorderSize": 1679629481,
+        "MarginSize": 1993899532,
+        "FontName": "FontName3"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR16",
+            "IsEnabled": false,
+            "MinimumFontSize": 1796183671
+        },
+        "Id": "c44ad07f-725a-572b-a16b-a907901f5080",
+        "FontSize": 685216420,
+        "Orientation": "Orientati4",
+        "PaperSize": "PaperSize4",
+        "BorderSize": 2142504202,
+        "MarginSize": 164876319,
+        "FontName": "FontName4"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe7",
+            "IsEnabled": false,
+            "MinimumFontSize": 79444344
+        },
+        "Id": "546e5bca-ee1e-5a88-8811-e34f84b215d4",
+        "FontSize": 993598079,
+        "Orientation": "Orientati5",
+        "PaperSize": "PaperSize5",
+        "BorderSize": 587768252,
+        "MarginSize": 723457851,
+        "FontName": "FontName5"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe9",
+            "IsEnabled": true,
+            "MinimumFontSize": 1300581903
+        },
+        "Id": "77a6fd40-5d28-57cc-bb19-98acc1e9baf0",
+        "FontSize": 2001568556,
+        "Orientation": "Orientati6",
+        "PaperSize": "PaperSize6",
+        "BorderSize": 1113455344,
+        "MarginSize": 1675029116,
+        "FontName": "FontName6"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe5",
+            "IsEnabled": false,
+            "MinimumFontSize": 355187
+        },
+        "Id": "71a5ba79-a26e-5b68-8afc-ed896fed7179",
+        "FontSize": 250947497,
+        "Orientation": "Orientati7",
+        "PaperSize": "PaperSize7",
+        "BorderSize": 159969844,
+        "MarginSize": 900607409,
+        "FontName": "FontName7"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe3",
+            "IsEnabled": true,
+            "MinimumFontSize": 1079693260
+        },
+        "Id": "7e1543b5-ca47-5fee-b44c-2d28922368db",
+        "FontSize": 1129315452,
+        "Orientation": "Orientati8",
+        "PaperSize": "PaperSize8",
+        "BorderSize": 1757388396,
+        "MarginSize": 38244446,
+        "FontName": "FontName8"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR15",
+            "IsEnabled": true,
+            "MinimumFontSize": 241346661
+        },
+        "Id": "3bb1db8e-c3f1-54e0-9361-2bd323fa6d2f",
+        "FontSize": 170049396,
+        "Orientation": "Orientati9",
+        "PaperSize": "PaperSize9",
+        "BorderSize": 2116643785,
+        "MarginSize": 191896556,
+        "FontName": "FontName9"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR10",
+            "IsEnabled": false,
+            "MinimumFontSize": 540737600
+        },
+        "Id": "3490c81b-bcb5-5ac1-a0b5-a3c56c1c38e3",
+        "FontSize": 1979855279,
+        "Orientation": "Orientat10",
+        "PaperSize": "PaperSiz10",
+        "BorderSize": 241328620,
+        "MarginSize": 571442588,
+        "FontName": "FontName10"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR16",
+            "IsEnabled": false,
+            "MinimumFontSize": 1796183671
+        },
+        "Id": "3c19a655-f0a2-52ab-bf2e-49383558ae1a",
+        "FontSize": 1112012385,
+        "Orientation": "Orientat11",
+        "PaperSize": "PaperSiz11",
+        "BorderSize": 496783703,
+        "MarginSize": 212593976,
+        "FontName": "FontName11"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe2",
+            "IsEnabled": true,
+            "MinimumFontSize": 118250056
+        },
+        "Id": "2f5ce302-4139-555c-9ab3-1ee5239d9b12",
+        "FontSize": 1004855911,
+        "Orientation": "Orientat12",
+        "PaperSize": "PaperSiz12",
+        "BorderSize": 859739478,
+        "MarginSize": 397554761,
+        "FontName": "FontName12"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR13",
+            "IsEnabled": true,
+            "MinimumFontSize": 1462776067
+        },
+        "Id": "3b2d1d85-3b9e-54ec-9a46-9c19daf95094",
+        "FontSize": 708717254,
+        "Orientation": "Orientat13",
+        "PaperSize": "PaperSiz13",
+        "BorderSize": 822949569,
+        "MarginSize": 228663999,
+        "FontName": "FontName13"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR17",
+            "IsEnabled": true,
+            "MinimumFontSize": 523616826
+        },
+        "Id": "f4644744-5c9d-52f3-b22b-7070cc50e8be",
+        "FontSize": 1478465976,
+        "Orientation": "Orientat14",
+        "PaperSize": "PaperSiz14",
+        "BorderSize": 2073905149,
+        "MarginSize": 2015174006,
+        "FontName": "FontName14"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR13",
+            "IsEnabled": true,
+            "MinimumFontSize": 1462776067
+        },
+        "Id": "95237557-2487-5662-a075-190276c23be2",
+        "FontSize": 1861220788,
+        "Orientation": "Orientat15",
+        "PaperSize": "PaperSiz15",
+        "BorderSize": 2120641118,
+        "MarginSize": 1837305704,
+        "FontName": "FontName15"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorR14",
+            "IsEnabled": true,
+            "MinimumFontSize": 1203117381
+        },
+        "Id": "0898327b-c47e-5658-aac7-1312baf6e930",
+        "FontSize": 1779760531,
+        "Orientation": "Orientat16",
+        "PaperSize": "PaperSiz16",
+        "BorderSize": 459761262,
+        "MarginSize": 1226898320,
+        "FontName": "FontName16"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe3",
+            "IsEnabled": true,
+            "MinimumFontSize": 1079693260
+        },
+        "Id": "57a5a75e-fe3c-5d49-a993-90422e88253c",
+        "FontSize": 228483696,
+        "Orientation": "Orientat17",
+        "PaperSize": "PaperSiz17",
+        "BorderSize": 2144813221,
+        "MarginSize": 442542993,
+        "FontName": "FontName17"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe8",
+            "IsEnabled": true,
+            "MinimumFontSize": 684163988
+        },
+        "Id": "8459f79d-c39b-565b-a44a-defb72d6d197",
+        "FontSize": 1177043849,
+        "Orientation": "Orientat18",
+        "PaperSize": "PaperSiz18",
+        "BorderSize": 1326480896,
+        "MarginSize": 826545313,
+        "FontName": "FontName18"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe5",
+            "IsEnabled": false,
+            "MinimumFontSize": 355187
+        },
+        "Id": "ea3d49cb-2461-5d61-bed9-a97701a9049c",
+        "FontSize": 1645679822,
+        "Orientation": "Orientat19",
+        "PaperSize": "PaperSiz19",
+        "BorderSize": 1361083997,
+        "MarginSize": 1558297966,
+        "FontName": "FontName19"
+    },
+    {
+        "FitToPage": {
+            "ErrorRecoveryBehavior": "ErrorRe1",
+            "IsEnabled": true,
+            "MinimumFontSize": 687055331
+        },
+        "Id": "eb58d8d3-1776-5811-8e47-43e880ab7f77",
+        "FontSize": 875291735,
+        "Orientation": "Orientat20",
+        "PaperSize": "PaperSiz20",
+        "BorderSize": 1631111688,
+        "MarginSize": 1065681879,
+        "FontName": "FontName20"
+    }
+]

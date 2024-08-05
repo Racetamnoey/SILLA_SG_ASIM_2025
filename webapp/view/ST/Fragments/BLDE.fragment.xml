@@ -1,0 +1,152 @@
+<core:FragmentDefinition
+  xmlns:core="sap.ui.core"
+  xmlns="sap.ui.comp.smartform"
+  xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+  xmlns:m="sap.m"
+  xmlns:uxap="sap.uxap"
+  xmlns:layout="sap.ui.layout"
+  xmlns:form="sap.ui.layout.form"
+  xmlns:s="sap.ui.comp.smartfield"
+  height="100%"
+  >
+
+  <m:Dialog
+    id="DetailDialog"
+    title="B/L 품목 정보"
+	icon="sap-icon://product"
+    class="sapUiContentPadding"
+    draggable="true"
+    contentHeight="700px"
+    contentWidth="1900px"
+    > 
+	<m:content>
+		<uxap:ObjectPageLayout height="650px">
+	<uxap:sections id="ItemDetailSection">
+		<uxap:ObjectPageSection id="Section1_title"  title="B/L 품목정보" showTitle="true">
+			<uxap:subSections >
+				<uxap:ObjectPageSubSection id="Section1">
+					<uxap:blocks id="Block1">
+						<SmartForm id="BLDE"
+						validationMode="Async"
+						app:defaultDropDownDisplayBehaviour="idAndDescription"
+					
+						>
+						<layout>
+							<ColumnLayout columnsM="2" columnsL="3" columnsXL="6"/>
+						</layout>
+						<Group>
+							<GroupElement>
+								<!-- 자재 -->
+								<s:SmartField id="Matnr" mandatory="true" value="{Matnr}" />
+								<s:SmartField id="Maktx" value="{Maktx}" enabled="false"/>
+							</GroupElement>
+							<GroupElement>
+								<!-- 플랜트 -->
+								<s:SmartField id="Werks"  mandatory="true" value="{Werks}"/>
+								<s:SmartField id="Werkst" value="{Werkst}" enabled="false" />
+							</GroupElement>
+                            <GroupElement>
+								<!-- 저장위치 -->
+								<s:SmartField id="Lgort" value="{Lgort}"/>
+								<s:SmartField id="Lgortt" value="{Lgortt}" enabled="false"  />
+							</GroupElement>
+                            <GroupElement>
+								  <!-- 납품일 -->
+								<s:SmartField id="Eindt"   mandatory="true" value="{Eindt}"/>
+							</GroupElement>
+						</Group>
+						<Group>
+                            <GroupElement>
+                                <!-- 수량 -->
+                                <s:SmartField id="Blmng"   mandatory="true" value="{Blmng}"/>
+                                <s:SmartField id="Blmns" value="{Blmns}" enabled="false"  />
+                            </GroupElement>
+							<GroupElement>
+								<!-- 단가 -->
+								<s:SmartField id="Blmpr"  mandatory="true" value="{Blmpr}"/>
+                                <s:SmartField id="BLWaers" value="{Waers}" enabled="false"  />
+							</GroupElement>
+                            <GroupElement>
+                                <!-- 가격단위 -->
+                                <s:SmartField id="Blpnh"   mandatory="true" value="{Blpnh}"/>
+                            </GroupElement>
+                            <GroupElement>
+                                <!-- 금액 -->
+                                <s:SmartField id="Blmwr"   mandatory="true" value="{Blmwr}"/>
+                                <s:SmartField id="Waers" value="{Waers}" enabled="false"  />
+                            </GroupElement>
+						</Group>
+						<Group>
+                            <GroupElement>
+                                <!-- 관세율 -->
+                                <s:SmartField id="Zdc1_p"   mandatory="true" value="{Zdc1_p}"/>
+                            </GroupElement>
+                            <GroupElement>
+                                <!-- 관세액 -->
+                                <s:SmartField id="Zdc1_n"   mandatory="true" value="{Zdc1_n}"/>
+                            </GroupElement> 
+                            <GroupElement>
+                                <!-- 부대비율 -->
+                                <s:SmartField id="Zdc2_p"   mandatory="true" value="{Zdc2_p}"/>
+                            </GroupElement>
+                            <GroupElement>
+                                <!-- 부대비액 -->
+                                <s:SmartField id="Zdc2_n"   mandatory="true" value="{Zdc2_n}"/>
+                            </GroupElement> 
+						</Group>
+                        <Group>
+                            <GroupElement>
+                                <!-- 계약내부번호 -->
+                                <s:SmartField id="Reqno"   mandatory="true" value="{Reqno}"/>
+                            </GroupElement>
+                            <GroupElement>
+                                <!-- 구매문서번호 -->
+                                <s:SmartField id="Ebeln"   mandatory="true" value="{Ebeln}" url="YourURLPath"
+								press=".onNavigateToStandardPOApp">
+								</s:SmartField>
+                            </GroupElement> 
+                            <GroupElement>
+                                <!-- 구매요청번호 -->
+                                <s:SmartField id="Zebeln"   mandatory="true" value="{Zebeln}"/>
+                            </GroupElement>
+                            <GroupElement>
+                                <!-- 제조일 -->
+                                <s:SmartField id="Hsdat"   mandatory="true" value="{Hsdat}"/>
+                            </GroupElement> 
+						</Group>
+                        <Group>
+                            <GroupElement>
+                                <!-- 계정지정범주 -->
+                                <s:SmartField id="Knttp"   mandatory="true" value="{Knttp}"/>
+                            </GroupElement>
+                            <GroupElement>
+                                <!-- 코스트센터 -->
+                                <s:SmartField id="Kostl"   mandatory="true" value="{Kostl}"/>
+                            </GroupElement> 
+                            <GroupElement>
+                                <!-- 자산번호 -->
+                                <s:SmartField id="Anln1"   mandatory="true" value="{Anln1}"/>
+                            </GroupElement>
+                            <GroupElement>
+                                <!-- G/L계정 -->
+                                <s:SmartField id="Sakto"   mandatory="true" value="{Sakto}"/>
+                            </GroupElement> 
+						</Group>
+						</SmartForm>
+					</uxap:blocks >
+				</uxap:ObjectPageSubSection>
+			</uxap:subSections>
+		</uxap:ObjectPageSection>
+	</uxap:sections>
+</uxap:ObjectPageLayout>
+</m:content>
+	<m:buttons>
+		<!-- 확인 버튼 -->
+		<m:Button text="적용" press="onConfirmPress" visible="false"/>
+		
+		<!-- 취소 버튼 -->
+		<m:Button text="취소" press="onDialogClose"/>
+	</m:buttons>
+  </m:Dialog>
+
+</core:FragmentDefinition>

@@ -1,0 +1,111 @@
+<mvc:View xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:layout="sap.ui.layout" xmlns:table="sap.ui.table"
+    xmlns:uxap="sap.uxap"
+    xmlns:form="sap.ui.layout.form"
+    controllerName="asim.controller.ST.MV01">
+	<Page title="Detail View" showHeader="false">
+		<content>
+			<uxap:ObjectPageLayout
+				id="ObjectPageLayout"
+				showTitleInHeaderContent="true"
+				toggleHeaderOnTitleClick="false"
+				showEditHeaderButton="true"
+				showFooter="{= ${listView>/createMode}}"
+				editHeaderButtonPress="handleEditBtnPress">
+				<uxap:headerTitle>
+					<uxap:ObjectPageDynamicHeaderTitle>
+						<uxap:expandedHeading>
+							<HBox>
+								<Title id="headerTitle1" text="{= ${Reqno} ? '수입계약(' + ${Reqno} + '/' + ${Reqyr} + ')' : '수입계약(신규)'}" wrapping="true"/>
+							</HBox>
+						</uxap:expandedHeading>
+						<uxap:expandedContent>
+							<Text id="headerTitle2" text="{= ${Reqmu} ? '관리번호: ' + ${Reqmu} + ' ' : '관리번호: '}"/>
+						</uxap:expandedContent>
+						
+						<uxap:snappedHeading>
+							<FlexBox fitContainer="true" alignItems="Center">
+								<Title id="headerTitle3" text="{= ${Reqno} ? '수입계약(' + ${Reqno} + '/' + ${Reqyr} + ')' : '수입계약(신규)'}" wrapping="true"/>
+							</FlexBox>
+						</uxap:snappedHeading>
+						<uxap:snappedContent>
+							<Text id="headerTitle4" text="{= ${Reqmu} ? '관리번호: ' + ${Reqmu} + ' ' : '관리번호: '}"/>
+						</uxap:snappedContent>
+		
+						<uxap:actions>
+							<Button text="{i18n>Edit}" type="Emphasized" visible="{= !${listView>/createMode}}" press="toggleEditMode('update')"/>
+							<Button type="Transparent" text="{i18n>Delete}" visible="{= !${listView>/createMode}}" press="onDelete"/>
+							<OverflowToolbarButton icon="sap-icon://action" type="Transparent" text="Share" tooltip="action" visible="{= !${listView>/createMode}}"/>
+						</uxap:actions>
+					</uxap:ObjectPageDynamicHeaderTitle>
+				</uxap:headerTitle>
+		
+				<uxap:headerContent>
+					<FlexBox wrap="Wrap">
+						<!-- <Avatar class="sapUiSmallMarginEnd" src="sap-icon://customer-order-entry"  displaySize="M" /> -->
+					</FlexBox>
+				</uxap:headerContent>
+
+				<uxap:sections>
+					<uxap:ObjectPageSection id="Section1_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section1">
+								<uxap:blocks id="Block1"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section2_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section2">
+								<uxap:blocks id="Block2"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section3_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section3">
+								<uxap:blocks id="Block3"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section4_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section4">
+								<uxap:blocks id="Block4"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section5_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section5">
+								<uxap:blocks id="Block5"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section6_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section6">
+								<uxap:blocks id="Block6"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection id="Section7_title">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section7">
+								<uxap:blocks id="Block7"  />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+				</uxap:sections>
+
+				<!-- footer -->
+				<uxap:footer>
+					<OverflowToolbar>
+						<ToolbarSpacer/>
+						<Button text="{i18n>Save}" type="Emphasized" press="pressSave"/>
+						<Button text="{i18n>Cancel}" type="Transparent" press="handleCancelBtnPress"/>
+					</OverflowToolbar>
+				</uxap:footer>
+			</uxap:ObjectPageLayout>
+		</content>
+	</Page>
+</mvc:View>

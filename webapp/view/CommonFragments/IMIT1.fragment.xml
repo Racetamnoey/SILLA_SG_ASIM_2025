@@ -1,0 +1,82 @@
+<core:FragmentDefinition xmlns:m="sap.m"
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+xmlns:ui="sap.ui.table"
+xmlns:smartTable="sap.ui.comp.smarttable"
+ xmlns:sv="sap.ui.comp.smartvariants"
+ xmlns:l="sap.ui.layout"
+ height="100%">
+
+ <l:VerticalLayout width="100%">
+
+			<m:Panel>
+
+				<smartTable:SmartTable 
+				id="smartTable"	
+				enableAutoBinding="true"  
+				showFullScreenButton="true" 
+				enableExport="false" 
+				useVariantManagement="true" 
+				useTablePersonalisation="true"
+				editToggled="true" 
+				demandPopin="false" 
+				class="sapUiResponsiveContentPadding sapUiSizeCompact"
+				app:useSmartToggle="true" 
+				app:useSmartField = "false"
+				enableAutoColumnWidth="true" 
+				editable="true" >
+				<smartTable:customData>
+					<core:CustomData key="useSmartToggle" value="true" />
+					<core:CustomData key="useSmartField" value="false" />
+					</smartTable:customData>
+				
+					<!-- 테이블 상단에 커스텀이 필요할시 아래에 추가 --><!-- ResponsiveTable-->
+					<smartTable:customToolbar>
+						<m:Toolbar>
+							<m:content>
+								<m:ToolbarSpacer/>
+								<m:Button text="생성" id="createBtn" press="onPressCreate" enabled="{listView>/createButton}"/>
+									<m:Button text="삭제" id="deleteBtn" press="onPressGo" enabled="{listView>/deleteButton}"/>
+										<m:ToolbarSeparator />
+									</m:content>
+								</m:Toolbar>
+							</smartTable:customToolbar>
+							<!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
+							<ui:Table id="innerTable" selectionMode="MultiToggle" rowActionCount="1">
+								<ui:columns></ui:columns>
+							
+							</ui:Table>
+							<smartTable:layoutData>
+						<m:FlexItemData growFactor="1" baseSize="0%"/>
+					</smartTable:layoutData>
+				</smartTable:SmartTable>
+		
+				<smartTable:SmartTable 
+				visible="true"
+				id="smartTable2" 			
+				enableAutoBinding="true"  
+				useVariantManagement="true" 
+				editToggled="true" 
+				demandPopin="false" 
+				initialise="onInitViewTable"
+				class="sapUiResponsiveContentPadding sapUiSizeCompact"
+				enableAutoColumnWidth="true" 
+				editable="false" >
+				
+				<!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
+				<ui:Table id="innerTable2" selectionMode="MultiToggle" rowActionCount="1">
+					<ui:columns></ui:columns>
+					
+				</ui:Table>
+				<smartTable:layoutData>
+						<m:FlexItemData growFactor="1" baseSize="0%"/>
+					</smartTable:layoutData>
+				</smartTable:SmartTable>
+
+			</m:Panel>	
+		</l:VerticalLayout>
+
+			</core:FragmentDefinition>

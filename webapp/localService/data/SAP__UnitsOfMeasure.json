@@ -1,0 +1,142 @@
+[
+    {
+        "UnitCode": "tyT",
+        "ISOCode": "IS1",
+        "ExternalCode": "Ex1",
+        "Text": "Text1",
+        "DecimalPlaces": 21297
+    },
+    {
+        "UnitCode": "FBx",
+        "ISOCode": "IS2",
+        "ExternalCode": "Ex2",
+        "Text": "Text2",
+        "DecimalPlaces": 29120
+    },
+    {
+        "UnitCode": "Eyl",
+        "ISOCode": "IS3",
+        "ExternalCode": "Ex3",
+        "Text": "Text3",
+        "DecimalPlaces": 27405
+    },
+    {
+        "UnitCode": "uRt",
+        "ISOCode": "IS4",
+        "ExternalCode": "Ex4",
+        "Text": "Text4",
+        "DecimalPlaces": 21181
+    },
+    {
+        "UnitCode": "THK",
+        "ISOCode": "IS5",
+        "ExternalCode": "Ex5",
+        "Text": "Text5",
+        "DecimalPlaces": 22248
+    },
+    {
+        "UnitCode": "rRt",
+        "ISOCode": "IS6",
+        "ExternalCode": "Ex6",
+        "Text": "Text6",
+        "DecimalPlaces": 31346
+    },
+    {
+        "UnitCode": "Efa",
+        "ISOCode": "IS7",
+        "ExternalCode": "Ex7",
+        "Text": "Text7",
+        "DecimalPlaces": 25874
+    },
+    {
+        "UnitCode": "dLe",
+        "ISOCode": "IS8",
+        "ExternalCode": "Ex8",
+        "Text": "Text8",
+        "DecimalPlaces": 18210
+    },
+    {
+        "UnitCode": "gEK",
+        "ISOCode": "IS9",
+        "ExternalCode": "Ex9",
+        "Text": "Text9",
+        "DecimalPlaces": 8260
+    },
+    {
+        "UnitCode": "qVw",
+        "ISOCode": "I10",
+        "ExternalCode": "E10",
+        "Text": "Text10",
+        "DecimalPlaces": 10615
+    },
+    {
+        "UnitCode": "usz",
+        "ISOCode": "I11",
+        "ExternalCode": "E11",
+        "Text": "Text11",
+        "DecimalPlaces": 8860
+    },
+    {
+        "UnitCode": "pMx",
+        "ISOCode": "I12",
+        "ExternalCode": "E12",
+        "Text": "Text12",
+        "DecimalPlaces": 12786
+    },
+    {
+        "UnitCode": "fsk",
+        "ISOCode": "I13",
+        "ExternalCode": "E13",
+        "Text": "Text13",
+        "DecimalPlaces": 32102
+    },
+    {
+        "UnitCode": "PIL",
+        "ISOCode": "I14",
+        "ExternalCode": "E14",
+        "Text": "Text14",
+        "DecimalPlaces": 27159
+    },
+    {
+        "UnitCode": "qyP",
+        "ISOCode": "I15",
+        "ExternalCode": "E15",
+        "Text": "Text15",
+        "DecimalPlaces": 7007
+    },
+    {
+        "UnitCode": "NHr",
+        "ISOCode": "I16",
+        "ExternalCode": "E16",
+        "Text": "Text16",
+        "DecimalPlaces": 15613
+    },
+    {
+        "UnitCode": "tYC",
+        "ISOCode": "I17",
+        "ExternalCode": "E17",
+        "Text": "Text17",
+        "DecimalPlaces": 8061
+    },
+    {
+        "UnitCode": "Jjo",
+        "ISOCode": "I18",
+        "ExternalCode": "E18",
+        "Text": "Text18",
+        "DecimalPlaces": 11256
+    },
+    {
+        "UnitCode": "SaJ",
+        "ISOCode": "I19",
+        "ExternalCode": "E19",
+        "Text": "Text19",
+        "DecimalPlaces": 18562
+    },
+    {
+        "UnitCode": "XBK",
+        "ISOCode": "I20",
+        "ExternalCode": "E20",
+        "Text": "Text20",
+        "DecimalPlaces": 7702
+    }
+]

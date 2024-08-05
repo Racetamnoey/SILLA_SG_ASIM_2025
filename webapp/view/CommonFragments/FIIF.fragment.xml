@@ -1,0 +1,39 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	id="FIInfoFrag">
+
+	<SmartForm id="FIIF"
+		validationMode="Async"
+		editToggled="handleEditToggled">
+		<layout>
+			<ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+		</layout>
+		<Group>
+			<GroupElement>
+				<!-- 송장문서번호 -->
+				<s:SmartField id="Belnr"  value="{Belnr}" />
+			</GroupElement>
+        </Group>
+        <Group>
+			<GroupElement>
+				<!-- 회계전표번호(FI)  -->
+				<s:SmartField id="BelnrFi" value="{BelnrFi}" />
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 회계전표번호(AP)  -->
+				<s:SmartField id="BelnrAp" value="{BelnrAp}" />
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 회계전표번호(TR)  -->
+				<s:SmartField id="BelnrTr" value="{BelnrTr}" />
+			</GroupElement>
+        </Group>
+	</SmartForm>
+</core:FragmentDefinition>

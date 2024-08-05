@@ -1,0 +1,101 @@
+<mvc:View xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:layout="sap.ui.layout" xmlns:table="sap.ui.table"
+    xmlns:uxap="sap.uxap"
+    xmlns:form="sap.ui.layout.form"
+    controllerName="asim.controller.IM.IM02">
+	
+	<Page title="Detail View" showHeader="false">
+		<content>
+			<uxap:ObjectPageLayout
+				id="ObjectPageLayout"
+				toggleHeaderOnTitleClick="false"
+				showTitleInHeaderContent="true"
+				showEditHeaderButton="true"
+				showFooter="{= ${listView>/createMode}}"
+				editHeaderButtonPress="handleEditBtnPress">
+				<uxap:headerTitle >
+					<uxap:ObjectPageDynamicHeaderTitle>
+						
+
+						<uxap:expandedHeading>
+							<HBox>
+								<Title text="{= ${Reqno} ? '수입계약(' + ${Reqno} + '/' + ${Reqyr} + ')' : '수입계약(신규)'}" wrapping="true"/>
+							</HBox>
+						</uxap:expandedHeading>
+						<uxap:expandedContent>
+							<Text text="{= ${Reqmu} ? '관리번호: ' + ${Reqmu} + ' ' : '관리번호: '}"/>
+						</uxap:expandedContent>
+						
+						<uxap:snappedHeading>
+							<FlexBox fitContainer="true" alignItems="Center">
+								<Title text="{= ${Reqno} ? '수입계약(' + ${Reqno} + '/' + ${Reqyr} + ')' : '수입계약(신규)'}" wrapping="true"/>
+							</FlexBox>
+						</uxap:snappedHeading>
+						<uxap:snappedContent>
+							<Text text="{= ${Reqmu} ? '관리번호: ' + ${Reqmu} + ' ' : '관리번호: '}"/>
+						</uxap:snappedContent>
+					
+						<uxap:actions>
+							<Button text="{i18n>Edit}" type="Emphasized" visible="{= !${listView>/createMode}}" press="toggleEditMode"/>
+							<Button type="Transparent" text="{i18n>Delete}" visible="{= !${listView>/createMode}}" press="onDelete"/>
+							<OverflowToolbarButton icon="sap-icon://action" type="Transparent" text="Share" tooltip="action" visible="{= !${listView>/createMode}}"/>
+						</uxap:actions>
+					</uxap:ObjectPageDynamicHeaderTitle>
+				</uxap:headerTitle>
+				<uxap:headerContent>
+					<FlexBox wrap="Wrap">
+					</FlexBox>
+				</uxap:headerContent>
+
+				<uxap:sections>
+					<!-- ObjectPageSection은 탭으로 구성됨 -->
+					<uxap:ObjectPageSection title="발주정보" id="FirstSection">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section1">
+								<uxap:blocks>
+								</uxap:blocks>
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+
+
+					<uxap:ObjectPageSection title="수입정보">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section2">
+								<uxap:blocks />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection title="개설정보">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section3">
+								<uxap:blocks/>
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection title="부보정보">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section4">
+								<uxap:blocks />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+					<uxap:ObjectPageSection title="품목정보">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="Section5">
+								<uxap:blocks />
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+				</uxap:sections>
+				<!-- footer -->
+				<uxap:footer>
+					<OverflowToolbar>
+						<ToolbarSpacer/>
+						<Button text="{i18n>Save}" type="Emphasized" press="pressSave"/>
+						<Button text="{i18n>Cancel}" type="Transparent" press="handleCancelBtnPress"/>
+					</OverflowToolbar>
+				</uxap:footer>
+			</uxap:ObjectPageLayout>
+		</content>
+	</Page>
+</mvc:View>

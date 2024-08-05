@@ -1,0 +1,63 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	id="BaljuFrag">
+
+	<SmartForm id="BJIF"
+		validationMode="Async"
+
+		editToggled="handleEditToggled">
+		<layout>
+			<ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+		</layout>
+		<Group>
+			<GroupElement>
+				<!-- 회사코드 -->
+				<s:SmartField  id="Bukrs" initialise="onBukrsInit" mandatory="true" value="{Bukrs}" change="onSmartFieldChange" textInEditModeSource="NavigationProperty"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 구매조직 -->
+				<s:SmartField id="Ekorg" initialise="onEkorgInit"  mandatory="true" value="{Ekorg}" change="onSmartFieldChange"/>
+			</GroupElement>
+        </Group>
+        <Group>
+			<GroupElement>
+				<!-- 공급업체 -->
+				<s:SmartField id="Lifnr"  mandatory="true" value="{Lifnr}" change="onSmartFieldChange" textInEditModeSource="ValueListNoValidation">
+					<s:configuration>
+							<s:Configuration  
+								displayBehaviour="idAndDescription" />
+					</s:configuration>
+				</s:SmartField>
+			</GroupElement>
+			<GroupElement>
+				<!-- 구매그룹 -->
+                <s:SmartField id="Ekgrp"  mandatory="true" value="{Ekgrp}" change="onSmartFieldChange"/>
+            </GroupElement>
+           
+        </Group>
+        <Group>
+			<GroupElement>
+				<!-- 지급조건 -->
+				<s:SmartField id="Zterm" value="{Zterm}"  change="onSmartFieldChange"/>
+			</GroupElement>
+            <GroupElement>
+				<!-- 인도조건 -->
+				<s:SmartField id="Inco1" value="{Inco1}" change="onSmartFieldChange"/>
+			</GroupElement>
+           
+        </Group>
+        <Group>
+			<GroupElement>
+				<!-- 인도처 -->
+                <s:SmartField id="Inco2" value="{Inco2}"/>
+			</GroupElement>
+            <GroupElement>
+				<!-- 총금액 -->
+				<s:SmartField  id="Netwr" initialise="onNetwrInit" uomEditable="false"  value="{Netwr}" />
+			</GroupElement>
+		</Group>
+	</SmartForm>
+</core:FragmentDefinition>

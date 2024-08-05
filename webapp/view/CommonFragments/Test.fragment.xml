@@ -1,0 +1,40 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	>
+
+	<SmartForm id="smartformSemanticGroupElement"
+		editTogglable="true" title="{Uuid}"
+		validationMode="Async"
+		editToggled="handleEditToggled">
+		<Group label="Main Information (Only SemanticGroupElement with 3 SmartFields)">
+			<SemanticGroupElement>
+				<s:SmartField value="{Reqno}" />
+				<s:SmartField textLabel="{Reqmu}" value="{Reqyr}" />
+				<s:SmartField value="{Reqmu}"/>
+			</SemanticGroupElement>
+		</Group>
+		<Group label="Extra Information (Standard GroupElement)">
+			<GroupElement>
+				<s:SmartField value="{Bukrs}" />
+			</GroupElement>
+			<GroupElement>
+				<s:SmartField value="{Ekorg}"/>
+			</GroupElement>
+			<GroupElement>
+				<s:SmartField value="{Ekgrp}"/>
+			</GroupElement>
+		</Group>
+		<Group label="Stock Information (Mixed GroupElement and SemanticGroupElement with 2 SmartFields)">
+			<SemanticGroupElement>
+				<s:SmartField value="{Lifnr}" />
+				<s:SmartField value="{Lifre}" />
+			</SemanticGroupElement>
+			<GroupElement>
+				<s:SmartField value="{Netwr}" />
+			</GroupElement>
+		</Group>
+	</SmartForm>
+</core:FragmentDefinition>

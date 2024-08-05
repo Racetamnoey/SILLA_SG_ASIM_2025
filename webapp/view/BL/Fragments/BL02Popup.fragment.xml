@@ -1,0 +1,39 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:smartTable="sap.ui.comp.smarttable">
+
+  <Dialog
+    id="BL02Popup"
+    title="B/L 선급전환"
+    class="sapUiContentPadding"
+    resizable="true"
+    draggable="true"
+    contentHeight="950px"
+    contentWidth="1950px"
+    > 
+   
+    <!-- 다이얼로그 1번째 컨텐트 -->
+    <smartTable:SmartTable
+      id="BL01PopupST"
+      entitySet="YI_ASIM0031N"
+      tableType="ResponsiveTable"
+      class="sapUiResponsiveContentPadding"
+      initiallyVisibleFields="Reqmu,Reqno,Cont1,Lifnr,Itmno,Matnr,Werks,Reqmg,Divmg,Reqnr,Reqdt,Inco1,Zterm"
+      enableAutoBinding="true">
+      <Table
+        sticky="ColumnHeaders,HeaderToolbar"
+        growing="true"
+        growingThreshold="15"
+        mode="MultiSelect"
+        selectionChange="onTableItemSelectionChange" >
+      </Table>
+    </smartTable:SmartTable>
+    <beginButton>
+      <Button enabled="false" id="BL02PopupBtn" text="생성" type="Emphasized" press="onCreate($event, 'BL02Popup')"/>
+    </beginButton>
+    <endButton >
+        <Button text="닫기" press="onDialogClose"/>
+    </endButton>
+  </Dialog>
+</core:FragmentDefinition>

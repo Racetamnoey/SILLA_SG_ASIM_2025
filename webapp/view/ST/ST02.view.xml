@@ -1,0 +1,74 @@
+<mvc:View xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:layout="sap.ui.layout" xmlns:table="sap.ui.table"
+    xmlns:uxap="sap.uxap"
+    xmlns:form="sap.ui.layout.form"
+    controllerName="asim.controller.ST.ST02">
+	<Page title="Detail View" showHeader="false">
+		<content>
+			<uxap:ObjectPageLayout
+				id="ObjectPageLayout"
+				showTitleInHeaderContent="true"
+				showEditHeaderButton="true"
+				showFooter="{= ${listView>/createMode}}"
+				editHeaderButtonPress="handleEditBtnPress">
+				<uxap:headerTitle>
+					<uxap:ObjectPageDynamicHeaderTitle>
+						<uxap:breadcrumbs>
+							<!-- <Breadcrumbs id="breadcrumbsId" currentLocationText="{MapModel>/0/Empno}" >
+								<Link text="리스트 페이지" press="handleLinkPress" />
+							</Breadcrumbs> -->
+						</uxap:breadcrumbs>
+		
+						<uxap:expandedHeading>
+							<form:SimpleForm
+							layout="ResponsiveGridLayout"
+							maxContainerCols="2">
+								<Title text="{MapModel>/0/Empno}" wrapping="true"/>		
+								<Label text="{i18n>CreatedAt}" />
+								<Text  text=""/>
+								<!-- <Label text="{i18n>CreatedBy}" />
+								<Text  text=""/> -->
+							</form:SimpleForm>
+						</uxap:expandedHeading>
+		
+						<uxap:snappedHeading>
+							<FlexBox  fitContainer="true" alignItems="Center">
+								<!-- <Avatar src="sap-icon://customer-order-entry" class="sapUiTinyMarginEnd"/> -->
+								<Title text="{MapModel>/0/Empno}" wrapping="true"/>
+							</FlexBox>
+						</uxap:snappedHeading>
+		
+						<uxap:actions>
+							<Button text="{i18n>Edit}" type="Emphasized" visible="{= !${listView>/createMode}}" press="toggleEditMode"/>
+							<Button type="Transparent" text="{i18n>Delete}" visible="{= !${listView>/createMode}}" press="onDelete"/>
+							<OverflowToolbarButton icon="sap-icon://action" type="Transparent" text="Share" tooltip="action" visible="{= !${listView>/createMode}}"/>
+						</uxap:actions>
+					</uxap:ObjectPageDynamicHeaderTitle>
+				</uxap:headerTitle>
+		
+				<uxap:headerContent>
+					<FlexBox wrap="Wrap">
+						<!-- <Avatar class="sapUiSmallMarginEnd" src="sap-icon://customer-order-entry"  displaySize="M" /> -->
+					</FlexBox>
+				</uxap:headerContent>
+				<uxap:sections>
+					<uxap:ObjectPageSection title="Section 1">
+						<uxap:subSections>
+							<uxap:ObjectPageSubSection id="FisrtSection">
+								<uxap:blocks id="FirstBlock"  >
+								</uxap:blocks>
+							</uxap:ObjectPageSubSection>
+						</uxap:subSections>
+					</uxap:ObjectPageSection>
+				</uxap:sections>
+				<!-- footer -->
+				<uxap:footer>
+					<OverflowToolbar>
+						<ToolbarSpacer/>
+						<Button text="{i18n>Save}" type="Emphasized" press="pressSave"/>
+						<Button text="{i18n>Cancel}" type="Transparent" press="handleCancelBtnPress"/>
+					</OverflowToolbar>
+				</uxap:footer>
+			</uxap:ObjectPageLayout>
+		</content>
+	</Page>
+</mvc:View>

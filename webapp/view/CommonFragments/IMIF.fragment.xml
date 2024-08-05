@@ -1,0 +1,89 @@
+<core:FragmentDefinition xmlns:m="sap.m"
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+
+	>
+
+	<SmartForm id="IMIF"
+		validationMode="Async"
+		editToggled="handleEditToggled"
+        >
+        <layout>
+			<ColumnLayout columnsXL="4" columnsL="3" columnsM="2" />
+        </layout>
+		<Group>
+			<GroupElement elementForLabel="0" >
+				<!-- 계약내부번호 -->
+				<s:SmartField id="Reqno" enabled="false" value="{Reqno}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 관리번호  -->
+				<s:SmartField id="Reqmu" enabled="false" value="{Reqmu}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 계약번호1 -->
+				<s:SmartField id="Cont1" mandatory="true" value="{Cont1}" change="onSmartFieldChange"  initialise="onChangeModel" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 계약번호2 -->
+				<s:SmartField id="Cont2" value="{Cont2}"/>
+			</GroupElement>
+        </Group>
+        <Group>
+			<GroupElement>
+				<!-- 계약일 -->
+				<s:SmartField id="Reqdt" mandatory="true" value="{Reqdt}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 접수일 -->
+				<s:SmartField id="Acdat" value="{Acdat}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 공급처 -->
+				<s:SmartField id="Lifre" value="{Lifre}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 실계약처 -->
+				<s:SmartField id="Colif" value="{Colif}" change="onSmartFieldChange"/>
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 선적지 -->
+				<s:SmartField id="Zcdno3" value="{Zcdno3}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 도착지 -->
+				<s:SmartField id="Zcdno1" value="{Zcdno1}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 운송수단 -->
+				<s:SmartField id="Zcdno2" value="{Zcdno2}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 운송형태 -->
+				<s:SmartField id="Zcdno4" value="{Zcdno4}" change="onSmartFieldChange"/>
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 파이낸스 -->
+				<s:SmartField id="Filif" value="{Filif}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 계약유형 -->
+				<s:SmartField id="Conrt" value="{Conrt}" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement >
+				<!-- 비고 -->
+				<s:SmartField id="Remak" value="{Remak}" width="100%"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 계약완료 -->
+				<s:SmartField id="Rqche" value="{Rqche}" />
+			</GroupElement>
+        </Group>
+	</SmartForm>
+</core:FragmentDefinition>

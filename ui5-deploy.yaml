@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://sap.github.io/ui5-tooling/schema/ui5.yaml.json
+
+specVersion: "2.6"
+metadata:
+  name: asim
+type: application
+builder:
+  resources:
+    excludes:
+      - /test/**
+      - /localService/**
+  customTasks:
+    - name: deploy-to-abap
+      afterTask: generateCachebusterInfo
+      configuration:
+        target:
+          destination: ZAM_DEV_SAML_ASSERTION
+          url: https://my407000-api.s4hana.cloud.sap
+        log: 5
+        app:
+          name: Y_ASIM_TEST
+          description: ""
+          package: YASIM
+          transport: ZAMK900003
+        exclude:
+          - /test/

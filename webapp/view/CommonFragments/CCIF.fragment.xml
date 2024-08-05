@@ -1,0 +1,99 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:mvc="sap.ui.core.mvc"
+	>
+
+	<SmartForm id="CCIF"
+		validationMode="Async"
+		editToggled="handleEditToggled"
+        >
+        <layout>
+            <ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+        </layout>
+		<!-- 그룹은 세로 기준 -->
+		<Group>
+			<GroupElement>
+				<!-- 통관번호 -->
+				<s:SmartField id="Cclno" enabled="false" value="{Cclno}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 신고번호 -->
+				<s:SmartField id="Decno" mandatory="true" value="{Decno}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 세관 -->
+				<s:SmartField id="Cclif"  value="{Cclif}" change="onSmartFieldChange" />
+			</GroupElement>	
+			<GroupElement>
+				<!-- 신고자 -->
+				<s:SmartField id="Ccper" value="{Ccper}" change="onSmartFieldChange"/>
+			</GroupElement>					
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 신고일 -->
+				<s:SmartField id="Decdt"  value="{Decdt}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 접수일 -->
+				<s:SmartField id="Ccdat1"  value="{Ccdat1}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 수리일 -->
+				<s:SmartField id="Ccdat2"  value="{Ccdat2}" />
+			</GroupElement>	
+			<GroupElement>
+				<!-- 반입일 -->
+				<s:SmartField id="Ccldt"  value="{Ccldt}" />
+			</GroupElement>						
+        </Group>
+		<Group>
+			<GroupElement>		
+				<!-- 보세창고 -->
+				<s:SmartField id="Cclgort" value="{Cclgort}" change="onSmartFieldChange" />
+			</GroupElement>		
+			<GroupElement>		
+				<!-- 반입장소 -->
+				<s:SmartField id="Cclog"  value="{Cclog}" />
+			</GroupElement>		
+			<GroupElement>		
+				<!-- 환적모선 -->
+				<s:SmartField id="Ccmos" value="{Ccmos}" change="onSmartFieldChange" />
+			</GroupElement>		
+			<GroupElement>		
+				<!-- 총과세가격 -->
+				<s:SmartField id="Ccamt"  value="{Ccamt}" change="onCcTaxRate('Ccamt')"  />
+			</GroupElement>																			
+        </Group>		
+		<Group>
+			<GroupElement>		
+				<!-- 통관환율 -->
+				<s:SmartField id="Ccrsf"  value="{Ccrsf}" change="onCcTaxRate('Ccrsf')" />
+			</GroupElement>		
+			<GroupElement>		
+				<!-- 관세 -->
+				<s:SmartField id="Ccvat1"  value="{Ccvat1}" uomEditable="false"/>
+			</GroupElement>		
+			<GroupElement>		
+				<!-- 부가세 -->
+				<s:SmartField id="Ccvat2"  value="{Ccvat2}" uomEditable="false"/>
+			</GroupElement>		
+			<GroupElement>		
+				<!-- 과세표준 -->
+				<s:SmartField id="Hwbas"  value="{Hwbas}" uomEditable="false"/>
+			</GroupElement>																			
+        </Group>		
+		<Group>
+			<GroupElement>		
+				<!-- 총과세가격 (현지) -->
+				<s:SmartField id="Ccamtk"  value="{Ccamtk}"  uomEditable="false"/>
+			</GroupElement>		
+			<GroupElement>		
+				<!-- 통관비고 -->
+				<s:SmartField id="Ccltx"  value="{Ccltx}" />
+			</GroupElement>																				
+        </Group>		
+	</SmartForm>
+</core:FragmentDefinition>

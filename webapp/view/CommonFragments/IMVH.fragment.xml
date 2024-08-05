@@ -1,0 +1,80 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:ui="sap.ui.table"
+  xmlns:core="sap.ui.core"
+  xmlns:smartVariantManagement="sap.ui.comp.smartvariants"   
+  xmlns:smartFilter="sap.ui.comp.smartfilterbar"
+  xmlns:smartTable="sap.ui.comp.smarttable">
+
+  <Dialog
+    id="IMVH"
+    title="수입계약 참조생성"
+    class="sapUiContentPadding"
+    showHeader="true"
+    resizable="true"
+    draggable="true"
+    contentHeight="950px"
+    contentWidth="1950px"
+    horizontalScrolling="true"
+    verticalScrolling="true"
+    type="Standard"
+
+    > 
+    <!-- 다이얼로그 0번째 컨텐트 -->
+    <smartFilter:SmartFilterBar
+      id="IMVHSF" afterVariantLoad="test" afterVariantSave="test" beforeVariantFetch="test"
+      search="onSearch($event,'IMVHST')"
+      entitySet="YI_ASIM0010N">
+
+      <smartFilter:controlConfiguration>
+        <smartFilter:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>        
+        <smartFilter:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Reqno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Reqdt" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Lgort" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Zterm" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Inco1" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Inco2" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Cont1" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Cont2" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Opdat" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Opnum" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+      </smartFilter:controlConfiguration>
+
+    </smartFilter:SmartFilterBar>
+    <!-- 다이얼로그 1번째 컨텐트 -->
+    <smartTable:SmartTable
+      id="IMVHST"
+      entitySet="YI_ASIM0010N"
+      tableType="ResponsiveTable"
+      smartFilterId="application-ASIM-MAIN-component---IM--IMVHSF"
+      
+      showRowCount="true"
+      
+      alignItems="Stretch"
+      class="sapUiResponsiveContentPadding"
+      enableAutoColumnWidth="true"
+      initiallyVisibleFields="Reqmu,Reqno,Reqyr,Cont1,Cont2,Lgort,Reqdt,Inco1,Zterm"
+      enableAutoBinding="true">
+   
+      <Table  
+      sticky="ColumnHeaders,HeaderToolbar"
+      growing="true"
+      growingThreshold="15"
+      mode="SingleSelectMaster"
+      itemPress="onTableIMVHItemPress" >
+      <ColumnListItem  type="Active"></ColumnListItem>
+
+      </Table>
+    </smartTable:SmartTable>
+    <beginButton>
+      <Button id="IMVHbutton"  enabled="false" text="생성" type="Emphasized" press="onCreate($event, 'IM')"/>
+    </beginButton>
+    <endButton >
+        <Button text="닫기" press="onDialogClose"/>
+    </endButton>
+  </Dialog >
+
+
+</core:FragmentDefinition>

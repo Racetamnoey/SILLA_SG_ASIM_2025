@@ -1,0 +1,50 @@
+<mvc:View controllerName="asim.controller.App"
+    xmlns:html="http://www.w3.org/1999/xhtml"
+    xmlns:mvc="sap.ui.core.mvc" 
+    
+    height="100%"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form" >
+    <Page id="page" showHeader="false" title="{i18n>title}" enableScrolling="false">
+        <content>
+            <HBox id="BannerBox" justifyContent="Center" renderType="Bare" visible="false">
+                <Panel id="carouselContainer" height="180px" backgroundDesign="Transparent">
+                    <Carousel showPageIndicator="false" id="carouselSample" loop="true" height="850px" class="sapUiContentPadding">
+                        <Image src="../model/asim_banner.jpg"/>
+                    </Carousel>
+                </Panel>
+            </HBox>
+            <IconTabBar id="iconTabBar" class="sapUiResponsiveContentPadding" select="onFilterSelect" expandable="false" expanded="false" visible="true" >
+                <items>
+                    <IconTabFilter icon="sap-icon://home" design="Horizontal" count="마이페이지" text="홈" key="RouteMain"></IconTabFilter>
+                    <IconTabSeparator icon="sap-icon://vertical-grip"/>
+                    <!-- 23년도 기준 계약 완료 X 삭제 X 건수 기준 -->
+                    <IconTabFilter icon="sap-icon://contacts" design="Horizontal" count="진행 중 {countModel>/CountIM} 건" text="수입계약" key="IM01" >
+                    </IconTabFilter>
+                    <IconTabSeparator icon="sap-icon://arrow-right"/>
+                    <IconTabFilter icon="sap-icon://BusinessSuiteInAppSymbols/icon-ship" design="Horizontal" count="생성 가능 {countModel>/CountBL} 건" text="B/L 발행" key="BL01"></IconTabFilter>
+                    <IconTabSeparator icon="sap-icon://vertical-grip"/>
+                    <IconTabFilter icon="sap-icon://customer-order-entry" design="Horizontal" count="생성 가능  {countModel>/CountIV} 건" text="I/V 관리" key="IV01"/>
+                    <IconTabSeparator icon="sap-icon://open-command-field"/>
+                    <IconTabFilter icon="sap-icon://BusinessSuiteInAppSymbols/icon-container-loading" design="Horizontal" count="생성 가능 {countModel>/CountEC} 건" text="수입통관예정" key="EC01"/>
+                    <IconTabSeparator icon="sap-icon://open-command-field"/>
+                    <IconTabFilter icon="sap-icon://BusinessSuiteInAppSymbols/icon-container" design="Horizontal" count="생성 가능 {countModel>/CountCC} 건" text="수입통관" key="CC01"/>
+                    <IconTabSeparator icon="sap-icon://open-command-field"/>                   
+                    <!-- <IconTabSeparator icon="sap-icon://open-command-field"/> -->
+                    <IconTabFilter icon="sap-icon://product" design="Horizontal" count="생성 가능 {countModel>/CountIG} 건" text="수입입고" key="IG01"/>
+                    <IconTabSeparator icon="sap-icon://open-command-field"/>
+                    <IconTabFilter icon="sap-icon://BusinessSuiteInAppSymbols/icon-due-date" design="Horizontal" count="미완료 - 건" text="수입마감" key="MG01"/>
+                    <IconTabSeparator icon="sap-icon://vertical-grip"/>
+                    <IconTabFilter icon="sap-icon://paid-leave" design="Horizontal" textDirection="Inherit" text="수입부대비" key="EX01"/>
+                    <IconTabSeparator icon="sap-icon://vertical-grip"/>
+                    <IconTabFilter icon="sap-icon://expense-report" design="Horizontal"  text="수입원가현황" key="CL01"/>
+                    <IconTabSeparator icon="sap-icon://vertical-grip"/>
+                    <IconTabFilter icon="sap-icon://process" design="Horizontal"  text="수입진행현황" key="IS01"/>
+                </items>
+            </IconTabBar>
+            <App id="app" height="100%" >
+            </App>
+        </content>
+    </Page>
+   
+</mvc:View>

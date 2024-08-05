@@ -1,0 +1,64 @@
+<mvc:View
+	controllerName="asim.controller.IS.IS01"
+    xmlns="sap.f" 
+    xmlns:m="sap.m" 
+    xmlns:ui="sap.ui.table" 
+    xmlns:core="sap.ui.core"
+    xmlns:mvc="sap.ui.core.mvc" 
+    xmlns:sfb="sap.ui.comp.smartfilterbar" 
+    xmlns:smartTable="sap.ui.comp.smarttable" 
+    xmlns:sv="sap.ui.comp.smartvariants" 
+    xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+>
+   <!-- 수입진행현황 조회 화면 -->
+   <DynamicPage id="dynamicPage" fitContent="true"  >
+    <header>
+        <DynamicPageHeader>
+            <sfb:SmartFilterBar id="smartFilterBar" search="onSearch" entitySet="YCUBE_ASIM0910N" basicSearchFieldName="Reqmu" enableBasicSearch="false" filterBarExpanded="true"  persistencyKey="IS01FILTER">
+                <sfb:controlConfiguration>
+                    <!-- 화면에 기본적으로 보여줄 필터 추가 key 속성에 필드값 입력, visibleInAdvancedArea 속성은 초기 필터값으로 보여줄것인지 설정 -->
+                </sfb:controlConfiguration>
+                <sfb:customData>
+                    <core:CustomData key="defaultFilterBarExpanded" value='{"Reqmu": "true"}'/>
+                    <core:CustomData key="defaultShowAllFilters" value='{"Reqmu": "true"}'/>
+                </sfb:customData>   
+            </sfb:SmartFilterBar>
+        </DynamicPageHeader>
+    </header>
+    <content>
+        <m:VBox class="sapUiResponsiveContentPadding">
+            
+        <!-- entitiySet에는 뷰에 바인딩된 모델의 어떤 엔티티셋을 테이블에 쓸건지 입력, 엔티티셋 이름은 오데이터에서 확인 가능, smartFilterId 상단 스마트 필터바 아이디값 입력, initiallyVisibleFields 화면에 보여줄 필드들 입력   -->
+        <smartTable:SmartTable 
+        id="smartTable" entitySet="YCUBE_ASIM0910N" smartFilterId="smartFilterBar" tableType="AnalyticalTable"
+        showVariantManagement="true" persistencyKey="IS01TABLE" 
+        app:useSmartToggle="true" app:useSmartField="true"  initiallyVisibleFields="ReqIcon,BlIcon,EccIcon,CcIcon,GrIcon"
+        initialise="onInitTable" requestAtLeastFields="ReqIcon,BlIcon,EccIcon,CcIcon,GrIcon"
+        beforeRebindTable="onTableBinding"
+        enableAutoColumnWidth="true" enableAutoBinding="false" useTablePersonalisation="true" header="수입진행현황" showRowCount="true">
+        <!-- 테이블 상단에 커스텀이 필요할시 아래에 추가 -->
+        <smartTable:customToolbar>
+            <m:Toolbar>
+                <m:content>
+                    <m:ToolbarSpacer/>
+                    <m:Button text="수입이력" id="logViewBtn" press="onPressLog" type="Default" enabled="{listView>/createButton}"/>
+                    <m:ToolbarSeparator />
+                    <!-- <m:Button text="삭제" press="onDelete"/> 
+                    <m:Button icon="sap-icon://delete" press="onPressDelete" type="Transparent" visible="true" enabled="{listView>/createButton}"/>
+                    -->
+                </m:content>
+            </m:Toolbar>
+        </smartTable:customToolbar>
+            <smartTable:layoutData>
+                <m:FlexItemData growFactor="1" baseSize="0%"/>
+            </smartTable:layoutData>
+            <ui:AnalyticalTable id="table" visibleRowCountMode="Interactive" visibleRowCount="20" selectionMode="Single" xmlns:ui="sap.ui.table" xmlns:m="sap.m" xmlns:core="sap.ui.core">
+                <ui:columns>
+           
+                </ui:columns>
+            </ui:AnalyticalTable>            
+        </smartTable:SmartTable>
+    </m:VBox>
+    </content>
+</DynamicPage>
+</mvc:View>

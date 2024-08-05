@@ -1,0 +1,136 @@
+<mvc:View xmlns="sap.f" 
+xmlns:m="sap.m" 
+xmlns:ui="sap.ui.table" 
+xmlns:mvc="sap.ui.core.mvc" 
+xmlns:table="sap.ui.table"
+xmlns:u="sap.ui.unified"
+xmlns:core="sap.ui.core"
+controllerName="asim.controller.EX.EX02" height="100%">
+
+    <!-- 부대비 조회 화면 -->
+    <DynamicPage id="dynamicPage" fitContent="true"  >
+        <header>
+            <DynamicPageHeader>
+               
+            </DynamicPageHeader>
+        </header>
+        <content>
+            <table:Table
+                id="iTable"
+                rowMode="Auto"
+                selectionMode="MultiToggle"
+                selectionBehavior="Row"
+                rows="{
+                    path:'oZCOSTGROUPGL>/'
+                }"
+                >
+                <table:extension>
+                    <m:Toolbar>
+                        <m:Title text="{i18n>COST_GROUP_COUNT} ( {oLayout>/tableCnt} )" level="H2"/>
+                        <m:ToolbarSeparator></m:ToolbarSeparator>
+                        <m:Button icon="sap-icon://excel-attachment" tooltip="Template File" visible="{oLayout>/uploaderVisible}" text="{i18n>BTN_TEMP}" press="excelTempletDown" />
+                        <u:FileUploader id="iFileUploader" buttonText="{i18n>BTN_FILEUPLOADER}" visible="{oLayout>/uploaderVisible}" uploadComplete="excelHandleUploadComplete"/>
+                        <m:Button icon="sap-icon://upload" text="{i18n>BTN_UPLOAD}" tooltip="Upload File" visible="{oLayout>/uploaderVisible}" press="excelHandleUploadPress"/>
+                        <m:ToolbarSpacer></m:ToolbarSpacer>
+                        <m:Button icon="sap-icon://save" text="{i18n>BTN_SAVE}" press="onPressSave"/>
+                        <m:Button icon="sap-icon://excel-attachment" text="{i18n>BTN_EXCEL_DOWN}" visible="{oLayout>/exportVisible}" tooltip="Excel export" press="excelExport"/>
+                    </m:Toolbar>
+                </table:extension>
+                <table:columns>
+                    <table:Column width="100px" filterProperty="MANAGEMENT_NUMBER" sortProperty="MANAGEMENT_NUMBER">
+                        <m:Label text="{i18n>MANAGEMENT_NUMBER}" />
+                        <table:template>
+                            <m:Input value="{oZCOSTGROUPGL>MANAGEMENT_NUMBER}" editable="false" valueState="None"
+                            showValueHelp="true" valueHelpRequest="onValueHelpDialog($event, 'MANAGEMENT_NUMBER', 'MANAGEMENT_NUMBER_TEXT')"
+                            change="onCodeListCheck($event, 'MANAGEMENT_NUMBER', 'MANAGEMENT_NUMBER_TEXT')"/>
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="SUBJECT_ITEM" sortProperty="SUBJECT_ITEM">
+                        <m:Label text="{i18n>SUBJECT_ITEM}" />
+                        <table:template>
+                            <m:Input value="{oZCOSTGROUPGL>SUBJECT_ITEM}" editable="false" valueState="None"/>
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="REFERENCE_TYPE" sortProperty="REFERENCE_TYPE">
+                        <m:Label text="{i18n>REFERENCE_TYPE}" />
+                        <table:template>
+                            <m:Input value="{oZCOSTGROUPGL>REFERENCE_TYPE}" editable="false" valueState="None"/>
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="300px" filterProperty="REFERENCE_DOCUMENT" sortProperty="REFERENCE_DOCUMENT">
+                        <m:Label text="{i18n>REFERENCE_DOCUMENT}" />
+                        <table:template>
+                            <m:Input value="{oZCOSTGROUPGL>REFERENCE_DOCUMENT}" editable="false" valueState="None" />
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="INVOICE_ISSUER" sortProperty="INVOICE_ISSUER">
+                        <m:Label text="{i18n>INVOICE_ISSUER}" />
+                        <table:template>
+                            <m:Input value="{oZCOSTGROUPGL>INVOICE_ISSUER}" editable="true" valueState="None" showValueHelp="true" valueHelpRequest="onValueHelpRequested($event,'INVOICE_ISSUER')"/>
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="ENTRY_DATE" sortProperty="ENTRY_DATE">
+                        <m:Label text="{i18n>ENTRY_DATE}" />
+                        <table:template>
+                            <m:DatePicker value="{oZCOSTGROUPGL>ENTRY_DATE}" displayFormat="yyyy-MM-dd" valueFormat="yyyyMMdd" />
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="PAYMENT_TERMS" sortProperty="PAYMENT_TERMS">
+                        <m:Label text="{i18n>PAYMENT_TERMS}" />
+                        <table:template>
+                            <m:ComboBox selectedKey="{oZCOSTGROUPGL>PAYMENT_TERMS}" items="{ path: 'oZTERMFEES>/' }">
+                                <m:items>
+                                    <core:Item key="{oZTERMFEES>Cdno}" text="{oZTERMFEES>Text}" />
+                                </m:items>
+                            </m:ComboBox>
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="PAYMENT_METHOD" sortProperty="PAYMENT_METHOD">
+                        <m:Label text="{i18n>PAYMENT_METHOD}" />
+                        <table:template>
+                            <m:ComboBox selectedKey="{oZCOSTGROUPGL>PAYMENT_METHOD}" items="{ path: 'oZLSCH>/' }">
+                                <m:items>
+                                    <core:Item key="{oZLSCH>Cdno}" text="{oZLSCH>Text}" />
+                                </m:items>
+                            </m:ComboBox>
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="ACCOUNT_DATE" sortProperty="ACCOUNT_DATE">
+                        <m:Label text="{i18n>ACCOUNT_DATE}" />
+                        <table:template>
+                            <m:DatePicker value="{oZCOSTGROUPGL>ACCOUNT_DATE}" displayFormat="yyyy-MM-dd" valueFormat="yyyyMMdd" />
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="TAX_CODE" sortProperty="TAX_CODE">
+                        <m:Label text="{i18n>TAX_CODE}" />
+                        <table:template>
+                            <m:ComboBox selectedKey="{oZCOSTGROUPGL>TAX_CODE}" items="{ path: 'oMWSKZ>/' }">
+                                <m:items>
+                                    <core:Item key="{oMWSKZ>Cdno}" text="{oMWSKZ>Text}" />
+                                </m:items>
+                            </m:ComboBox>
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="TOTAL_AMOUNT" sortProperty="TOTAL_AMOUNT">
+                        <m:Label text="{i18n>TOTAL_AMOUNT}" />
+                        <table:template>
+                            <m:Input value="{oZCOSTGROUPGL>TOTAL_AMOUNT}" type="Number" description="KRW" valueState="None"/>
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="VAT_AMOUNT" sortProperty="VAT_AMOUNT">
+                        <m:Label text="{i18n>VAT_AMOUNT}" />
+                        <table:template>
+                            <m:Input value="{oZCOSTGROUPGL>VAT_AMOUNT}" type="Number" description="KRW" valueState="None"/>
+                        </table:template>
+                    </table:Column>
+                    <table:Column width="150px" filterProperty="HEADER_TEXT" sortProperty="HEADER_TEXT">
+                        <m:Label text="{i18n>HEADER_TEXT}" />
+                        <table:template>
+                            <m:Input value="{oZCOSTGROUPGL>HEADER_TEXT}" editable="true" valueState="None"/>
+                        </table:template>
+                    </table:Column>
+                </table:columns>
+            </table:Table>
+        </content>
+    </DynamicPage>
+</mvc:View>

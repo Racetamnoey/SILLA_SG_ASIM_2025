@@ -1,0 +1,612 @@
+{
+    "stackedColumn": {
+        "sap.app": {
+            "id": "dash0404",
+            "type": "card"
+        },
+        "sap.card": {
+            "type": "Analytical",
+            "header": {
+                "type": "Numeric",
+                "data": {
+                    "path": "/"
+                },
+                "title": "Failure Breakdown - Q1, 2019",
+                "mainIndicator": {
+                    "number": "{ConnNum}"
+                },
+                "actions": [
+                    {
+                        "type": "Navigation"
+                    }
+                ]
+            },
+            "content": {
+                "chartType": "StackedColumn",
+                "legend": {
+                    "visible": true,
+                    "position": "Bottom",
+                    "alignment": "Left"
+                },
+                "plotArea": {
+                    "dataLabel": {
+                        "visible": false,
+                        "showTotal": false
+                    },
+                    "categoryAxisText": {
+                        "visible": false
+                    },
+                    "valueAxisText": {
+                        "visible": false
+                    }
+                },
+                "title": {
+                    "visible": false
+                },
+                "measureAxis": "valueAxis",
+                "dimensionAxis": "categoryAxis",
+                "data": {
+                    "request": {
+                        "url": "/",
+                        "path": "/"
+                    }
+                },
+                "dimensions": [
+                    {
+                        "label": "Categories",
+                        "value": "{Category}"
+                    }
+                ],
+                "measures": [
+                    {
+                        "label": "Revenue",
+                        "value": "{Revenue}"
+                    }, {
+                        "label": "Cost",
+                        "value": "{Cost}"
+                    }, {
+                        "label": "Target",
+                        "value": "{Target}"
+                    }
+                ],
+				"actionableArea": "Chart",
+                "actions": [
+                    {
+                        "type": "Press"
+
+                    }
+                ]
+            }
+        }
+    },
+    "donut": {
+        "sap.app": {
+            "id": "sample.CardsLayout.model.donut",
+            "type": "card"
+        },
+        "sap.card": {
+            "type": "Analytical",
+            "header": {
+                "title": "문서별 건수",
+                "subTitle": "현재 사용자가 담당한 문서 건수를 보여줍니다.",
+                "actions": [
+                    {
+                        "type": "Navigation"
+                    }
+                ]
+            },
+            "content": {
+                "chartType": "Donut",
+                "chartProperties": {
+                    "legendGroup": {
+                        "layout": {
+                            "position": "right",
+                            "alignment": "center"
+                        }
+                    },
+                    "plotArea": {
+                        "dataLabel": {
+                            "visible": true
+                        }
+                    },
+                    "title": {
+                        "visible": false
+                    }
+                },
+                "data": {
+                    "request": {
+
+                        "url": "/sap/opu/odata/SAP/YUI_ASIM0010N_O2/YI_ASIM0010N"
+
+                    },
+                    "path": "/d/results"
+                },
+                "dimensions": [
+                    {
+                        "name": "접속 일수",
+                        "value": "{CreatedBy}"
+                    }
+                ],
+                "measures": [
+                    {
+                        "name": "사용자 수",
+                        "value": "{Netwr}"
+                    }, {
+                        "name": "구성비",
+                        "value": "{Bblif}"
+                    }
+
+                ],
+                "feeds": [
+                    {
+                        "type": "Dimension",
+                        "uid": "color",
+                        "values": ["접속 일수"]
+                    }, {
+                        "type": "Measure",
+                        "uid": "size",
+                        "values": ["사용자 수"]
+                    }
+                ],
+                "minHeight": "20rem",
+				"actionableArea": "Chart",
+                "actions": [
+                    {
+                        "type": "Press"
+                    }
+
+                ]
+            }
+        }
+    },
+    "chart1": {
+        "sap.app": {
+            "id": "card.explorer.analytical.barWithReferenceLines.card",
+            "type": "card",
+            "title": "Sample of Bar Chart with Reference Lines",
+            "subTitle": "Sample of Bar Chart with Reference Lines",
+            "applicationVersion": {
+                "version": "1.0.0"
+            },
+            "shortTitle": "A short title for this Card",
+            "info": "Additional information about this Card",
+            "description": "A long description for this Card",
+            "tags": {
+                "keywords": ["Analytical", "Card", "Bar", "Sample"]
+            }
+        },
+        "sap.ui": {
+            "technology": "UI5"
+        },
+        "sap.card": {
+            "type": "Analytical",
+            "header": {
+                "title": "수입계약 현황",
+                "subTitle": "현재 총 16건의 수입계약이 진행중입니다.",
+				"actions": [
+                    {
+                        "type": "Press"
+                    }
+                ]
+            },
+            "content": {
+                "data": {
+                    "request": {
+
+                        "url": "/sap/opu/odata/SAP/YUI_ASIM0010N_O2/YI_ASIM0010N"
+
+                    },
+                    "path": "/d/results"
+                },
+                "chartType": "bar",
+                "chartProperties": {
+                    "title": {
+                        "visible": false
+                    },
+                    "legend": {
+                        "visible": false
+                    },
+                    "plotArea": {
+                        "referenceLine": {
+                            "line": {
+                                "valueAxis": [
+                                    {
+                                        "value": 1,
+                                        "visible": true,
+                                        "label": {
+                                            "text": "수입계약",
+                                            "visible": true,
+                                            "background": "sapUiAccent1"
+                                        },
+                                        "color": "sapUiAccent1"
+                                    }, {
+                                        "value": 2,
+                                        "visible": true,
+                                        "label": {
+                                            "text": "B/L",
+                                            "visible": true,
+                                            "background": "sapUiAccent2"
+                                        },
+                                        "color": "sapUiAccent2"
+                                    }, {
+                                        "value": 3,
+                                        "visible": true,
+                                        "label": {
+                                            "text": "I/V",
+                                            "visible": true,
+                                            "background": "sapUiAccent3"
+                                        },
+                                        "color": "sapUiAccent3"
+                                    },
+                                    {
+                                        "value": 4,
+                                        "visible": true,
+                                        "label": {
+                                            "text": "통관예정",
+                                            "visible": true,
+                                            "background": "sapUiAccent4"
+                                        },
+                                        "color": "sapUiAccent4"
+                                    },
+                                    {
+                                        "value": 5,
+                                        "visible": true,
+                                        "label": {
+                                            "text": "통관",
+                                            "visible": true,
+                                            "background": "sapUiAccent5"
+                                        },
+                                        "color": "sapUiAccent5"
+                                    },
+                                    {
+                                        "value": 6,
+                                        "visible": true,
+                                        "label": {
+                                            "text": "수입입고",
+                                            "visible": true,
+                                            "background": "sapUiNeutralElement"
+                                        },
+                                        "color": "sapUiAccent6"
+                                    },
+                                    {
+                                        "value": 7,
+                                        "visible": true,
+                                        "label": {
+                                            "text": "부대비",
+                                            "visible": true,
+                                            "background": "sapUiContentMarkerIconColor"
+                                        },
+                                        "color": "sapUiNeutralElement"
+                                    },
+                                    {
+                                        "value": 8,
+                                        "visible": true,
+                                        "label": {
+                                            "text": "전기",
+                                            "visible": true,
+                                            "background": "sapUiContentHelpColor"
+                                        },
+                                        "color": "sapUiAccent8"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "minHeight": "20rem",
+                "dimensions": [
+                    {
+                        "name": "계약번호",
+                        "value": "{Reqno}"
+                    }
+                ],
+                "measures": [
+                    {
+                        "name": "TotUse",
+                        "value": "5"
+                    },
+                    {
+                        "name": "진행 현황",
+                        "value": "8"
+                    }
+                ],
+                "feeds": [
+                    {
+                        "uid": "valueAxis",
+                        "type": "Measure",
+                        "values": ["진행 현황"]
+                    }, {
+                        "uid": "categoryAxis",
+                        "type": "Dimension",
+                        "values": ["계약번호"]
+                    }
+                ],
+				"actions": [
+                    {
+                        "type": "Press"
+                    }
+                ]
+            }
+        }
+    },
+    "chart2": {
+        "sap.app": {
+            "id": "card.explorer.analytical.bubble.card",
+            "type": "card",
+            "title": "Sample of a Bubble Chart",
+            "subTitle": "Sample of a Bubble Chart",
+            "applicationVersion": {
+                "version": "1.0.0"
+            },
+            "shortTitle": "A short title for this Card",
+            "info": "Additional information about this Card",
+            "description": "A long description for this Card",
+            "tags": {
+                "keywords": ["Analytical", "Card", "Bubble", "Sample"]
+            }
+        },
+        "sap.ui": {
+            "technology": "UI5"
+        },
+        "sap.card": {
+            "type": "Analytical",
+            "header": {
+                "title": "CBO 사용율 그래프"
+            },
+            "content": {
+                "data": {
+                    "request": {
+
+                        "url": "/sap/opu/odata/SAP/YUI_ASIM0010N_O2/YI_ASIM0010N"
+
+                    },
+                    "path": "/d/results"
+                },
+                "chartType": "bubble",
+                "chartProperties": {
+                    "title": {
+                        "visible": false
+                    },
+                    "legendGroup": {
+                        "layout": {
+                            "position": "right",
+                            "alignment": "topLeft"
+                        }
+                    }
+                },
+
+                "minHeight": "20rem",
+                "dimensions": [
+                    {
+                        "name": "Modl",
+                        "value": "{Reqno}"
+                    }, {
+                        "name": "Name",
+                        "value": "{Bukrs}"
+                    }
+                ],
+                "measures": [
+                    {
+                        "name": "TotUse",
+                        "value": "{Netwr}"
+                    }
+                  
+                ],
+                "feeds": [
+                    {
+                        "uid": "valueAxis",
+                        "type": "Measure",
+                        "values": ["TotUse"]
+                    }, 
+                    {
+                        "uid": "valueAxis2",
+                        "type": "Measure",
+                        "values": ["50"]
+                    }, 
+                    {
+                        "uid": "color",
+                        "type": "Dimension",
+                        "values": ["Modl"]
+                    }
+                ]
+            }
+        }
+    },
+    "chart3": {
+        "sap.app": {
+            "id": "card.explorer.line.card",
+            "type": "card",
+            "title": "Sample of a Line Chart",
+            "subTitle": "Sample of a Line Chart",
+            "applicationVersion": {
+                "version": "1.0.0"
+            },
+            "shortTitle": "A short title for this Card",
+            "info": "Additional information about this Card",
+            "description": "A long description for this Card",
+            "tags": {
+                "keywords": ["Analytical", "Card", "Line", "Sample"]
+            }
+        },
+        "sap.ui": {
+            "technology": "UI5"
+        },
+        "sap.card": {
+            "type": "Analytical",
+            "header": {
+                "title": "CBO 사용율 그래프"
+            },
+            "content": {
+                "data": {
+                    "request": {
+
+                        "url": "/sap/opu/odata/SAP/YUI_ASIM0010N_O2/YI_ASIM0010N"
+
+                    },
+                    "path": "/d/results"
+                },
+                "chartType": "Line",
+                "chartProperties": {
+                    "title": {
+                        "text": "CBO vs STD",
+                        "visible": true,
+                        "alignment": "left"
+                    },
+                    "legend": {
+                        "visible": true
+                    },
+                    "legendGroup": {
+                        "layout": {
+                            "position": "right",
+                            "alignment": "topLeft"
+                        }
+                    },
+                    "plotArea": {
+                        "dataLabel": {
+                            "visible": true
+                        }
+                    },
+                    "categoryAxis": {
+                        "title": {
+                            "visible": false
+                        }
+                    },
+                    "valueAxis": {
+                        "title": {
+                            "visible": false
+                        }
+                    }
+                },
+
+                "dimensions": [
+                    {
+                        "name": "Modl",
+                        "value": "{Modl}"
+                    }, {
+                        "name": "Name",
+                        "value": "{Name1}"
+                    }
+                ],
+                "measures": [
+                    {
+                        "name": "TotUse",
+                        "value": "{TotUse}"
+                    },
+                    {
+                        "name": "UseRate",
+                        "value": "{UseRate}"
+                    },
+                    {
+                        "name": "CboRate",
+                        "value": "{CboRate}"
+                    },
+                    {
+                        "name": "StdRate",
+                        "value": "{StdRate}"
+                    }, {
+                        "name": "DevNum",
+                        "value": "{DevNum}"
+                    }, {
+                        "name": "CobUse",
+                        "value": "{CobUse}"
+                    }, {
+                        "name": "StdUse",
+                        "value": "{StdUse}"
+                    }
+                ],
+                "feeds": [
+                    {
+                        "uid": "valueAxis",
+                        "type": "Measure",
+                        "values": ["{CobUse}", "{StdUse}"]
+                    }, {
+                        "uid": "categoryAxis",
+                        "type": "Dimension",
+                        "values": ["{Name1}"]
+                    }
+                ]
+            }
+        }
+    },
+    "table" :
+    {
+        "_version": "1.15.0",
+        "sap.app": {
+            "id": "card.explorer.table.card",
+            "type": "card",
+            "title": "Sample of a Table Card",
+            "subTitle": "Sample of a Table Card",
+            "applicationVersion": {
+                "version": "1.0.0"
+            },
+            "shortTitle": "A short title for this Card",
+            "info": "Additional information about this Card",
+            "description": "A long description for this Card",
+            "tags": {
+                "keywords": [
+                    "Table",
+                    "Card",
+                    "Sample"
+                ]
+            }
+        },
+        "sap.ui": {
+            "technology": "UI5",
+            "icons": {
+                "icon": "sap-icon://table-view"
+            }
+        },
+        "sap.card": {
+            "type": "Table",
+            "data": {
+                "request": {
+
+                    "url": "/sap/opu/odata/SAP/YUI_ASIM0010N_O2/YI_ASIM0010N?$filter=CreatedBy eq 'CB9980000001'"
+
+                },
+                "path": "/d/results"
+            },
+            "header": {
+                "title": "Sales Orders for Key Accounts",
+                "subTitle": "Today"
+            },
+            "content": {
+                "maxItems": 9,
+                "row": {
+                    "columns": [{
+                            "title": "관리번호",
+                            "value": "{Reqmu}",
+                            "additionalText": "{Feegbt}",
+                            "identifier": true
+                        },
+                        {
+                            "title": "Customer",
+                            "value": "{Bukrs}({Bukrst})"
+                        },
+                        {
+                            "title": "Net Amount",
+                            "value": "{Netwr}{Waers}",
+                            "hAlign": "End"
+                        },  
+                        {
+                            "title": "Status",
+                            "value": "{status}",
+                            "state": "{statusState}"
+                        },
+                        {
+                            "title": "Delivery Progress",
+                            "progressIndicator": {
+                                "percent": "{deliveryProgress}",
+                                "text": "{= format.percent(${deliveryProgress} / 100)}",
+                                "state": "{statusState}"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    }
+    
+
+
+}

@@ -1,0 +1,113 @@
+<core:FragmentDefinition
+	xmlns="sap.ui.comp.smartform"
+	xmlns:core="sap.ui.core"
+	xmlns:s="sap.ui.comp.smartfield"
+	xmlns:m="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	id="BDInfoFrag">
+
+	<SmartForm id="BDIF"
+		validationMode="Async"
+		editToggled="handleEditToggled">
+		<layout>
+			<ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+		</layout>
+		<Group>
+			<GroupElement>
+				<!-- 부대비번호 -->
+				<s:SmartField id="Feeno"  value="{Feeno}" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 전기여부 -->
+				<s:SmartField id="Postgb"  value="{Postgb}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 참조구분 -->
+				<s:SmartField id="Feegb"  value="{Feegb}" textInEditModeSource="ValueListNoValidation" >
+					<s:configuration>
+							<s:Configuration  
+								displayBehaviour="idAndDescription" />
+					</s:configuration>				
+				</s:SmartField>
+				<!-- 참조문서번호 -->
+				<s:SmartField id="Gbno" value="{Gbno}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 헤더텍스트 -->
+				<s:SmartField id="Bktxt" value="{Bktxt}" />
+			</GroupElement>
+        </Group>
+        <Group>
+			<GroupElement>
+				<!-- 부대비항목  -->
+				<s:SmartField id="Zcdno" value="{Zcdno}" mandatory="true" change="onSmartFieldChange" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 송장발행처 -->
+				<s:SmartField id="LifreFees" value="{LifreFees}" mandatory="true" change="onSmartFieldChange" textInEditModeSource="ValueListNoValidation">
+					<s:configuration>
+							<s:Configuration  
+								displayBehaviour="idAndDescription" />
+					</s:configuration>
+				</s:SmartField>
+			</GroupElement>
+			<GroupElement>
+				<!-- 전기일 -->
+				<s:SmartField id="BudatFees" value="{BudatFees}" change="onExCurrateApi" mandatory="true"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 환율 -->
+				<s:SmartField id="Kursf" value="{Kursf}"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 통화 -->
+				<s:SmartField id="WaersFees"  value="{WaersFees}" visible="false"/>
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 지급조건 -->
+				<s:SmartField id="ZtermFees"  value="{ZtermFees}" mandatory="true" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 지급방법 -->
+				<s:SmartField id="Zlsch"  value="{Zlsch}" mandatory="true" change="onSmartFieldChange"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 기산일 -->
+				<s:SmartField id="Zfbdt"  value="{Zfbdt}" change="onExFbedt('Zfbdt')" mandatory="true"/>
+				<!-- 만기일 -->
+				<s:SmartField id="Fbedt" value="{Fbedt}"/>
+			</GroupElement>
+            <GroupElement>
+				<s:SmartField id="Zbd1tFees" value="{Zbd1tFees}" change="onExFbedt('Zbd1t')"/>
+				<m:Text id="DAY" text="DAY"/>
+			</GroupElement>
+        </Group>
+		<Group>
+			<GroupElement>
+				<!-- 세금코드 -->
+				<s:SmartField id="Mwskz"  value="{Mwskz}" mandatory="true" change="onExTaxRate($event,'Mwskz')"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 공급가액 -->
+				<s:SmartField id="RmwwrFees"  value="{RmwwrFees}" uomEnabled="false" change="onExTaxRate($event, 'RmwwrFees')"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 세액 -->
+				<s:SmartField id="Wmwst1Fees"  value="{Wmwst1Fees}" uomEnabled="false" change="onExTaxRate($event,'Wmwst1Fees')"/>
+			</GroupElement>
+			<GroupElement>
+				<!-- 총송장금액 -->
+				<s:SmartField id="IvamtFees"  value="{IvamtFees}" uomEnabled="false" mandatory="true" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 세금비율 -->
+				<s:SmartField id="TaxRate"  value="{TaxRate}" visible="false"/>
+			</GroupElement>
+			<GroupElement>
+				
+			</GroupElement>
+        </Group>
+	</SmartForm>
+</core:FragmentDefinition>

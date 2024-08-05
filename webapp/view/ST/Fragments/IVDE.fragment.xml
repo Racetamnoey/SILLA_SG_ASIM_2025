@@ -1,0 +1,88 @@
+<core:FragmentDefinition
+  xmlns:core="sap.ui.core"
+  xmlns="sap.ui.comp.smartform"
+  xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+  xmlns:m="sap.m"
+  xmlns:uxap="sap.uxap"
+  xmlns:layout="sap.ui.layout"
+  xmlns:form="sap.ui.layout.form"
+  xmlns:s="sap.ui.comp.smartfield"
+  height="100%"
+  >
+
+  <m:Dialog
+   id="DetailDialog"
+    title="I/V 품목 정보"
+	icon="sap-icon://product"
+    class="sapUiContentPadding"
+    draggable="true"
+    contentHeight="700px"
+    contentWidth="1900px"
+    > 
+	<m:content>
+		<uxap:ObjectPageLayout height="650px">
+	<uxap:sections id="ItemDetailSection">
+		<uxap:ObjectPageSection id="Section1_title"  title="I/V 품목정보" showTitle="true">
+			<uxap:subSections >
+				<uxap:ObjectPageSubSection id="Section1">
+					<uxap:blocks id="Block1">
+						<SmartForm id="IVDE"
+						validationMode="Async"
+						app:defaultDropDownDisplayBehaviour="idAndDescription"
+					
+						>
+						<layout>
+							<ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+						</layout>
+						<Group>
+							<GroupElement>
+								<!-- 자재 -->
+								<s:SmartField id="Matnr" value="{Matnr}"/>
+								<s:SmartField id="Maktx" value="{Maktx}" enabled="false"/>
+							</GroupElement>
+							<GroupElement>
+								<!-- 플랜트 -->
+								<s:SmartField id="Werks"  value="{Werks}"/>
+								<s:SmartField id="Werkst" value="{Werkst}" enabled="false" />
+							</GroupElement>
+                            <GroupElement>
+								<!-- 수량 -->
+								<s:SmartField id="Ivmng"   value="{Ivmng}"/>
+							</GroupElement>
+							<GroupElement>
+								<!-- 단가 -->
+								<s:SmartField id="Ivwra"  value="{Ivwra}"/>
+							</GroupElement>
+							<GroupElement>
+								<!-- 계약내부번호 -->
+								<s:SmartField id="Reqno" value="{Reqno}"/>
+							</GroupElement>
+                            <GroupElement>
+                                <!-- 구매문서번호 -->
+                                <s:SmartField id="Ebeln"   mandatory="true" value="{Ebeln}" url="YourURLPath"
+								press=".onNavigateToStandardPOApp">
+								</s:SmartField>
+                            </GroupElement> 
+							<GroupElement>
+								<!-- B/L 내부번호 -->
+								<s:SmartField  id="Blino" value="{Blino}" />
+							</GroupElement>
+						</Group>
+						</SmartForm>
+					</uxap:blocks >
+				</uxap:ObjectPageSubSection>
+			</uxap:subSections>
+		</uxap:ObjectPageSection>
+	</uxap:sections>
+</uxap:ObjectPageLayout>
+</m:content>
+	<m:buttons>
+		<!-- 확인 버튼 -->
+		<m:Button text="적용" press="onConfirmPress" visible="false"/>
+		
+		<!-- 취소 버튼 -->
+		<m:Button text="취소" press="onDialogClose"/>
+	</m:buttons>
+  </m:Dialog>
+
+</core:FragmentDefinition>
