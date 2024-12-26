@@ -48,8 +48,7 @@
       id="IMVHST"
       entitySet="YI_ASIM0010N"
       tableType="ResponsiveTable"
-      smartFilterId="application-ASIM-MAIN-component---IM--IMVHSF"
-      
+      smartFilterId="application-IM-MAIN-component---IM--IMVHSF"
       showRowCount="true"
       
       alignItems="Stretch"
@@ -60,7 +59,7 @@
    
       <Table  
       sticky="ColumnHeaders,HeaderToolbar"
-      growing="true"
+      growing="false"
       growingThreshold="15"
       mode="SingleSelectMaster"
       itemPress="onTableIMVHItemPress" >

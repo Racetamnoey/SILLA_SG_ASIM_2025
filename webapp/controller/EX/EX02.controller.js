@@ -49,13 +49,30 @@ sap.ui.define([
             var self = this;
             var oView = self.getView();
             var oRouter = this.getRouter();
-            oRouter.attachRouteMatched(this._onRouteMatched, this);
             this.setInitPage(oView)            
+            oRouter.attachRouteMatched(this._onRouteMatched, this);
         },
 
         _onRouteMatched: function(oEvent) {
             this.dataManager = new DataManager();
+            // this.getView().byId("iTable").unbindRows(true);
             // this.updateView();
+            var oTable = this.getView().byId("iTable");
+            var oModel = new sap.ui.model.json.JSONModel();
+            this.resetTable();
+
+        },
+
+        onAfterRendering(){
+            var oTable = this.getView().byId("iTable");
+            var oModel = new sap.ui.model.json.JSONModel();
+            
+            // 빈 데이터로 초기화
+            oModel.setData({ tableData: [] });
+            
+            // 모델을 테이블에 설정
+            oTable.setModel(oModel);
+            oTable.getModel().refresh(true);
         },
 
         setInitPage: function(oView){
@@ -66,7 +83,7 @@ sap.ui.define([
              _oTable = oView.byId("iTable");
              
              //view.xml table row path model
-             _oViewTableModel = this._createJSONModel(oView,"oZCOSTGROUPGL");
+             _oViewTableModel = this._createJSONModel(oView,"oEX");
              _oViewTableModel.setProperty("/", []);
              
              //view.xml Page layout
@@ -79,7 +96,7 @@ sap.ui.define([
              });
 
              //main model
-             _oModelMain = this._setCustomModel(_oDataList, oView, "oMODELMAIN", "/sap/opu/odata/sap/YUI_ASIM0130N_O2/", "/YI_ASIM0130N", "ODataModel");
+             _oModelMain = this._setCustomModel(_oDataList, oView, "oMODELMAIN", "/sap/opu/odata/sap/YUI_ASIM0130N_O2/", "/YI_ASIM_EX_MULTI", "ODataModel");
 
              //value help list
              //참조문서구분
@@ -128,6 +145,17 @@ sap.ui.define([
                 oZCDNO.setSizeLimit(10000);
                 oZCDNO.setProperty("/", oResults);
              });
+
+        },
+
+        resetTable: function() {
+            _oViewTableModel.setData([]);
+            _oTable.getBinding("rows").refresh(true);
+            _oLayout.setProperty("/tableCnt", 0);
+            _oLayout.setProperty("/excelUploadSave", false);
+            this.byId("iFileUploader").setValue("");
+            _oTable.setBusy(false);
+            _oTable.setFirstVisibleRow(0);
         },
 
         onSearch: function(oEvent) {
@@ -180,19 +208,17 @@ sap.ui.define([
         },
 
         onPressSave: function() {
-            var self = this;
-
-            //엑셀 임포트가 진행된 이후에만 사용 가능
+            var self = this,
+            oFileUploader = self.getView().byId("iFileUploader");
             var oTableCnt = _oLayout.getProperty("/tableCnt");
             if(oTableCnt > 0){
-                //테이블 내역 기반 다건 생성 질문    
                 MessageBox.confirm(_i18n.getText("MSG_CHECK_SAVE"), {
                     actions: ["확인", sap.m.MessageBox.Action.CANCEL],
                     styleClass: "sapUiSizeCompact",
                     onClose: function(sAction) {
                         if(sAction === "확인"){
                             _oTable.setBusy(true);
-                            self.startSave();
+                            self.createMultiEx();
                         }
                     }.bind(this)
                 });
@@ -326,27 +352,44 @@ sap.ui.define([
 
         excelUpload: function(fileUpload) {
             var self = this;
-            if (typeof FileReader !== "undefined") {
-                var reader = new FileReader();
-
-                if (reader.readAsBinaryString) {
-                    reader.onload = function(e) {
-                        self.excelProcess(e.target.result);
-                    };
-                    reader.readAsBinaryString(fileUpload.files[0]);
-                } else {
-                    reader.onload = function(e) {
-                        var data = "",
-                            bytes = new Uint8Array(e.target.result);
-                        for (var i = 0; i < bytes.byteLength; i++) {
-                            data += String.fromCharCode(bytes[i]);
-                        }
-                        self.excelProcess(data);
-                    };
-                    reader.readAsArrayBuffer(fileUpload.files[0]);
-                }
-            } else {
+            if (typeof FileReader === "undefined") {
                 MessageToast.show(_i18n.getText("MSG_EXCEL_ERROR"));
+                return;
+            }
+        
+            if (!fileUpload || !fileUpload.files || fileUpload.files.length === 0) {
+                MessageToast.show(_i18n.getText("MSG_NO_FILE_SELECTED"));
+                return;
+            }
+        
+            var file = fileUpload.files[0];
+            if (!(file instanceof Blob)) {
+                MessageToast.show(_i18n.getText("MSG_INVALID_FILE"));
+                return;
+            }
+        
+            var reader = new FileReader();
+        
+            reader.onerror = function(error) {
+                console.error('FileReader error:', error);
+                MessageToast.show(_i18n.getText("MSG_FILE_READ_ERROR"));
+            };
+        
+            if (reader.readAsBinaryString) {
+                reader.onload = function(e) {
+                    self.excelProcess(e.target.result);
+                };
+                reader.readAsBinaryString(file);
+            } else {
+                reader.onload = function(e) {
+                    var data = "";
+                    var bytes = new Uint8Array(e.target.result);
+                    for (var i = 0; i < bytes.byteLength; i++) {
+                        data += String.fromCharCode(bytes[i]);
+                    }
+                    self.excelProcess(data);
+                };
+                reader.readAsArrayBuffer(file);
             }
         },
 
@@ -385,9 +428,9 @@ sap.ui.define([
                 exData.PAYMENT_METHOD = item[_i18n.getText("PAYMENT_METHOD")];
                 exData.ACCOUNT_DATE = item[_i18n.getText("ACCOUNT_DATE")];
                 exData.TAX_CODE = item[_i18n.getText("TAX_CODE")];
-                exData.TOTAL_AMOUNT = item[_i18n.getText("TOTAL_AMOUNT")];
-                exData.VAT_AMOUNT = item[_i18n.getText("VAT_AMOUNT")];
-                exData.HEADER_TEXT = item[_i18n.getText("HEADER_TEXT")];
+                exData.TOTAL_AMOUNT = item[_i18n.getText("TOTAL_AMOUNT")] || '';
+                exData.VAT_AMOUNT = item[_i18n.getText("VAT_AMOUNT")] || '';
+                exData.HEADER_TEXT = item[_i18n.getText("HEADER_TEXT")] || '';
                 exData.USEYN = vUSEYN;
                 exData.editRow = true;
         
@@ -526,6 +569,133 @@ sap.ui.define([
           
           return deferred.promise();
         },
+
+
+        createMultiEx() {
+            var self = this;
+            var oTable = this.getView().byId("iTable");
+            var oBinding = oTable.getBinding('rows');
+            var aContexts = oBinding.getContexts();
+            var oModel = this.getView().getModel('asim13Service');
+            
+            function formatDate(date) {
+                if (!date) return null;
+                
+                // date가 'YYYYMMDD' 형식일 경우 이를 'YYYY-MM-DD'로 변환
+                var dateStr = date.toString();
+                var formattedDate = dateStr.slice(0, 4) + '-' + dateStr.slice(4, 6) + '-' + dateStr.slice(6, 8);
+                
+                var d = new Date(formattedDate);
+                return d.toISOString().split('T')[0];
+            }
+            // 각 행에 대한 프로미스 생성
+            var promises = aContexts.map(function(oContext) {
+                var oRowData = oContext.getObject();
+                var urlParameters = {
+                    Reqmu: oRowData.MANAGEMENT_NUMBER,
+                    Zcdno: oRowData.SUBJECT_ITEM,
+                    Feegb: oRowData.REFERENCE_TYPE,
+                    Gbno: oRowData.REFERENCE_DOCUMENT,
+                    LifreFees: oRowData.INVOICE_ISSUER,
+                    BudatFees: formatDate(oRowData.ACCOUNT_DATE),
+                    ZtermFees: oRowData.PAYMENT_TERMS,
+                    Zlsch: oRowData.PAYMENT_METHOD,
+                    Zfbdt: formatDate(oRowData.ENTRY_DATE),
+                    Mwskz: oRowData.TAX_CODE,
+                    RmwwrFees: oRowData.TOTAL_AMOUNT.toString(),
+                    Wmwst1Fees: oRowData.VAT_AMOUNT.toString(),
+                    WaersFees: "KRW",
+                    Bktxt: oRowData.HEADER_TEXT
+                };
+        
+                return new Promise(function(resolve, reject) {
+                    oModel.callFunction("/import_excel", {
+                        method: "POST",
+                        urlParameters: urlParameters,
+                        success: function(oData, response) {
+                            resolve(oData);
+                        },
+                        error: function(oError) {
+                            reject(oError);
+                        }
+                    });
+                });
+            });
+        
+            Promise.all(promises)
+            .then(function(results) {
+                results.forEach((result, index) => {
+                    const feeno = result.Feeno;
+                    if (feeno) {
+                        var oRow = oTable.getRows()[index];
+                        if (oRow) {
+                            var oFeenoCell = oRow.getCells().find(cell => cell.getBindingInfo("value").parts[0].path === "FEENO");
+                            if (oFeenoCell) {
+                                oFeenoCell.setValue(feeno);
+                            }
+        
+                            // 수정 가능 필드들을 수정 불가능하게 변경
+                            oRow.getCells().forEach(cell => {
+                                if (cell.getEditable && cell.setEditable) {
+                                    cell.setEditable(false);
+                                }
+                            });
+        
+                            var fieldsToDisable = ["ZCDNO", "FEEGB", "GBNO", "LIFRE_FEES", "BUDAT_FEES", "ZTERM_FEES", "ZLSCH", "MWSKZ", "RMWWR_FEES", "WMWST1_FEES", "BKTXT"];
+                            fieldsToDisable.forEach(fieldName => {
+                                var oCell = oRow.getCells().find(cell => {
+                                    var bindingInfo = cell.getBindingInfo("value") || cell.getBindingInfo("selectedKey") || cell.getBindingInfo("dateValue");
+                                    return bindingInfo && bindingInfo.parts[0].path === fieldName;
+                                });
+                                if (oCell) {
+                                    if (oCell.setEditable) {
+                                        oCell.setEditable(false);
+                                    } else if (oCell.setEnabled) {
+                                        oCell.setEnabled(false);
+                                    }
+                                }
+                            });
+                        }
+                    }
+                });
+                MessageBox.success('부대비 생성이 완료되었습니다.', {
+                    title: "성공",
+
+                    onClose: function() {
+                        oTable.setBusy(false);
+                    }
+                  });
+            })
+            .catch(function(error) {
+                let errorMessage = "데이터 처리 중 오류 발생: ";
+
+                if (error.responseText) {
+                    try {
+                        const errorObj = JSON.parse(error.responseText);
+                        const errorDetails = errorObj.error.innererror.errordetails;
+                        
+                        if (errorDetails && errorDetails.length > 0) {
+                            errorMessage += errorDetails.map(detail => detail.message).join('\n');
+                        } else if (errorObj.error.message && errorObj.error.message.value) {
+                            errorMessage += errorObj.error.message.value;
+                        } else {
+                            errorMessage += "알 수 없는 오류가 발생했습니다";
+                        }
+                    } catch (e) {
+                        console.error("오류 응답 파싱 중 문제 발생:", e);
+                        errorMessage += "오류 메시지를 해석할 수 없습니다";
+                    }
+                } else if (error.message) {
+                    errorMessage += error.message;
+                } else {
+                    errorMessage += "알 수 없는 오류가 발생했습니다";
+                }
+
+                MessageBox.error(errorMessage);
+                oTable.setBusy(false);
+            });
+
+        }
     });
 });
 

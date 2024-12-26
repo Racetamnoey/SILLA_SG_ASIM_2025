@@ -17,11 +17,8 @@ server:
           url: https://ui5.sap.com
         backend:
           - path: /sap
-            url: https://my407000-api.s4hana.cloud.sap
-            destination: ZAM_DEV_SAML_ASSERTION
-          - path: /A_PurCtrAccount
-            url: https://my407000-api.s4hana.cloud.sap/sap/opu/odata/sap/API_PURCHASECONTRACT_PROCESS_SRV;v=0002
-            destination: ZAM_PURCHASE_CONTRACT
+            url: https://my414214-api.s4hana.cloud.sap
+            destination: DINE_DEV
     - name: fiori-tools-appreload
       afterMiddleware: compression
       configuration:

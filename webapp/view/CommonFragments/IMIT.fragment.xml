@@ -58,7 +58,7 @@ xmlns:u="sap.ui.unified"
 					</m:Toolbar>
 				</smartTable:customToolbar>
 				<!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
-				<ui:Table id="innerTable_edit" selectionMode="MultiToggle" rowActionCount="1">
+				<ui:Table id="innerTable_edit" selectionMode="MultiToggle" visibleRowCount='15' rowActionCount="1">
 					<ui:columns></ui:columns>
 					<ui:rowActionTemplate>
                         <ui:RowAction>

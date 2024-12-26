@@ -33,7 +33,7 @@
       id="POVHST"
       entitySet="YI_ASIM0011N"
       tableType="ResponsiveTable"
-      smartFilterId="application-ASIM-MAIN-component---IM--POVHSF"
+      smartFilterId="application-IM-MAIN-component---IM--POVHSF"
       showRowCount="true"
       alignItems="Stretch"
       enableAutoColumnWidth="true"
@@ -41,7 +41,7 @@
       enableAutoBinding="true">
       <Table
       sticky="ColumnHeaders,HeaderToolbar"
-      growing="true"
+      growing="false"
       growingThreshold="15"
       mode="MultiSelect"
       selectionChange="onTableItemSelectionChange" >

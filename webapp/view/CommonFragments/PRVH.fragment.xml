@@ -7,53 +7,65 @@
 
   <Dialog
     id="PRVH"
-    title="구매요청 참조생성"
-    class="sapUiContentPadding"
+    title="구매계약 참조생성"
+   class="sapUiContentPadding"
     showHeader="true"
     resizable="true"
     draggable="true"
-    contentHeight="650px"
-    contentWidth="1450px"
+    contentHeight="950px"
+    contentWidth="1950px"
     horizontalScrolling="true"
     verticalScrolling="true"
     > 
     <!-- 다이얼로그 0번째 컨텐트 -->
     <smartFilter:SmartFilterBar
       id="PRVHSF"
-      entitySet="A_PurchaseOrder">
+         search="onSearch($event,'PRVHST')"
+      entitySet="YI_ASIM0013N">
 
       <smartFilter:controlConfiguration>
-       
+          <smartFilter:ControlConfiguration key="Ebeln" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>        
+          <smartFilter:ControlConfiguration key="Lifnr" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+          <smartFilter:ControlConfiguration key="Matnr" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+          <smartFilter:ControlConfiguration key="Aedat" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
       </smartFilter:controlConfiguration>
 
     </smartFilter:SmartFilterBar>
     <!-- 다이얼로그 1번째 컨텐트 -->
     <smartTable:SmartTable
       id="PRVHST"
-      entitySet="A_PurchaseOrder"
+      entitySet="YI_ASIM0013N"
       tableType="ResponsiveTable"
-      
-      smartFilterId="application-ASIM-MAIN-component---PRVH--PRVHSF"
+      smartFilterId="application-IM-MAIN-component---IM--PRVHSF"
       showRowCount="true"
       alignItems="Stretch"
       enableAutoColumnWidth="true"
-      initiallyVisibleFields=""
+      initiallyVisibleFields="Zebeln,Zebelp,Aedat,Lifnr,Zterm,Inco1,Matnr,Reqmg,Reqnr,Aufnr,Kduaf"
       enableAutoBinding="true">
-      <smartTable:customToolbar>
+      <!-- <smartTable:customToolbar>
         <Toolbar >
             <content>
                 <ToolbarSpacer />
                 <Button text="생성" type="Emphasized" press="onCreate($event, 'PR')"/>
             </content>
         </Toolbar>
-     </smartTable:customToolbar>
+     </smartTable:customToolbar> -->
       <Table
-      mode="SingleSelectMaster"
-      itemPress="onPRVHitemPress" >
+      sticky="ColumnHeaders,HeaderToolbar"
+      growing="false"
+      growingThreshold="15"
+      mode="MultiSelect"
+      selectionChange="onTableItemSelectionChangePR" >
       <ColumnListItem type="Active"></ColumnListItem>
 
       </Table>
     </smartTable:SmartTable>
+    <beginButton>
+      <Button enabled="false" id="PRVHBtn" text="생성" type="Emphasized" press="onCreate($event, 'PR')"/>
+    </beginButton>
+    <endButton >
+        <Button text="닫기" press="onDialogClose"/>
+    </endButton>
 
   </Dialog>
 

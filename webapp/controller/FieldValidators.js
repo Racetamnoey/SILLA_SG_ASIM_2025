@@ -798,6 +798,26 @@ sap.ui.define(
                 }
 
             },
+            //환율
+            KURSF : {
+                validate : async function (context, sValueHelpValueKey) {
+                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    try {
+                        // 추가된 로직: 공백 또는 null 체크
+                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "" || context.sValueHelpValue === '0') {
+                            processData(context, {});
+                            return;
+                        }
+
+                        const oData = await readData(context, sValueHelpValueKey);
+                        processData(context, oData);
+                    } catch (error) {
+                        processError(context, "환율");
+                    }
+                }
+
+            },
 
             //---------------------------------------------------------------------------------------------
             // 통관예정정보
@@ -913,13 +933,13 @@ sap.ui.define(
                         if (context.sEditMode === "create") { //IvamtFees
                             context.oCurrency = oData.PurchaseOrderCurrency;
                             context.oItemData.getData().forEach(item => {
-                                item.Waers = oData.PurchaseOrderCurrency;
+                                // item.Waers = oData.PurchaseOrderCurrency;
                                 context.oItemData.refresh();
                             });
                         } else {
                             context.oCurrency = oData.PurchaseOrderCurrency;
                             context.oItemData.getData().forEach(item => {
-                                item.Waers = oData.PurchaseOrderCurrency;
+                                // item.Waers = oData.PurchaseOrderCurrency;
                                 context.oItemData.refresh();
                             });
                         }
@@ -1100,7 +1120,7 @@ sap.ui.define(
                 }
 
             },
-             //세금코드
+            //세금코드
              MWSKZ : {
                 validate : async function (context, sValueHelpValueKey) {
                     sValueHelpValueKey = sValueHelpValueKey.toUpperCase();

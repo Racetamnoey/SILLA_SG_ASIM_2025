@@ -23,7 +23,7 @@
       enableAutoBinding="true">
       <Table
         sticky="ColumnHeaders,HeaderToolbar"
-        growing="true"
+        growing="false"
         growingThreshold="15"
         mode="MultiSelect"
         selectionChange="onTableItemSelectionChange" >

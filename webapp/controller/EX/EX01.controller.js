@@ -95,6 +95,7 @@ sap.ui.define(
 			oView = self.getView(),
 			oTable =  oView.byId("smartTable");
 			oTable.getModel().refresh(true);
+			oTable.setEnableAutoBinding(true);
 			this._roleCheck();
 		},
   
@@ -242,7 +243,7 @@ sap.ui.define(
 			}.bind(self)
 			});
 		},
-
+		
 		onPressPost: function () {
 			var self = this;
 			var oTable = this.byId("smartTable").getTable(),
@@ -311,49 +312,62 @@ sap.ui.define(
 			oModel.submitChanges({
 				batchGroupId: "batchFunctionImport", //Same as the batch group id used previously
 				success: function (oData) {
-					console.log("성공");
-					var rtMsg = "";
-
-					for (i = 0; i < oUserDetArray.length; i++) {
-						var sRowData = this.getView().byId("smartTable")._getRowBinding().aLastContextData[aSelectedIndices[i]];
-						eval(`sRowData = ${sRowData}`);	
-						var sPostData;
-						var sStatusCode;
-
-						//성공
-						if(oData.__batchResponses[i].__changeResponses){
-							//sStatusCode = oData.__batchResponses[i].__changeResponses[0].statusCode;
-							if(rtMsg !== ""){
-								rtMsg += "\n\n";
-							}
-							rtMsg = rtMsg+"[ "+sRowData.Reqmu+" / "+sRowData.Zcdnot+" ] 에 대한 전기처리를 완료하였습니다.";
-						}
-						
-						//실패
-						if(oData.__batchResponses[i].response){
-							//sStatusCode = oData.__batchResponses[i].response.statusCode;
-							var sPostData = oData.__batchResponses[i].response.body;
-							eval(`sPostData = ${sPostData}`);
-							var sMessage = sPostData.error.message.value
-							if(rtMsg !== ""){
-								rtMsg += "\n\n";
-							}
-							rtMsg = rtMsg+"[ "+sRowData.Reqmu+" / "+sRowData.Zcdnot+" ] : "+ sMessage+".";
-						}
-					}
-					var oTable =  self.getView().byId("smartTable");
-					oTable.getModel().refresh()
-					
-
-					MessageBox.information(rtMsg);
-
+				   console.log("성공");
+				   var rtMsg = "";
+				   var isError = false; // 오류 여부를 확인하기 위한 플래그
+	
+				   for (i = 0; i < oUserDetArray.length; i++) {
+					var sRowData = this.getView().byId("smartTable").getTable().getBinding('rows').getAllCurrentContexts()[aSelectedIndices[i]].getObject()
+					//   eval(`sRowData = ${sRowData}`);   
+					  var sPostData;
+					  var sStatusCode;
+	
+					  //성공
+					  if(oData.__batchResponses[i].__changeResponses){
+						 //sStatusCode = oData.__batchResponses[i].__changeResponses[0].statusCode;
+						 var oResponse = oData.__batchResponses[i];
+						 var oChangeResponse = oResponse.__changeResponses[0]; // 첫 번째 응답 사용
+						 var sSapMessage = oChangeResponse.headers["sap-message"];
+						 var oSapMessage = sSapMessage ? JSON.parse(sSapMessage) : null;
+				   
+						 if (oSapMessage && oSapMessage.severity === "error") {
+							isError = true;
+							rtMsg += `[ ${sRowData.Reqmu} / ${sRowData.Zcdnot} ] : ${oSapMessage.message} (실패).`;
+						 } else {
+							rtMsg += `[ ${sRowData.Reqmu} / ${sRowData.Zcdnot} ] 에 대한 전기처리를 완료하였습니다.`;
+						 }
+	
+						 if(rtMsg !== ""){
+							rtMsg += "\n\n";
+						 }
+						 // rtMsg = rtMsg+"[ "+sRowData.Reqmu+" / "+sRowData.Zcdnot+" ] 에 대한 전기처리를 완료하였습니다.";
+					  }
+					  
+					  //실패
+					  if(oData.__batchResponses[i].response){
+						 //sStatusCode = oData.__batchResponses[i].response.statusCode;
+						 var sPostData = oData.__batchResponses[i].response.body;
+						 eval(`sPostData = ${sPostData}`);
+						 var sMessage = sPostData.error.message.value
+						 if(rtMsg !== ""){
+							rtMsg += "\n\n";
+						 }
+						 rtMsg = rtMsg+"[ "+sRowData.Reqmu+" / "+sRowData.Zcdnot+" ] : "+ sMessage+".";
+					  }
+				   }
+				   var oTable =  self.getView().byId("smartTable");
+				   oTable.getModel().refresh()
+				   
+	
+				   MessageBox.information(rtMsg);
+	
 				}.bind(this),
 				error: function (oError) {
-					console.log("실패");
-					MessageBox.warning("전기처리에 실패하였습니다.");
+				   console.log("실패");
+				   MessageBox.warning("전기처리에 실패하였습니다.");
 				}
-			});
-		},
+			 });
+		  },
 
 
 		onPressUndo: function (pClearing) {
@@ -452,8 +466,8 @@ sap.ui.define(
 					var rtMsg = "";
 
 					for (i = 0; i < oUserDetArray.length; i++) {
-						var sRowData = this.getView().byId("smartTable")._getRowBinding().aLastContextData[aSelectedIndices[i]];
-						eval(`sRowData = ${sRowData}`);	
+						var sRowData = this.getView().byId("smartTable").getTable().getBinding('rows').getAllCurrentContexts()[aSelectedIndices[i]].getObject()
+						// eval(`sRowData = ${sRowData}`);	
 						var sPostData;
 						var sStatusCode;
 

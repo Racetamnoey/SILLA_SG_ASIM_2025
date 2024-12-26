@@ -142,6 +142,16 @@ sap.ui.define([
                     return;
                     
                 }
+                if (oParam === "PR") {
+                    var sPath = this.selectedPaths;
+                    sEditMode = "create";
+                    sDetalView = "IM03";
+                    var sPathString = JSON.stringify(sPath);
+                    sPathString = encodeURIComponent(sPathString);
+                    this.onPressDetail(sPathString,sPreView,sDetalView,sBindModel_hDs,sBindModel_iDs,sBindModel_hEn,sBindModel_iEn,sEditMode,sBindModel_rDs);
+                    return;
+                    
+                }
                 var sPath = "new";
                 sEditMode = "create";
                 sDetalView = "IM01";
@@ -197,7 +207,7 @@ sap.ui.define([
 
 
             onCreatePR : function () {
-                this.createAndOpenDialog("asim.view.CommonFragments.PRVH", "API_PURCHASEREQ_PROCESS_SRV");
+                this.createAndOpenDialog("asim.view.CommonFragments.PRVH", "IM01PopupService");
             },
 
             onCreatePO : async function () {
@@ -457,6 +467,45 @@ sap.ui.define([
                     // 분기처리: Uuid 값이 다른 항목이 선택되었습니다.
                     oButton.setEnabled(false);
                     MessageBox.warning("참조 문서의 구매 오더 번호가 다릅니다. 동일한 구매 오더 번호를 참조 선택해 주세요.");
+                    oTable.removeSelections();
+                    this.selectedPaths = ""; // 선택된 경로를 초기화합니다.
+                } else if (this.selectedPaths.length === 0) {
+                    oButton.setEnabled(false);
+                } else {
+                    oButton.setEnabled(true);
+                }
+
+            },
+
+            //구매계약 버전
+            onTableItemSelectionChangePR : function (oEvent) {
+                var oSmartTable, oTable, oButton, aSelectedItems;
+                oButton = this.getView().byId("PRVHBtn");
+                oSmartTable = this.byId("PRVHST");
+
+                oTable = oSmartTable.getTable();
+                aSelectedItems = oTable.getSelectedItems();
+                
+                // 선택된 아이템들의 sPath를 모읍니다.
+                var aSelectedPaths = aSelectedItems.map(function (oItem) {
+                    return oItem.getBindingContext().getPath();
+                });
+
+                // '|' 로 구분하여 문자열로 만듭니다.
+                this.selectedPaths = aSelectedPaths.join("|");
+
+                console.log("Selected Paths:", this.selectedPaths);
+
+                var checkRow = oEvent.getSource().getSelectedItems();
+                var checkRowFv = checkRow[0].mAggregations.cells[3].mProperties.text;
+                var bAllUuidsSame = checkRow.every(function (item) {
+                return item.mAggregations.cells[3].mProperties.text === checkRowFv;
+                });
+
+                if (!bAllUuidsSame) {
+                    // 분기처리: Uuid 값이 다른 항목이 선택되었습니다.
+                    oButton.setEnabled(false);
+                    MessageBox.warning("참조 문서의 공급 업체가 다릅니다. 동일한 공급 업체를 참조 선택해 주세요.");
                     oTable.removeSelections();
                     this.selectedPaths = ""; // 선택된 경로를 초기화합니다.
                 } else if (this.selectedPaths.length === 0) {

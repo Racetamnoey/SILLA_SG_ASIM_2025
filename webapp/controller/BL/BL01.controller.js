@@ -320,7 +320,7 @@ sap.ui.define(
         var oTable = oEvent.getSource().getTable();
         var aRows = oTable.getRows();
         var iRowCount = oTable.getBinding("rows").getLength();
-        var oDialog = sap.ui.getCore().byId('application-ASIM-MAIN-component---BL01--BL01')
+        var oDialog = sap.ui.getCore().byId('application-IM-MAIN-component---BL01--BL01')
       
         
         oDialog.setBusy(true);
@@ -631,7 +631,7 @@ sap.ui.define(
         var oViewModel = self.getOwnerComponent().getModel('viewManage')
 
         var oFragmentPath = "asim.view.BL.Fragments.BL01";
-        var oDialog = sap.ui.getCore().byId('application-ASIM-MAIN-component---BL01--BL01')
+        var oDialog = sap.ui.getCore().byId('application-IM-MAIN-component---BL01--BL01')
 
         function getEntityProperties(oModel, sEntityType) {
           var oMetaModel = oModel.getMetaModel();
@@ -926,7 +926,7 @@ sap.ui.define(
                         if (sAction === "확인") {
                             self.getView().setBusy(false);
                             var oFragmentPath = "asim.view.BL.Fragments.BL01";
-                            var oDialog = sap.ui.getCore().byId('application-ASIM-MAIN-component---BL01--BL01')
+                            var oDialog = sap.ui.getCore().byId('application-IM-MAIN-component---BL01--BL01')
                             oDialog.setBusy(false);
                             oDialog.close();
                         }
@@ -976,7 +976,7 @@ sap.ui.define(
         var self = this;
         var oExModel = self.getOwnerComponent().getModel('asim13Service');
         var oFragmentPath = "asim.view.BL.Fragments.BL01";
-        var oDialog = sap.ui.getCore().byId('application-ASIM-MAIN-component---BL01--BL01');
+        var oDialog = sap.ui.getCore().byId('application-IM-MAIN-component---BL01--BL01');
         var oSmartTable = self.getView().byId('smartTable');
         var oTable = oSmartTable.getTable();
         
@@ -1242,7 +1242,7 @@ sap.ui.define(
                                       if (sAction === "확인") {
                                           self.getView().setBusy(false);
                                           var oFragmentPath = "asim.view.BL.Fragments.BL01";
-                                          var oDialog = sap.ui.getCore().byId('application-ASIM-MAIN-component---BL01--BL01')
+                                          var oDialog = sap.ui.getCore().byId('application-IM-MAIN-component---BL01--BL01')
                                           oDialog.setBusy(false);
                                           oDialog.close();
                                       }

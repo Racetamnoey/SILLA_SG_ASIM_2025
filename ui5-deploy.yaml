@@ -14,13 +14,13 @@ builder:
       afterTask: generateCachebusterInfo
       configuration:
         target:
-          destination: ZAM_DEV_SAML_ASSERTION
-          url: https://my407000-api.s4hana.cloud.sap
+          destination: DINE_DEV
+          url: https://my414214-api.s4hana.cloud.sap
         log: 5
         app:
-          name: Y_ASIM_TEST
+          name: Y_ASIM
           description: ""
-          package: YASIM
-          transport: ZAMK900003
+          package: ZIM
+          transport: JBCK903305
         exclude:
           - /test/

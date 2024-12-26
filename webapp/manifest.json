@@ -1,1128 +1,1091 @@
 {
-    "_version": "1.48.0",
-    "sap.app": {
-        "id": "asim",
-        "type": "application",
-        "i18n": "i18n/i18n.properties",
-        "applicationVersion": {
-            "version": "0.0.1"
-        },
-        "title": "{{appTitle}}",
-        "description": "{{appDescription}}",
-        "resources": "resources.json",
-        "sourceTemplate": {
-            "id": "@sap/generator-fiori:basic",
-            "version": "1.10.2",
-            "toolsId": "d2b0e95c-7dc1-49f5-85ef-1dcb631efc01"
-        },
-        "dataSources": {
-            "mainService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0010N_O2/",
-                "type": "OData",
-                "settings": {
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim01Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0010N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim02Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0020N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim03Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0030N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim04Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0040N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim05Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0050N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim06Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0060N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim07Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0070N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim08Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0080N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim09Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0090N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim10Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0100N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim13Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0130N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        "YI_ASIM0130N"
-                    ],
-                    "localUri": "localService/130metadata.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "YI_ASIM0130N": {
-                "type": "ODataAnnotation",
-                "uri": "annotations/YI_ASIM0130N.xml",
-                "settings": {
-                    "localUri": "annotations/YI_ASIM0130N.xml"
-                }
-            },
-            "asim14Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0140N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "asim15Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0150N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        "YI_ASIM0150N"
-                    ],
-                    "localUri": "localService/150metadata.xml",
-                    "odataVersion": "2.0"
-                }
-            },  
-            "YI_ASIM0150N": {
-                "type": "ODataAnnotation",
-                "uri": "annotations/ASIM0150N_Annotation.xml",
-                "settings": {
-                    "localUri": "annotations/ASIM0150N_Annotation.xml"
-                }
-            },
-            "asim19Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0190N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },  
-            "asim20Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0200N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },  
-            "asim90Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0900N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        "YI_ASIM0900N"
-                    ],
-                    "localUri": "localService/900metadata.xml",
-                    "odataVersion": "2.0"
-                }
-            },  
-            "YI_ASIM0900N": {
-                "type": "ODataAnnotation",
-                "uri": "annotations/YCUBE_ASIM0900N.xml",
-                "settings": {
-                    "localUri": "annotations/YCUBE_ASIM0900N.xml"
-                }
-            },
-            "asim91Service": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0910N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        "YI_ASIM0910N"
-                    ],
-                    "localUri": "localService/910metadata.xml",
-                    "odataVersion": "2.0"
-                }
-            },  
-            "YI_ASIM0910N": {
-                "type": "ODataAnnotation",
-                "uri": "annotations/ASIM0910N_Annotation.xml",
-                "settings": {
-                    "localUri": "annotations/ASIM0910N_Annotation.xml"
-                }
-            },
-            "BL01PopupService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0031N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "BL01PopupService2": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0032N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "IV01PopupService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0051N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            }, 
-            "IM02PopupService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0011N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            }, 
-            "IV02PopupService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0052N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            }, 
-            "EC01PopupService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0191N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },    
-            "CC01PopupService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0071N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },       
-            "IG01PopupService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0091N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },                 
-            "EX00PopupService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0131N_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },                  
-            "viewService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0000C/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/YUI_ASIM0000C/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "roleService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0010C_O2/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        
-                    ],
-                    "localUri": "localService/YUI_ASIM0010C_O2/metadata_j.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "codeService": {
-                "uri": "/sap/opu/odata/sap/YUI_ASIM0000N_O2/",
-                "type": "OData",
-                "settings": {
-                    
-                    "annotations": [
-                        
-                    ]          
-                }
-            },
-            "purchaseOrderGET" : {
-                "uri": "/sap/opu/odata/sap/YAPI_POGETHEADER_O2/",
-                "type": "OData"
-        
-            },
-            "currateAPI" : {
-                "uri": "/sap/opu/odata/sap/YAPI_ASIM_CURRATE_O2/",
-                "type": "OData",
-                "settings": {
-                  
-                }
-            },
-           
-            "importLog" : {
-                "uri": "/sap/opu/odata/sap/YAPI_IM_LOG/",
-                "type": "OData",
-                "settings": {
-                  
-                }
-            },
-            "annotation" : {
-                "uri" : "annotation/st01.xml",
-                "type" : "ODataAnnotation",
-                "settings" : {
-                    "localUri" : "annotation/st01.xml"
-                }
-            }
-        },
-        "crossNavigation": {
-            "inbounds": {
-                "asim-inbound": {
-                    "signature": {
-                        "parameters": {},
-                        "additionalParameters": "allowed"
-                    },
-                    "semanticObject": "ASIM",
-                    "action": "MAIN",
-                    "title": "{{flpTitle}}",
-                    "subTitle": "{{flpSubtitle}}",
-                    "icon": ""
-                }
-            }
-        }
+  "_version": "1.48.0",
+  "sap.app": {
+    "id": "asim",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
     },
-    "sap.ui": {
-        "fullWidth": true,
-        "technology": "UI5",
-        "icons": {
-            "icon": "",
-            "favIcon": "./favicon.ico",
-            "phone": "",
-            "phone@2": "",
-            "tablet": "",
-            "tablet@2": ""
-        },
-        "deviceTypes": {
-            "desktop": true,
-            "tablet": true,
-            "phone": true
-        }
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:basic",
+      "version": "1.10.2",
+      "toolsId": "d2b0e95c-7dc1-49f5-85ef-1dcb631efc01"
     },
-    "sap.ui5": {
-        "flexEnabled": true,
-        "dependencies": {
-            "minUI5Version": "1.121.0",
-            "libs": {
-                "sap.m": {},
-                "sap.ui.core": {},
-                "sap.f": {},
-                "sap.suite.ui.generic.template": {},
-                "sap.ui.comp": {},
-                "sap.ui.generic.app": {},
-                "sap.ui.table": {},
-                "sap.ushell": {},
-                "sap.ui.integration": {},
-				"sap.ui.layout": {}
-            }
-        },
-        "contentDensities": {
-            "compact": true,
-            "cozy": true
-        },
-        "models": {
-            "i18n": {
-                "type": "sap.ui.model.resource.ResourceModel",
-                "settings": {
-                    "bundleName": "asim.i18n.i18n"
-                }
-            },
-            "": {
-                "dataSource": "mainService",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "viewManage": {
-                "dataSource": "viewService",
-                "preload": true,
-                "settings": {
-                    
-                }
-            },
-            "roleManage": {
-                "dataSource": "roleService",
-                "preload": true,
-                "type": "sap.ui.model.odata.v2.ODataModel",
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "codeManage": {
-                "dataSource": "codeService",
-                "preload": true,
-                "type": "sap.ui.model.odata.v2.ODataModel",
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim01Service": {
-                "dataSource": "asim01Service",
-                "preload": true,
-                "settings": {
-                    "sorters": [{
-                        "path": "Itmno",
-                        "descending": false
-                    }],
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim02Service": {
-                "dataSource": "asim02Service",
-                "preload": true,
-                "settings": {
-                    "sorters": [{
-                        "path": "Itmno",
-                        "descending": false
-                    }],
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim03Service": {
-                "dataSource": "asim03Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim04Service": {
-                "dataSource": "asim04Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim05Service": {
-                "dataSource": "asim05Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim06Service": {
-                "dataSource": "asim06Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim07Service": {
-                "dataSource": "asim07Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim08Service": {
-                "dataSource": "asim08Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim09Service": {
-                "dataSource": "asim09Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim10Service": {
-                "dataSource": "asim10Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim13Service": {
-                "dataSource": "asim13Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim14Service": {
-                "dataSource": "asim14Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim15Service": {
-                "dataSource": "asim15Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim19Service": {
-                "dataSource": "asim19Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },  
-            "asim20Service": {
-                "dataSource": "asim20Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },  
-            "asim90Service": {
-                "dataSource": "asim90Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "asim91Service": {
-                "dataSource": "asim91Service",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "IM02PopupService": {
-                "dataSource": "IM02PopupService",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "BL01PopupService": {
-                "dataSource": "BL01PopupService",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "BL01PopupService2": {
-                "dataSource": "BL01PopupService2",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "IV01PopupService": {
-                "dataSource": "IV01PopupService",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "IV02PopupService": {
-                "dataSource": "IV02PopupService",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },    
-            "EC01PopupService": {
-                "dataSource": "EC01PopupService",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },    
-            "CC01PopupService": {
-                "dataSource": "CC01PopupService",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },    
-            "EX00PopupService"  :  {
-                "dataSource": "EX00PopupService",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },                         
-          
-            "purchaseOrderGET" : {
-                "dataSource": "purchaseOrderGET",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "ImportLog_SRV": {
-                "dataSource": "importLog",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "CURRATE_SRV": {
-                "dataSource": "currateAPI",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            },
-            "IG01PopupService" : {
-                "dataSource": "IG01PopupService",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay"
-                }
-            }
-
-
-
-        },
-        "resources": {
-            "css": [
-                {
-                    "uri": "css/style.css"
-                }
-            ]
-        },
-        "routing": {
-            "config": {
-                "routerClass": "sap.m.routing.Router",
-                "viewType": "XML",
-                "async": true,
-                "viewPath": "asim.view",
-                "controlAggregation": "pages",
-                "controlId": "app",
-                "clearControlAggregation": false
-            },
-            "routes": [
-                {
-                    "name": "RouteMain",
-                    "pattern": ":?query:",
-                    "target": [
-                        "TargetMain"
-                    ]
-                },
-                {
-                    "name": "RouteNotFound",
-                    "pattern": "NotFound",
-                    "target": [
-                        "TargetNotFound"
-                    ]
-                },
-                {
-                    "name" : "HOME",
-                    "pattern" : "HOME",
-                    "target" : [
-                        "TargetHOME"
-                    ]
-                },
-                {
-                    "name" : "IM01",
-                    "pattern" : "IM01",
-                    "target" : [
-                        "TargetIM"
-                    ]
-                },
-                {
-                    "name" : "IM02",
-                    "pattern" : "IM02/{sPath}",
-                    "target" : [
-                        "TargetIM02"
-                    ]
-                },
-                {
-                    "name": "BL01",
-                    "pattern": "BL01",
-                    "target": [
-                        "TargetBL"
-                    ]
-                },
-                {
-                    "name": "BL02",
-                    "pattern": "BL02",
-                    "target": [
-                        "TargetBL02"
-                    ]
-                },
-                {
-                    "name": "BL03",
-                    "pattern": "BL03/{sPath}",
-                    "target": [
-                        "TargetBL03"
-                    ]
-                },
-                {
-                    "name": "IV01",
-                    "pattern": "IV01",
-                    "target": [
-                        "TargetIV01"
-                    ]
-                },
-                {
-                    "name": "IV02",
-                    "pattern": "IV02/{sPath}",
-                    "target": [
-                        "TargetIV02"
-                    ]
-                },
-                {
-                    "name": "IC01",
-                    "pattern": "IC01",
-                    "target": [
-                        "TargetIC"
-                    ]
-                },
-                {
-                    "name": "EX01",
-                    "pattern": "EX01",
-                    "target": [
-                        "TargetEX"
-                    ]
-                },
-                {
-                    "name": "EX02",
-                    "pattern": "EX02",
-                    "target": [
-                        "TargetEX02"
-                    ]
-                },
-                {
-                    "name": "ST01",
-                    "pattern": "ST01",
-                    "target": [
-                        "TargetST"
-                    ]
-                },
-                {
-                    "name": "ST02",
-                    "pattern": "ST02/{sPath}",
-                    "target": [
-                        "TargetST02"
-                    ]
-                },
-                {
-                    "name": "MV00",
-                    "pattern": "MV00/{sPath}/{sPreView}/{sDetalView}/{sBindModel_hDs}/{sBindModel_iDs}/{sBindModel_hEn}/{sBindModel_iEn}/{sEditMode}/{sBindModel_rDs}",
-                    "target": [
-                        "TargetMV"
-                    ]
-                },
-                {
-                    "name": "MV01",
-                    "pattern": "MV01/{sPath}/{sPreView}/{sDetalView}/{sBindModel_hDs}/{sBindModel_iDs}/{sBindModel_hEn}/{sBindModel_iEn}/{sEditMode}",
-                    "target": [
-                        "TargetMV01"
-                    ]
-                },
-                {
-                    "name" : "CM01",
-                    "pattern" : "CM01",
-                    "target" : [
-                        "TargetCM"
-                    ]
-                },
-                {
-                    "name" : "CM02",
-                    "pattern" : "CM02/{sPath}",
-                    "target" : [
-                        "TargetCM02"
-                    ]
-                },
-                {
-                    "name" : "CM03",
-                    "pattern" : "CM03/{sPath}",
-                    "target" : [
-                        "TargetCM03"
-                    ]
-                },
-                {
-                    "name" : "EC01",
-                    "pattern" : "EC01",
-                    "target" : [
-                        "TargetEC"
-                    ]
-                },
-                {
-                    "name" : "CC01",
-                    "pattern" : "CC01",
-                    "target" : [
-                        "TargetCC"
-                    ]
-                },
-                {
-                    "name" : "MG01",
-                    "pattern" : "MG01",
-                    "target" : [
-                        "TargetMG"
-                    ]
-                },
-                {
-                    "name" : "IG01",
-                    "pattern" : "IG01",
-                    "target" : [
-                        "TargetIG"
-                    ]
-                },
-                {
-                    "name" : "CL01",
-                    "pattern" : "CL01",
-                    "target" : [
-                        "TargetCL"
-                    ]
-                },
-                {
-                    "name" : "IS01",
-                    "pattern" : "IS01",
-                    "target" : [
-                        "TargetIS"
-                    ]
-                }
-
-
-            ],
-            "targets": {
-                "TargetMain": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "Main",
-                    "viewName": "Main"
-                },
-                "TargetNotFound": {
-                    "viewType": "XML",
-                    "transition": "show",
-                    "clearControlAggregation": false,
-                    "viewId": "NotFound",
-                    "viewName": "NotFound"
-                },
-                "TargetHOME": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "HOME",
-                    "viewName": "HOME",
-                    "viewPath": "asim.view.HOME"
-
-                },
-                "TargetIM": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "IM",
-                    "viewName": "IM01",
-                    "viewPath": "asim.view.IM"
-
-                },
-                "TargetIM02": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "IM02",
-                    "viewName": "IM02",
-                    "viewPath": "asim.view.IM"
-                },
-                "TargetBL": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "BL01",
-                    "viewName": "BL01",
-                    "viewPath": "asim.view.BL"
-                },
-                "TargetBL02": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "BL02",
-                    "viewName": "BL02",
-                    "viewPath": "asim.view.BL"
-                },
-                "TargetBL03": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "BL03",
-                    "viewName": "BL03",
-                    "viewPath": "asim.view.BL"
-                },
-                "TargetIV01": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "IV01",
-                    "viewName": "IV01",
-                    "viewPath": "asim.view.IV"
-                },
-                "TargetIV02": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "IV02",
-                    "viewName": "IV02",
-                    "viewPath": "asim.view.IV"
-                },
-                "TargetIC": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "IC01",
-                    "viewName": "IC01",
-                    "viewPath": "asim.view.IC"
-                },
-                "TargetEX": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "EX01",
-                    "viewName": "EX01",
-                    "viewPath": "asim.view.EX"
-                },
-                "TargetEX02": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "EX02",
-                    "viewName": "EX02",
-                    "viewPath": "asim.view.EX"
-                },
-                "TargetST": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "ST01",
-                    "viewName": "ST01",
-                    "viewPath": "asim.view.ST"
-                },
-                "TargetST02": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "ST02",
-                    "viewName": "ST02",
-                    "viewPath": "asim.view.ST"
-                },
-                "TargetMV": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "MV00",
-                    "viewName": "MV00",
-                    "viewPath": "asim.view.ST"
-                },
-                "TargetMV01": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "MV01",
-                    "viewName": "MV01",
-                    "viewPath": "asim.view.ST"
-                },
-                "TargetCM": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "CM01",
-                    "viewName": "CM01",
-                    "viewPath": "asim.view.CM"
-                },
-                "TargetCM02": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "CM02",
-                    "viewName": "CM02",
-                    "viewPath": "asim.view.CM"
-                },
-                "TargetCM03": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "CM03",
-                    "viewName": "CM03",
-                    "viewPath": "asim.view.CM"
-                },
-                "TargetEC": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "EC01",
-                    "viewName": "EC01",
-                    "viewPath": "asim.view.EC"
-                },
-                "TargetCC": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "CC01",
-                    "viewName": "CC01",
-                    "viewPath": "asim.view.CC"
-                },
-                "TargetMG": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "MG01",
-                    "viewName": "MG01",
-                    "viewPath": "asim.view.MG"
-                },
-                "TargetIG": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "IG01",
-                    "viewName": "IG01",
-                    "viewPath": "asim.view.IG"
-                },
-                "TargetCL": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "CL01",
-                    "viewName": "CL01",
-                    "viewPath": "asim.view.CL"
-                },
-                "TargetIS": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "IS01",
-                    "viewName": "IS01",
-                    "viewPath": "asim.view.IS"
-                }
-            }
-        },
-        "rootView": {
-            "viewName": "asim.view.App",
-            "type": "XML",
-            "async": true,
-            "id": "App"
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0010N_O2/",
+        "type": "OData",
+        "settings": {
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
         }
+      },
+      "asim01Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0010N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim02Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0020N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim03Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0030N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim04Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0040N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim05Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0050N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim06Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0060N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim07Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0070N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim08Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0080N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim09Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0090N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim10Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0100N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim13Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0130N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [
+            "YI_ASIM0130N"
+          ],
+          "localUri": "localService/130metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "YI_ASIM0130N": {
+        "type": "ODataAnnotation",
+        "uri": "annotations/YI_ASIM0130N.xml",
+        "settings": {
+          "localUri": "annotations/YI_ASIM0130N.xml"
+        }
+      },
+      "asim14Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0140N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim15Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0150N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [
+            "YI_ASIM0150N"
+          ],
+          "localUri": "localService/150metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "YI_ASIM0150N": {
+        "type": "ODataAnnotation",
+        "uri": "annotations/ASIM0150N_Annotation.xml",
+        "settings": {
+          "localUri": "annotations/ASIM0150N_Annotation.xml"
+        }
+      },
+      "asim19Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0190N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim20Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0200N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "asim90Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0900N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [
+            "YI_ASIM0900N"
+          ],
+          "localUri": "localService/900metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "YI_ASIM0900N": {
+        "type": "ODataAnnotation",
+        "uri": "annotations/YCUBE_ASIM0900N.xml",
+        "settings": {
+          "localUri": "annotations/YCUBE_ASIM0900N.xml"
+        }
+      },
+      "asim91Service": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0910N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [
+            "YI_ASIM0910N"
+          ],
+          "localUri": "localService/910metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "YI_ASIM0910N": {
+        "type": "ODataAnnotation",
+        "uri": "annotations/ASIM0910N_Annotation.xml",
+        "settings": {
+          "localUri": "annotations/ASIM0910N_Annotation.xml"
+        }
+      },
+      "BL01PopupService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0031N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "BL01PopupService2": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0032N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "IV01PopupService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0051N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "IM01PopupService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0013N/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "IM02PopupService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0011N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "IV02PopupService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0052N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "EC01PopupService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0191N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "CC01PopupService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0071N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "IG01PopupService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0091N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "EX00PopupService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0131N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "viewService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0000C/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/YUI_ASIM0000C/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "roleService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0010C_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/YUI_ASIM0010C_O2/metadata_j.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "codeService": {
+        "uri": "/sap/opu/odata/sap/YUI_ASIM0000N_O2/",
+        "type": "OData",
+        "settings": {
+          "annotations": []
+        }
+      },
+      "purchaseOrderGET": {
+        "uri": "/sap/opu/odata/sap/YAPI_POGETHEADER_O2/",
+        "type": "OData"
+      },
+      "currateAPI": {
+        "uri": "/sap/opu/odata/sap/YAPI_ASIM_CURRATE_O2/",
+        "type": "OData",
+        "settings": {}
+      },
+      "importLog": {
+        "uri": "/sap/opu/odata/sap/YAPI_IM_LOG/",
+        "type": "OData",
+        "settings": {}
+      },
+      "annotation": {
+        "uri": "annotation/st01.xml",
+        "type": "ODataAnnotation",
+        "settings": {
+          "localUri": "annotation/st01.xml"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "asim-inbound": {
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          },
+          "semanticObject": "IM",
+          "action": "MAIN",
+          "title": "{{flpTitle}}",
+          "subTitle": "{{flpSubtitle}}",
+          "icon": ""
+        },
+        "IM-MAIN": {
+          "semanticObject": "IM",
+          "action": "MAIN",
+          "title": "{{flpTitle}}",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
     }
+  },
+  "sap.ui": {
+    "fullWidth": true,
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "./favicon.ico",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.121.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.suite.ui.generic.template": {},
+        "sap.ui.comp": {},
+        "sap.ui.generic.app": {},
+        "sap.ui.table": {},
+        "sap.ushell": {},
+        "sap.ui.integration": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "asim.i18n.i18n"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "viewManage": {
+        "dataSource": "viewService",
+        "preload": true,
+        "settings": {}
+      },
+      "roleManage": {
+        "dataSource": "roleService",
+        "preload": true,
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "codeManage": {
+        "dataSource": "codeService",
+        "preload": true,
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim01Service": {
+        "dataSource": "asim01Service",
+        "preload": true,
+        "settings": {
+          "sorters": [
+            {
+              "path": "Itmno",
+              "descending": false
+            }
+          ],
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim02Service": {
+        "dataSource": "asim02Service",
+        "preload": true,
+        "settings": {
+          "sorters": [
+            {
+              "path": "Itmno",
+              "descending": false
+            }
+          ],
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim03Service": {
+        "dataSource": "asim03Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim04Service": {
+        "dataSource": "asim04Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim05Service": {
+        "dataSource": "asim05Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim06Service": {
+        "dataSource": "asim06Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim07Service": {
+        "dataSource": "asim07Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim08Service": {
+        "dataSource": "asim08Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim09Service": {
+        "dataSource": "asim09Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim10Service": {
+        "dataSource": "asim10Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim13Service": {
+        "dataSource": "asim13Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim14Service": {
+        "dataSource": "asim14Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim15Service": {
+        "dataSource": "asim15Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim19Service": {
+        "dataSource": "asim19Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim20Service": {
+        "dataSource": "asim20Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim90Service": {
+        "dataSource": "asim90Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asim91Service": {
+        "dataSource": "asim91Service",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "IM01PopupService": {
+        "dataSource": "IM01PopupService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "IM02PopupService": {
+        "dataSource": "IM02PopupService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "BL01PopupService": {
+        "dataSource": "BL01PopupService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "BL01PopupService2": {
+        "dataSource": "BL01PopupService2",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "IV01PopupService": {
+        "dataSource": "IV01PopupService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "IV02PopupService": {
+        "dataSource": "IV02PopupService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "EC01PopupService": {
+        "dataSource": "EC01PopupService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "CC01PopupService": {
+        "dataSource": "CC01PopupService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "EX00PopupService": {
+        "dataSource": "EX00PopupService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "purchaseOrderGET": {
+        "dataSource": "purchaseOrderGET",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "ImportLog_SRV": {
+        "dataSource": "importLog",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "CURRATE_SRV": {
+        "dataSource": "currateAPI",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "IG01PopupService": {
+        "dataSource": "IG01PopupService",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "async": true,
+        "viewPath": "asim.view",
+        "controlAggregation": "pages",
+        "controlId": "app",
+        "clearControlAggregation": false
+      },
+      "routes": [
+        {
+          "name": "RouteMain",
+          "pattern": ":?query:",
+          "target": [
+            "TargetMain"
+          ]
+        },
+        {
+          "name": "RouteNotFound",
+          "pattern": "NotFound",
+          "target": [
+            "TargetNotFound"
+          ]
+        },
+        {
+          "name": "HOME",
+          "pattern": "HOME",
+          "target": [
+            "TargetHOME"
+          ]
+        },
+        {
+          "name": "IM01",
+          "pattern": "IM01",
+          "target": [
+            "TargetIM"
+          ]
+        },
+        {
+          "name": "IM02",
+          "pattern": "IM02/{sPath}",
+          "target": [
+            "TargetIM02"
+          ]
+        },
+        {
+          "name": "BL01",
+          "pattern": "BL01",
+          "target": [
+            "TargetBL"
+          ]
+        },
+        {
+          "name": "BL02",
+          "pattern": "BL02",
+          "target": [
+            "TargetBL02"
+          ]
+        },
+        {
+          "name": "BL03",
+          "pattern": "BL03/{sPath}",
+          "target": [
+            "TargetBL03"
+          ]
+        },
+        {
+          "name": "IV01",
+          "pattern": "IV01",
+          "target": [
+            "TargetIV01"
+          ]
+        },
+        {
+          "name": "IV02",
+          "pattern": "IV02/{sPath}",
+          "target": [
+            "TargetIV02"
+          ]
+        },
+        {
+          "name": "IC01",
+          "pattern": "IC01",
+          "target": [
+            "TargetIC"
+          ]
+        },
+        {
+          "name": "EX01",
+          "pattern": "EX01",
+          "target": [
+            "TargetEX"
+          ]
+        },
+        {
+          "name": "EX02",
+          "pattern": "EX02",
+          "target": [
+            "TargetEX02"
+          ]
+        },
+        {
+          "name": "ST01",
+          "pattern": "ST01",
+          "target": [
+            "TargetST"
+          ]
+        },
+        {
+          "name": "ST02",
+          "pattern": "ST02/{sPath}",
+          "target": [
+            "TargetST02"
+          ]
+        },
+        {
+          "name": "MV00",
+          "pattern": "MV00/{sPath}/{sPreView}/{sDetalView}/{sBindModel_hDs}/{sBindModel_iDs}/{sBindModel_hEn}/{sBindModel_iEn}/{sEditMode}/{sBindModel_rDs}",
+          "target": [
+            "TargetMV"
+          ]
+        },
+        {
+          "name": "MV01",
+          "pattern": "MV01/{sPath}/{sPreView}/{sDetalView}/{sBindModel_hDs}/{sBindModel_iDs}/{sBindModel_hEn}/{sBindModel_iEn}/{sEditMode}",
+          "target": [
+            "TargetMV01"
+          ]
+        },
+        {
+          "name": "CM01",
+          "pattern": "CM01",
+          "target": [
+            "TargetCM"
+          ]
+        },
+        {
+          "name": "CM02",
+          "pattern": "CM02/{sPath}",
+          "target": [
+            "TargetCM02"
+          ]
+        },
+        {
+          "name": "CM03",
+          "pattern": "CM03/{sPath}",
+          "target": [
+            "TargetCM03"
+          ]
+        },
+        {
+          "name": "EC01",
+          "pattern": "EC01",
+          "target": [
+            "TargetEC"
+          ]
+        },
+        {
+          "name": "CC01",
+          "pattern": "CC01",
+          "target": [
+            "TargetCC"
+          ]
+        },
+        {
+          "name": "MG01",
+          "pattern": "MG01",
+          "target": [
+            "TargetMG"
+          ]
+        },
+        {
+          "name": "IG01",
+          "pattern": "IG01",
+          "target": [
+            "TargetIG"
+          ]
+        },
+        {
+          "name": "CL01",
+          "pattern": "CL01",
+          "target": [
+            "TargetCL"
+          ]
+        },
+        {
+          "name": "IS01",
+          "pattern": "IS01",
+          "target": [
+            "TargetIS"
+          ]
+        }
+      ],
+      "targets": {
+        "TargetMain": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "Main",
+          "viewName": "Main"
+        },
+        "TargetNotFound": {
+          "viewType": "XML",
+          "transition": "show",
+          "clearControlAggregation": false,
+          "viewId": "NotFound",
+          "viewName": "NotFound"
+        },
+        "TargetHOME": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "HOME",
+          "viewName": "HOME",
+          "viewPath": "asim.view.HOME"
+        },
+        "TargetIM": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "IM",
+          "viewName": "IM01",
+          "viewPath": "asim.view.IM"
+        },
+        "TargetIM02": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "IM02",
+          "viewName": "IM02",
+          "viewPath": "asim.view.IM"
+        },
+        "TargetBL": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "BL01",
+          "viewName": "BL01",
+          "viewPath": "asim.view.BL"
+        },
+        "TargetBL02": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "BL02",
+          "viewName": "BL02",
+          "viewPath": "asim.view.BL"
+        },
+        "TargetBL03": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "BL03",
+          "viewName": "BL03",
+          "viewPath": "asim.view.BL"
+        },
+        "TargetIV01": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "IV01",
+          "viewName": "IV01",
+          "viewPath": "asim.view.IV"
+        },
+        "TargetIV02": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "IV02",
+          "viewName": "IV02",
+          "viewPath": "asim.view.IV"
+        },
+        "TargetIC": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "IC01",
+          "viewName": "IC01",
+          "viewPath": "asim.view.IC"
+        },
+        "TargetEX": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "EX01",
+          "viewName": "EX01",
+          "viewPath": "asim.view.EX"
+        },
+        "TargetEX02": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "EX02",
+          "viewName": "EX02",
+          "viewPath": "asim.view.EX"
+        },
+        "TargetST": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "ST01",
+          "viewName": "ST01",
+          "viewPath": "asim.view.ST"
+        },
+        "TargetST02": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "ST02",
+          "viewName": "ST02",
+          "viewPath": "asim.view.ST"
+        },
+        "TargetMV": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "MV00",
+          "viewName": "MV00",
+          "viewPath": "asim.view.ST"
+        },
+        "TargetMV01": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "MV01",
+          "viewName": "MV01",
+          "viewPath": "asim.view.ST"
+        },
+        "TargetCM": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "CM01",
+          "viewName": "CM01",
+          "viewPath": "asim.view.CM"
+        },
+        "TargetCM02": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "CM02",
+          "viewName": "CM02",
+          "viewPath": "asim.view.CM"
+        },
+        "TargetCM03": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "CM03",
+          "viewName": "CM03",
+          "viewPath": "asim.view.CM"
+        },
+        "TargetEC": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "EC01",
+          "viewName": "EC01",
+          "viewPath": "asim.view.EC"
+        },
+        "TargetCC": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "CC01",
+          "viewName": "CC01",
+          "viewPath": "asim.view.CC"
+        },
+        "TargetMG": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "MG01",
+          "viewName": "MG01",
+          "viewPath": "asim.view.MG"
+        },
+        "TargetIG": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "IG01",
+          "viewName": "IG01",
+          "viewPath": "asim.view.IG"
+        },
+        "TargetCL": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "CL01",
+          "viewName": "CL01",
+          "viewPath": "asim.view.CL"
+        },
+        "TargetIS": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "IS01",
+          "viewName": "IS01",
+          "viewPath": "asim.view.IS"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "asim.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "App"
+    }
+  }
 }

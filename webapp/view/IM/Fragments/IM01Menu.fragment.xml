@@ -4,7 +4,7 @@
 	<Menu>
 		<MenuItem text="수기생성" press="onCreateDefault"/>
 		<MenuItem text="수입계약참조 생성" press="onCreateIM" />
-		<MenuItem text="구매요청참조 생성" press="onCreatePR"/>
+		<MenuItem text="구매계약참조 생성" press="onCreatePR"/>
 		<MenuItem text="구매오더참조 생성" press="onCreatePO" />
 	</Menu>
 </core:FragmentDefinition>

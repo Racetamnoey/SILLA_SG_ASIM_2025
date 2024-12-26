@@ -345,60 +345,6 @@ sap.ui.define([
 			// self.byId("smartTable").getTable().setShowOverlay(false);
 			self.byId(oTableId).getTable().setShowOverlay(false);
 		
-			/* //다건 텍스트 검색조건 강제 삽입 start
-			sTargetval = sRoleEkorg.split("|");
-			sFilterKey = "Ekorg";
-			if(sTargetval.length === 1){
-				oFilterData[sFilterKey] = {items: [],ranges: [],value: sTargetval[0]};  
-			}else{
-				var sArray = [], sObject = {};
-				sTargetval.forEach((item) => {
-					sObject.exclude = false;
-					sObject.operation = "EQ";
-					sObject.value1 = item;
-					sObject.keyField = sFilterKey;
-					sObject.tokenText = "="+item;
-					sArray.push(sObject);
-					sObject = {};
-				});
-				oFilterData[sFilterKey] = {items: [],ranges: sArray,value: null}; 
-			}
-			//다건 텍스트 검색조건 강제 삽입 end */
-
-			/*
-			getParameters로 접근하는 방법
-			var oTable = this.byId("smartTable"); // Replace with your table ID
-	  
-			var aFilters = [];
-			var oParams = oEvent.getParameters()[0];
-			var aProperties = Object.keys(oParams.selectionSet);
-
-			aProperties.forEach(function(sProperty) {
-				var sType = oParams.selectionSet[sProperty].getMetadata()._sClassName;
-				var sValue, sName;
-
-				var sNameLength = oParams.selectionSet[sProperty].sId.split("-").length;
-				sName = oParams.selectionSet[sProperty].sId.split("-")[sNameLength];
-
-				if(sType.lastIndexOf("input") >= 0){
-					sValue = oParams.selectionSet[sProperty]._sPrevSuggValue;
-					//sName = oParams.selectionSet[sProperty].oFieldViewMetadata.fieldNameOData;
-				}else{
-					sValue = oParams.selectionSet[sProperty].mProperties.selectedKeys;
-				}
-				if (sValue) {
-					var oFilter = new sap.ui.model.Filter(oParams.selectionSet[sProperty].oFieldViewMetadata.fieldNameOData, sap.ui.model.FilterOperator.EQ, sValue);
-					aFilters.push(oFilter);
-
-					oFilterData.sName = {
-						items: [],
-						ranges: [],
-						value: sValue
-					};
-				}
-			});
-			oFilterBar.setFilterData(oFilterData, true);
-			*/
 		},
 		
 		//날짜 변환 

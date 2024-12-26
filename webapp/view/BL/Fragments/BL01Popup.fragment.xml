@@ -46,7 +46,7 @@
       id="BL01PopupST"
       entitySet="YI_ASIM0031N"
       tableType="ResponsiveTable"
-      smartFilterId="application-ASIM-MAIN-component---BL01--BL01PopupSF"
+      smartFilterId="application-IM-MAIN-component---BL01--BL01PopupSF"
       showRowCount="true"
       class="sapUiResponsiveContentPadding"
       alignItems="Stretch"
@@ -62,8 +62,7 @@
      </smartTable:customToolbar>
       <Table
       sticky="ColumnHeaders,HeaderToolbar"
-      growing="true"
-      growingThreshold="15"
+      growing="false"
       mode="MultiSelect"
       selectionChange="onTableItemSelectionChange" >
         <ColumnListItem type="Inactive"></ColumnListItem>
