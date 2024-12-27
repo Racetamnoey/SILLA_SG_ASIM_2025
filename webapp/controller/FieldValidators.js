@@ -1328,9 +1328,18 @@ sap.ui.define(
             },
             LGORT: {
                 validate: async function (context, sValueHelpValueKey) {
+                    const fieldValue = context.sValueHelpValue;
+
+                    // 공백 또는 null 체크
+                    if (!fieldValue || fieldValue.trim() === "") {
+                        processData(context);
+                        return; // 공백이나 빈 값인 경우 함수 종료
+                    }
+
                     //대문자로 변경 후 검색
                     sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
                     context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    
                     let oData
                     try {
                         oData = await readData(context, sValueHelpValueKey);
@@ -1338,6 +1347,17 @@ sap.ui.define(
                     } catch (error) {
                         processError(context, "저장위치");
                     }
+
+                    // //대문자로 변경 후 검색
+                    // sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    // context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    // let oData
+                    // try {
+                    //     oData = await readData(context, sValueHelpValueKey);
+                    //     processData(context, oData);
+                    // } catch (error) {
+                    //     processError(context, "저장위치");
+                    // }
 
                     // const idsToAssociateUpdate = {
                     //     "Lgort": (oData && oData.Lgort) ? oData.Lgort : "",
