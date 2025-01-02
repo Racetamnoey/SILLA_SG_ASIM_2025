@@ -1077,7 +1077,6 @@ sap.ui.define(
         
         await sStList.forEach(async function (sId) {
           
-         
           var oSmartTable_edit = Fragment.byId(sId, "smartTable_edit");
           var oSmartTable_view = Fragment.byId(sId, "smartTable_view");
           var oObjectPage_edit = self.getView().byId("oEditButton")
@@ -1108,10 +1107,6 @@ sap.ui.define(
                   self.getView().setBusy(false);
               } 
 
-              // if(sDetalView.indexOf("EX") >= 0){
-              //   _postCancleButton.setVisible(true);
-              // } 
-
               oObjectPage.setShowFooter(true);
               oObjectPage_edit.setVisible(false);
               oObjectPage_delete.setVisible(true);
@@ -1119,13 +1114,9 @@ sap.ui.define(
               oSmartTable_view.setVisible(false);
               self.getView().setBusy(false);
 
-         
-
               if(_bindingContext.getObject('ChkFollow')){
                 oObjectPage_delete.setVisible(false);
               }
-
-
             } 
           }
   
@@ -1163,9 +1154,6 @@ sap.ui.define(
             self._editModeFieldSetting(item, sParam);
           });
         });
-
-       
-
       },
 
       onPressCreate: function (Viewid) {
@@ -1214,15 +1202,6 @@ sap.ui.define(
             
           });
         }
-
-        // if(sDetalView.indexOf("EC") >= 0){
-        //   oData.push({
-        //     Quacd : 'A'
-        //   });
-        // }
-
-       
-
         oModel.setData(oData);
         Fragment.byId(Viewid, "smartTable_edit").getTable().setModel(oModel);
         

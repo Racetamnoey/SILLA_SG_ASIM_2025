@@ -1373,6 +1373,14 @@ sap.ui.define(
 
                 }
             },
+
+            MATJJ: {
+                validate: async function (context, sValueHelpValueKey) {
+
+
+                }
+            },
+
             WAERS: {
                 validate: async function (context, sValueHelpValueKey) {
                     //대문자로 변경 후 검색

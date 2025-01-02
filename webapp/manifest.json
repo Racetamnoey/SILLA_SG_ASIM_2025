@@ -360,7 +360,6 @@
           "semanticObject": "IM",
           "action": "MAIN",
           "title": "{{flpTitle}}",
-          "subTitle": "{{flpSubtitle}}",
           "icon": ""
         },
         "IM-MAIN": {
