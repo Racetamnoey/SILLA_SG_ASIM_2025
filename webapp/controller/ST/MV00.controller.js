@@ -2336,97 +2336,204 @@ sap.ui.define(
         return sReturnVal;
       },
 
-      _getGridKeyCheck: function (sViewId){
+      // _getGridKeyCheck: function (sViewId){
 
-        var self = this;
-        var sFieldkey = self._getViewManage(sViewId,"Fieldkey");
-        sFieldkey = sFieldkey.split("|");
-        var oTable = sap.ui.getCore().byId(sViewId+"--smartTable_edit").getTable(),
-        oModel = self.getView().getModel("to_Item"),
-        aSelectedRows = self._getSelectedRow(oModel, oTable),
-        aSelectedIndex = oTable.getSelectedIndices(),
-        sKeyChk = 0,
-        aErrorFields = [];
+      //   var self = this;
+      //   var sFieldkey = self._getViewManage(sViewId,"Fieldkey");
+      //   sFieldkey = sFieldkey.split("|");
+      //   var oTable = sap.ui.getCore().byId(sViewId+"--smartTable_edit").getTable(),
+      //   oModel = self.getView().getModel("to_Item"),
+      //   aSelectedRows = self._getSelectedRow(oModel, oTable),
+      //   aSelectedIndex = oTable.getSelectedIndices(),
+      //   sKeyChk = 0,
+      //   aErrorFields = [];
 
-        oTable.getRows().forEach((oRow, rowIndex) => {
-          // console.log(rowIndex)
-          // self._markNoneInRow(oTable,rowIndex)
-        });
-        if(aSelectedRows.length) { 
-          aSelectedRows.forEach(function(rowIdx, i){
-            sFieldkey.forEach(function(cellIdx){
-               if(rowIdx[cellIdx] === "" || rowIdx[cellIdx] === undefined || rowIdx[cellIdx] === null ){
-                oTable.getRows()[aSelectedIndex[i]].getCells().forEach((cell) => {
-                  var oInput = cell.getAggregation("edit");
-                  if (oInput && oInput instanceof sap.m.Input || oInput instanceof sap.m.DatePicker) {
-                    var bindingPath =
-                      oInput.getBindingInfo("value") &&
-                      oInput.getBindingInfo("value").binding &&
-                      oInput.getBindingInfo("value").binding.sPath;
-                    if (cellIdx.includes(bindingPath)) { 
-                      var oInputLabel = oInput.getLabels()[0].getAggregation('label').getProperty('text');
-                      oInputLabel = oInputLabel + "은(는) 필수 입력값입니다.";
-                      aErrorFields.push(oInputLabel);
-                      oInput.setValueState("Error");
-                      oInput.setValueStateText(oInputLabel)
-                      sKeyChk++;
-                    }
-                  }
-                });
-              }
-            });
-          }.bind(self));
+      //   oTable.getRows().forEach((oRow, rowIndex) => {
+      //     // console.log(rowIndex)
+      //     // self._markNoneInRow(oTable,rowIndex)
+      //   });
+      //   // if(aSelectedRows.length) { 
+      //   //   aSelectedRows.forEach(function(rowIdx, i){
+      //   //     sFieldkey.forEach(function(cellIdx){
+      //   //        if(rowIdx[cellIdx] === "" || rowIdx[cellIdx] === undefined || rowIdx[cellIdx] === null ){
+      //   //         oTable.getRows()[aSelectedIndex[i]].getCells().forEach((cell) => {
+      //   //           var oInput = cell.getAggregation("edit");
+      //   //           if (oInput && oInput instanceof sap.m.Input || oInput instanceof sap.m.DatePicker) {
+      //   //             var bindingPath =
+      //   //               oInput.getBindingInfo("value") &&
+      //   //               oInput.getBindingInfo("value").binding &&
+      //   //               oInput.getBindingInfo("value").binding.sPath;
+      //   //             if (cellIdx.includes(bindingPath)) { 
+      //   //               var oInputLabel = oInput.getLabels()[0].getAggregation('label').getProperty('text');
+      //   //               oInputLabel = oInputLabel + "은(는) 필수 입력값입니다.";
+      //   //               aErrorFields.push(oInputLabel);
+      //   //               oInput.setValueState("Error");
+      //   //               oInput.setValueStateText(oInputLabel)
+      //   //               sKeyChk++;
+      //   //             }
+      //   //           }
+      //   //         });
+      //   //       }
+      //   //     });
+      //   //   }.bind(self));
+
+      //   if(aSelectedRows.length) {
+      //     aSelectedRows.forEach(function(rowIdx, i) {
+      //       sFieldkey.forEach(function(cellIdx) {
+      //         if(rowIdx[cellIdx] === "" || rowIdx[cellIdx] === undefined || rowIdx[cellIdx] === null) {
+      //           // 변경된 부분: getAllCurrentContexts()를 사용하여 데이터 접근
+      //           var oRowContext = oTable.getBinding('rows').getAllCurrentContexts()[aSelectedIndex[i]];
+      //           var oRowData = oRowContext.getObject();
+                
+      //           // 바인딩 정보 가져오기
+      //           var oTable = self.getView().byId("smartTable").getTable();
+      //           var aColumns = oTable.getColumns();
+                
+      //           aColumns.forEach(function(oColumn) {
+      //             var oTemplate = oColumn.getTemplate();
+      //             if (oTemplate && (oTemplate instanceof sap.m.Input || oTemplate instanceof sap.m.DatePicker)) {
+      //               var bindingPath = oTemplate.getBindingInfo("value") && 
+      //                               oTemplate.getBindingInfo("value").binding && 
+      //                               oTemplate.getBindingInfo("value").binding.sPath;
+                    
+      //               if (cellIdx.includes(bindingPath)) {
+      //                 var oInputLabel = oTemplate.getLabels()[0].getAggregation('label').getProperty('text');
+      //                 oInputLabel = oInputLabel + "은(는) 필수 입력값입니다.";
+      //                 aErrorFields.push(oInputLabel);
+                      
+      //                 // 에러 상태 설정은 template에 적용
+      //                 oTemplate.setValueState("Error");
+      //                 oTemplate.setValueStateText(oInputLabel);
+      //                 sKeyChk++;
+      //               }
+      //             }
+      //           });
+      //         }
+      //       });
+      //     }.bind(self));
+        
           
+      //   }
+      //   // if (aSelectedRows.length) {
+      //   //   // 테이블의 전체 데이터 가져오기
+      //   //   var oTableModel = oTable.getModel();
+      //   //   var sPath = oTable.getBinding("rows").getPath(); // 데이터가 바인딩된 경로
+      //   //   var aTableData = oTableModel.getProperty(sPath); // 전체 데이터 가져오기
+        
+      //   //   aSelectedRows.forEach(function (rowIdx, i) {
+      //   //     // 선택된 행 데이터 확인
+      //   //     var oRowData = aTableData[rowIdx]; // 전체 데이터에서 특정 행 데이터 참조
+        
+      //   //     sFieldkey.forEach(function (cellIdx) {
+      //   //       if (
+      //   //         oRowData[cellIdx] === "" ||
+      //   //         oRowData[cellIdx] === undefined ||
+      //   //         oRowData[cellIdx] === null
+      //   //       ) {
+      //   //         // 렌더링된 셀 가져오기
+      //   //         oTable.getRows()[aSelectedIndex[i]].getCells().forEach((cell) => {
+      //   //           var oInput = cell.getAggregation("edit");
+      //   //           if (
+      //   //             oInput &&
+      //   //             (oInput instanceof sap.m.Input || oInput instanceof sap.m.DatePicker)
+      //   //           ) {
+      //   //             var bindingPath =
+      //   //               oInput.getBindingInfo("value") &&
+      //   //               oInput.getBindingInfo("value").binding &&
+      //   //               oInput.getBindingInfo("value").binding.sPath;
+      //   //             if (cellIdx.includes(bindingPath)) {
+      //   //               var oInputLabel = oInput
+      //   //                 .getLabels()[0]
+      //   //                 .getAggregation("label")
+      //   //                 .getProperty("text");
+      //   //               oInputLabel = oInputLabel + "은(는) 필수 입력값입니다.";
+      //   //               aErrorFields.push(oInputLabel);
+      //   //               oInput.setValueState("Error");
+      //   //               oInput.setValueStateText(oInputLabel);
+      //   //               sKeyChk++;
+      //   //             }
+      //   //           }
+      //   //         });
+      //   //       }
+      //   //     });
+      //   //   });
+      //   // }
+        
+      //   return aErrorFields;
+
+      // },
+      _getGridKeyCheck: function (sViewId) {
+        var self = this;
+        var sFieldkey = self._getViewManage(sViewId, "Fieldkey");
+        sFieldkey = sFieldkey.split("|");
+        var oTable = sap.ui.getCore().byId(sViewId + "--smartTable_edit").getTable();
+        var oModel = self.getView().getModel("to_Item");
+        var aSelectedIndices = oTable.getSelectedIndices();
+        var sKeyChk = 0;
+        var aErrorFields = [];
+        
+        // 테이블의 바인딩된 모든 데이터 컨텍스트 가져오기
+        var oBinding = oTable.getBinding("rows");
+        var aAllContexts = oBinding.getAllCurrentContexts();
+        
+        // 선택된 인덱스에 해당하는 실제 데이터 가져오기
+        var aSelectedRows = aSelectedIndices.map(function(iIndex) {
+            return aAllContexts[iIndex].getObject();
+        });
+    
+        if (aSelectedRows.length) {
+            aSelectedRows.forEach(function(rowData, i) {
+                sFieldkey.forEach(function(cellIdx) {
+                    if (rowData[cellIdx] === "" || rowData[cellIdx] === undefined || rowData[cellIdx] === null) {
+                        // 컬럼 정보 가져오기
+                        var aColumns = oTable.getColumns();
+                        aColumns.forEach(function(oColumn) {
+                            var oTemplate = oColumn.getTemplate();
+                            if (oTemplate && (oTemplate instanceof sap.m.Input || oTemplate instanceof sap.m.DatePicker)) {
+                                var bindingPath = oTemplate.getBindingInfo("value") &&
+                                                oTemplate.getBindingInfo("value").binding &&
+                                                oTemplate.getBindingInfo("value").binding.sPath;
+                                
+                                if (cellIdx.includes(bindingPath)) {
+                                    // 라벨 정보 가져오기
+                                    var oInputLabel = oTemplate.getLabels() && 
+                                                    oTemplate.getLabels()[0] && 
+                                                    oTemplate.getLabels()[0].getAggregation('label') &&
+                                                    oTemplate.getLabels()[0].getAggregation('label').getProperty('text');
+                                                    
+                                    oInputLabel = oInputLabel + "은(는) 필수 입력값입니다.";
+                                    aErrorFields.push(oInputLabel);
+                                    
+                                    // 실제 화면에 보이는 셀에만 에러 상태 설정
+                                    var visibleRow = oTable.getRows()[i];
+                                    if (visibleRow) {
+                                        var cells = visibleRow.getCells();
+                                        cells.forEach(function(cell) {
+                                            var oInput = cell.getAggregation("edit");
+                                            if (oInput && 
+                                                (oInput instanceof sap.m.Input || oInput instanceof sap.m.DatePicker) &&
+                                                oInput.getBindingInfo("value") &&
+                                                oInput.getBindingInfo("value").binding &&
+                                                oInput.getBindingInfo("value").binding.sPath === bindingPath) {
+                                                oInput.setValueState("Error");
+                                                oInput.setValueStateText(oInputLabel);
+                                            }
+                                        });
+                                    }
+                                    sKeyChk++;
+                                }
+                            }
+                        });
+                    }
+                });
+            }.bind(self));
         }
-        // if (aSelectedRows.length) {
-        //   // 테이블의 전체 데이터 가져오기
-        //   var oTableModel = oTable.getModel();
-        //   var sPath = oTable.getBinding("rows").getPath(); // 데이터가 바인딩된 경로
-        //   var aTableData = oTableModel.getProperty(sPath); // 전체 데이터 가져오기
         
-        //   aSelectedRows.forEach(function (rowIdx, i) {
-        //     // 선택된 행 데이터 확인
-        //     var oRowData = aTableData[rowIdx]; // 전체 데이터에서 특정 행 데이터 참조
-        
-        //     sFieldkey.forEach(function (cellIdx) {
-        //       if (
-        //         oRowData[cellIdx] === "" ||
-        //         oRowData[cellIdx] === undefined ||
-        //         oRowData[cellIdx] === null
-        //       ) {
-        //         // 렌더링된 셀 가져오기
-        //         oTable.getRows()[aSelectedIndex[i]].getCells().forEach((cell) => {
-        //           var oInput = cell.getAggregation("edit");
-        //           if (
-        //             oInput &&
-        //             (oInput instanceof sap.m.Input || oInput instanceof sap.m.DatePicker)
-        //           ) {
-        //             var bindingPath =
-        //               oInput.getBindingInfo("value") &&
-        //               oInput.getBindingInfo("value").binding &&
-        //               oInput.getBindingInfo("value").binding.sPath;
-        //             if (cellIdx.includes(bindingPath)) {
-        //               var oInputLabel = oInput
-        //                 .getLabels()[0]
-        //                 .getAggregation("label")
-        //                 .getProperty("text");
-        //               oInputLabel = oInputLabel + "은(는) 필수 입력값입니다.";
-        //               aErrorFields.push(oInputLabel);
-        //               oInput.setValueState("Error");
-        //               oInput.setValueStateText(oInputLabel);
-        //               sKeyChk++;
-        //             }
-        //           }
-        //         });
-        //       }
-        //     });
-        //   });
-        // }
-        
-        return aErrorFields;
-
-      },
-
+        return {
+            keyChk: sKeyChk,
+            errorFields: aErrorFields
+        };
+    },
       _markNoneInRow: function (oTable, rowIndex) {
         oTable
           .getRows()
@@ -4228,7 +4335,7 @@ sap.ui.define(
       // 유효성 검사 및 값 매핑 수행
       for (let i = 0; i < aUploadData.length; i++) {
           _this.onPressCreate("IMIT");
-          await triggerOnChange(aUploadData[i], i);
+          await triggerOnChange(aUploadData[i], i); 
       }
   
       // 모델 및 UI 업데이트
@@ -4246,8 +4353,8 @@ sap.ui.define(
 
       function adjustTableRows(table, dataLength) {
         const minRows = 10;  // 최소 표시 행 수
-        const maxRows = 100; // 최대 표시 행 수
-        const newRowCount = Math.min(Math.max(dataLength, minRows), maxRows);
+        // const maxRows = 500; // 최대 표시 행 수
+        const newRowCount = Math.max(dataLength, minRows);
         table.setVisibleRowCount(newRowCount);
       }
   },
