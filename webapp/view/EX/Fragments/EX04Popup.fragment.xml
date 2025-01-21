@@ -67,8 +67,8 @@
      </smartTable:customToolbar>
      <Table
      sticky="ColumnHeaders,HeaderToolbar"
-     growing="false"
-     growingThreshold="15"
+     growing="true"
+     growingThreshold="1000"
      mode="MultiSelect"
      selectionChange="onTableItemSelectionChange" >
        <ColumnListItem type="Inactive"></ColumnListItem>

@@ -4,8 +4,9 @@ sap.ui.define([
     "sap/ui/model/Filter",
 	"sap/m/MessageToast",
 	"sap/ui/model/Sorter",
-	"sap/ui/model/json/JSONModel"
-], function (Controller, History, Filter, MessageToast, Sorter, JSONModel) {
+	"sap/ui/model/json/JSONModel",
+	"sap/m/MessageBox",
+], function (Controller, History, Filter, MessageToast, Sorter, JSONModel,MessageBoxMessageBox) {
     "use strict";
 
     return Controller.extend("asim.controller.BaseController", {
@@ -127,25 +128,85 @@ sap.ui.define([
 
         },
 
-		_getODataUpdate : function(oModel, updateContext, oData){
-			var deferred = $.Deferred();
+		// _getODataUpdate : function(oModel, updateContext, oData){
+		// 	var deferred = $.Deferred();
 		
-			oModel.update(updateContext, oData,{
+		// 	oModel.update(updateContext, oData,{
+		// 		merge: true, // This is for PATCH, if you want to use PUT set this to false
+		// 		success : function(oReturn){
+		// 			deferred.resolve(oReturn);
+		// 		},
+		// 		error: function(oError) {
+		// 			deferred.reject(oError);
+		// 			try{
+		// 				var oResponseTextData = JSON.parse(oError.responseText);
+		// 				MessageToast.show(oResponseTextData.error.message.value);
+		// 			}catch(e){
+		// 				MessageToast.show(oError.message + "_" + oError.statusCode);
+		// 			}
+		// 		}
+		// 	});
+		
+		// 	return deferred.promise();
+		// },
+
+		_getODataUpdate: function(oModel, updateContext, oData) {
+			var deferred = $.Deferred();
+		 
+			oModel.update(updateContext, oData, {
 				merge: true, // This is for PATCH, if you want to use PUT set this to false
-				success : function(oReturn){
+				success: function(oReturn) {
 					deferred.resolve(oReturn);
 				},
 				error: function(oError) {
 					deferred.reject(oError);
-					try{
+					try {
 						var oResponseTextData = JSON.parse(oError.responseText);
-						MessageToast.show(oResponseTextData.error.message.value);
-					}catch(e){
-						MessageToast.show(oError.message + "_" + oError.statusCode);
+						
+						// MessageBox로 변경하고 상세 메시지 처리 추가
+						if (oResponseTextData.error && 
+							oResponseTextData.error.innererror && 
+							oResponseTextData.error.innererror.errordetails) {
+							
+							var errorMessages = oResponseTextData.error.innererror.errordetails
+								.map(function(detail) {
+									return "• " + detail.message;
+								})
+								.join("<br>");
+							
+							sap.m.MessageBox.error("저장 중 오류가 발생하였습니다.", {
+								title: "Error",
+								id: "errorMessageBox",
+								details: "<p>상세 내용:</p><p><strong>" + errorMessages + "</strong></p>",
+								contentWidth: "auto",
+								onClose: function(oAction) {
+								}
+							});
+						} else {
+							// errordetails가 없는 경우 기본 에러 메시지 표시
+							sap.m.MessageBox.error("저장 중 오류가 발생하였습니다.", {
+								title: "Error",
+								id: "errorMessageBox",
+								details: "<p>상세 내용:</p><p><strong>• " + oResponseTextData.error.message.value + "</strong></p>",
+								contentWidth: "auto",
+								onClose: function(oAction) {
+								}
+							});
+						}
+					} catch(e) {
+						// JSON 파싱 실패 시 기본 에러 메시지 표시
+						sap.m.MessageBox.error("저장 중 오류가 발생하였습니다.", {
+							title: "Error",
+							id: "errorMessageBox",
+							details: "<p>상세 내용:</p><p><strong>• " + oError.message + "_" + oError.statusCode + "</strong></p>",
+							contentWidth: "auto",
+							onClose: function(oAction) {
+							}
+						});
 					}
 				}
 			});
-		
+		 
 			return deferred.promise();
 		},
 

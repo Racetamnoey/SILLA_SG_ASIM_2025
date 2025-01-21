@@ -50,6 +50,7 @@
       showRowCount="true"
       class="sapUiResponsiveContentPadding"
       alignItems="Stretch"
+      beforeRebindTable="onBeforeRebindTablePopUp"
       enableAutoColumnWidth="true"
       initiallyVisibleFields="Reqmu,Reqno,Cont1,Lifnr,Itmno,Matnr,Werks,Reqmg,Divmg,Reqnr,Reqdt,Inco1,Zterm"
       enableAutoBinding="true">
@@ -62,8 +63,9 @@
      </smartTable:customToolbar>
       <Table
       sticky="ColumnHeaders,HeaderToolbar"
-      growing="false"
+      growing="true"
       mode="MultiSelect"
+      growingThreshold="1000"
       selectionChange="onTableItemSelectionChange" >
         <ColumnListItem type="Inactive"></ColumnListItem>
       </Table>

@@ -39,6 +39,7 @@
       initiallyVisibleFields="Reqmu,Reqno,Cont1,Zcdnoa,Zcdnota,WaersFees,RmwwrFeest,Wmwst1Feest,RmwwrFeesa,Wmwst1Feesa,RmwwrFees,Wmwst1Fees"
       enableAutoColumnWidth="true"
       enableAutoBinding="true"
+  
       fieldChange="onTableFieldChange"
 			app:useSmartField = "true"
       beforeRebindTable="onBeforeRebindTable"

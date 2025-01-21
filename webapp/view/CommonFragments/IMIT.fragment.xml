@@ -47,7 +47,7 @@ xmlns:u="sap.ui.unified"
 						<m:content>
 							<m:ToolbarSpacer/>
 							<m:Button id="templateBtn" icon="sap-icon://excel-attachment" tooltip="Template File" visible="false" text="{i18n>BTN_TEMP}" press="excelTempletDown" />
-							<u:FileUploader id="iFileUploader" buttonText="{i18n>BTN_FILEUPLOADER}" visible="false" uploadComplete="excelHandleUploadComplete"/>
+							<u:FileUploader id="iFileUploader" buttonText="{i18n>BTN_FILEUPLOADER}" visible="false" uploadComplete="excelHandleUploadComplete"/> 
 							<m:Button id="uploadBtn" icon="sap-icon://upload" text="{i18n>BTN_UPLOAD}" tooltip="Upload File" visible="false" press="excelHandleUploadPress"/>
 							<m:ToolbarSeparator id="uploadSeparator" visible="false" />
 							<m:Button text="생성" id="createBtn" press="onPressCreate('IMIT')"   enabled="{listView>/createButton}"/>
@@ -58,7 +58,7 @@ xmlns:u="sap.ui.unified"
 					</m:Toolbar>
 				</smartTable:customToolbar>
 				<!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
-				<ui:Table id="innerTable_edit" selectionMode="MultiToggle" visibleRowCount='15' rowActionCount="1">
+				<ui:Table id="innerTable_edit" selectionMode="MultiToggle" rowActionCount="1" threshold="20">
 					<ui:columns></ui:columns>
 					<ui:rowActionTemplate>
                         <ui:RowAction>

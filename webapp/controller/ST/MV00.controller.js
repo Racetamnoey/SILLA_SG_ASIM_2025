@@ -374,8 +374,20 @@ sap.ui.define(
             self._smartTableSet(item)
             return;
           }
+          if (sPath.startsWith("\"") && sPath.endsWith("\"")) {
+              sPath = sPath.substring(1, sPath.length - 1);
+          }
 
+          var aItems = sPath.split("|");
+
+          var iCount = aItems.length;
+
+          console.log("Split된 아이템 개수:", iCount);
+          console.log(aItems);
           var oOdataModel_edit = self.getOwnerComponent().getModel(sBindModel_iDs);
+          if (iCount > 10) {
+            oSmartTable_edit.getTable().setVisibleRowCount(iCount);
+          }
           oSmartTable_edit.setModel(oOdataModel_edit);
           oSmartTable_edit.setEntitySet(sBindModel_iEn);
           oSmartTable_edit.setTableBindingPath("to_Item>/");
@@ -544,18 +556,25 @@ sap.ui.define(
         var self = this;
         var oView = self.getView();
         var oOdataModel = oView.getModel(sBindModel_iDs);
+        
         var aFilter = [];
         aFilter.push(new Filter("ParentUUID", "EQ", sUuid));
+        
         var sSorter = [];
-        sSorter.push(new Sorter("Itmno", false));// true > asc, false > desc,
-
+        sSorter.push(new Sorter("Itmno", false)); // true면 오름차순, false면 내림차순
+    
         await oOdataModel.read("/" + sBindModel_iEn, {
-          filters: aFilter,
-          sorters: sSorter,
-          success: self._handleModelReadSuccess.bind(self),
-          error: self._handleModelReadError.bind(self),
+            filters: aFilter,
+            sorters: sSorter,
+            // URL 파라미터 지정
+            urlParameters: {
+                "$top": "9999"  
+            },
+            success: self._handleModelReadSuccess.bind(self),
+            error: self._handleModelReadError.bind(self),
         });
       },
+    
 
       _fetchAndSetEmptyDataStructure: function () {
         var self = this;
@@ -642,6 +661,9 @@ sap.ui.define(
           await oOdataModel.read("/" + sBindModel_iEn_Ref, {
             filters: [aFilters],
             sorters: sSorter,
+            urlParameters: {
+              "$top": "9999"  
+            },
             success: self._handleModelReadSuccess.bind(self),
             error: self._handleModelReadError.bind(self),
           });
@@ -665,6 +687,9 @@ sap.ui.define(
 
           await oOdataModel.read("/" + sBindModel_iEn_Ref, {
             filters: [aFilters],
+            urlParameters: {
+              "$top": "9999" 
+            },
             success: self._handleModelReadSuccess.bind(self),
             error: self._handleModelReadError.bind(self),
           });
@@ -683,6 +708,9 @@ sap.ui.define(
 
           await oOdataModel.read("/" + sBindModel_iEn_Ref, {
             filters: [aFilters],
+            urlParameters: {
+              "$top": "9999"  
+            },
             success: self._handleModelReadSuccess.bind(self),
             error: self._handleModelReadError.bind(self),
           });
@@ -708,6 +736,9 @@ sap.ui.define(
 
           await oOdataModel.read("/" + sBindModel_iEn_Ref, {
             filters: [aFilters],
+            urlParameters: {
+              "$top": "9999"  
+            },
             success: self._handleModelReadSuccess.bind(self),
             error: self._handleModelReadError.bind(self),
           });
@@ -728,6 +759,9 @@ sap.ui.define(
 
           await oOdataModel.read("/" + sBindModel_iEn_Ref, {
             filters: [aFilters],
+            urlParameters: {
+              "$top": "9999"  
+            },
             success: self._handleModelReadSuccess.bind(self),
             error: self._handleModelReadError.bind(self),
           });
@@ -759,6 +793,9 @@ sap.ui.define(
           aFilters = new Filter({ filters: aFilterOr, and: false});
           await oOdataModel.read("/" + sBindModel_iEn_Ref, {
             filters: [aFilters],
+            urlParameters: {
+              "$top": "9999"  
+            },
             success: self._handleModelReadSuccess.bind(self),
             error: self._handleModelReadError.bind(self)
           });  
@@ -771,6 +808,9 @@ sap.ui.define(
           await oOdataModel.read("/"+sBindModel_iEn_Ref, {
             filters: aFilterOr,
             sorters: sSorter,
+            urlParameters: {
+              "$top": "9999"  
+            },
             success: self._handleModelReadSuccess.bind(self),
             error: self._handleModelReadError.bind(self)
           });
@@ -1441,6 +1481,15 @@ sap.ui.define(
               aColumns.setWidth("300px");
           }
         });
+
+        // adjustTableRows(oTable, 500);
+
+        function adjustTableRows(table, dataLength) {
+          const minRows = 10;  // 최소 표시 행 수
+          // const maxRows = 500; // 최대 표시 행 수
+          const newRowCount = Math.max(dataLength, minRows);
+          table.setVisibleRowCount(newRowCount);
+        }
       },
 
       //CRUD 처리 시 그리드 데이터 새로고침
@@ -2194,18 +2243,27 @@ sap.ui.define(
                   .join("<br>");
               }
               
-              if (errorMessages === "") {
-                errorMessages = oResponseTextData.error.message.value;
-              }
-              
-              sap.m.MessageBox.error("저장 중 오류가 발생하였습니다.", {
-                title: "Error",
-                id: "errorMessageBox",
-                details: "<p><strong>" + errorMessages + "</strong></p>",
-                contentWidth: "auto",
-                onClose: function (oAction) {
-                }
-              });
+              if (oResponseTextData.error && 
+                oResponseTextData.error.innererror && 
+                oResponseTextData.error.innererror.errordetails) {
+                
+                // 모든 errordetails의 메시지를 수집하고 bullet point 형식으로 포맷팅
+                var errorMessages = oResponseTextData.error.innererror.errordetails
+                    .map(function(detail) {
+                        return "• " + detail.message;  // bullet point 추가
+                    })
+                    .join("<br>");  // <br> 태그로 줄바꿈
+                
+                // MessageBox로 에러 표시
+                sap.m.MessageBox.error("저장 중 오류가 발생하였습니다.", {
+                    title: "Error",
+                    id: "errorMessageBox",
+                    details: "<p>상세 내용:</p><p><strong>" + errorMessages + "</strong></p>",
+                    contentWidth: "auto",
+                    onClose: function (oAction) {
+                    }
+                });
+            }
               
               var oModel = self.getView().getModel();
               self._getODataDelete(oModel, "/" + sBindModel_hEn + "(guid'" + sCreateUuid + "')");

@@ -494,6 +494,16 @@ sap.ui.define(
         // 스마트 테이블의 로딩 상태 해제
         oEvent.getSource().setBusy(false);
       },
+
+      // onBeforeRebindTablePopUp : function(oEvent){
+      //   var oBindingParams = oEvent.getParameter("bindingParams");
+    
+      //   if (!oBindingParams.parameters) {
+      //       oBindingParams.parameters = {};
+      //   }
+    
+      //   oBindingParams.parameters["$top"] = 9999; 
+      // },
       
       
 
