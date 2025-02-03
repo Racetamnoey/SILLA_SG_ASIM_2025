@@ -21,6 +21,6 @@ builder:
           name: Y_ASIM
           description: ""
           package: ZIM
-          transport: JBCK904426
+          transport: JBCK904624
         exclude:
           - /test/

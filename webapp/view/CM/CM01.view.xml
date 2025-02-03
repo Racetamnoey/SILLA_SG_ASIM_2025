@@ -16,7 +16,7 @@ xmlns:tnt="sap.tnt" xmlns:ui="sap.ui.table" xmlns:mvc="sap.ui.core.mvc" xmlns:sf
         <content>
             <smartTable:SmartTable
             id="smartTable" entitySet="YI_ASIM0000N" smartFilterId="smartFilterBar" tableType="Table" initiallyVisibleFields="Zcode,Ztext" 
-                showVariantManagement="true"  showTablePersonalisation="true" persistencyKey="codeTable" enableAutoColumnWidth="true" enableAutoBinding="true" useTablePersonalisation="true" header="[IM]코드 관리" showRowCount="true">
+                showVariantManagement="true"  showTablePersonalisation="true" persistencyKey="codeTable" enableAutoColumnWidth="true" enableAutoBinding="false" useTablePersonalisation="true" header="[IM]코드 관리" showRowCount="true">
                 <smartTable:customToolbar>
                     <m:Toolbar>
                         <m:content>

@@ -53,7 +53,7 @@
       alignItems="Stretch"
       enableAutoColumnWidth="true"
       initiallyVisibleFields="Refdiv,Reqmu,Blino,Bleno,Lifnr,Itmno,Matnr,Werks,Blmng,Bletd,Bleta,Ebeln,Inco1"
-      enableAutoBinding="true">
+      enableAutoBinding="false">
       <smartTable:customToolbar>
         <Toolbar >
             <content>
