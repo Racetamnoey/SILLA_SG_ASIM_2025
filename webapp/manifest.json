@@ -724,6 +724,13 @@
           ]
         },
         {
+          "name": "IM03",
+          "pattern": "IM03",
+          "target": [
+            "TargetIM03"
+          ]
+        },
+        {
           "name": "BL01",
           "pattern": "BL01",
           "target": [
@@ -908,6 +915,14 @@
           "clearControlAggregation": false,
           "viewId": "IM02",
           "viewName": "IM02",
+          "viewPath": "asim.view.IM"
+        },
+        "TargetIM03": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "IM03",
+          "viewName": "IM03",
           "viewPath": "asim.view.IM"
         },
         "TargetBL": {

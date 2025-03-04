@@ -10,12 +10,16 @@ sap.ui.define([
     "sap/m/Token",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
-	"sap/m/MenuItem"
+	"sap/m/MenuItem",
+    "sap/ui/unified/FileUploader",
+    "sap/m/Text",
+    "sap/m/Button"
+
 ],
     /**
      * @param {typeof sap.ui.core.mvc.Controller} Controller
      */
-    function (BaseController, JSONModel, Filter, Sorter, FilterOperator, GroupHeaderListItem, Device, Fragment, Token, MessageBox, MessageToast, MenuItem) {
+    function (BaseController, JSONModel, Filter, Sorter, FilterOperator, GroupHeaderListItem, Device, Fragment, Token, MessageBox, MessageToast, MenuItem,FileUploader, Text, Button) {
         "use strict";
 
         /* 상세화면 변수세팅 */
@@ -413,6 +417,70 @@ sap.ui.define([
 
                 
             },
+
+            onPressMultiCreate : function () {
+                //route IM03
+                var oRouter = this.getRouter();
+                oRouter.navTo("IM03");
+                
+            },
+
+            // onPressMultiCreate : function () {
+            //     var oView = this.getView();
+            //     var oModel = oView.getModel("asim01Service");
+
+            //     if (!this._pMultiDialog) {
+            //         this._pMultiDialog = Fragment.load({
+            //             id: "IM01Multi",
+            //             name: "asim.view.IM.Fragments.IM01Multi",
+            //             controller: this
+            //         }).then(function(aControls) {
+            //             this._oFileUploader = aControls[0];  // 파일 업로더 저장
+            //             var oDialog = aControls[1];          // 다이얼로그 저장
+            
+            //             oView.addDependent(this._oFileUploader);
+            //             oDialog.attachAfterOpen(this.onMultiCreateDialogAfterOpen, this);
+            //             oView.addDependent(oDialog);
+            
+            //             var oHeaderContext = oModel.createEntry("/YI_ASIM_IM_MULTI", {});
+            //             oDialog.setBindingContext(oHeaderContext);
+            //             return oDialog;
+            //         }.bind(this));
+            //     }
+            //     this._pMultiDialog.then(function(oDialog){
+            //         oDialog.open();
+            //     });
+            
+            // },
+
+            // onMultiCreateDialogAfterOpen : function (oEvent) {
+            //     var oSmartForm = sap.ui.core.Fragment.byId("IM01Multi", "BJIF");
+            //     if (oSmartForm) {
+            //         oSmartForm.attachBrowserEvent("click", this._onSmartFormClick.bind(this));
+            //     } else {
+            //         jQuery.sap.log.warning("SmartForm 'BJIF'를 찾을 수 없습니다.");
+            //     }
+            //     this._oWizard = this.byId("CreateMultiImportWizard");
+            //     this._iSelectedStepIndex = 0;
+            //     this._oSelectedStep = this._oWizard.getSteps()[this._iSelectedStepIndex];
+
+            //     // this.handleButtonsVisibility();
+            // },
+
+            // _onSmartFormClick: function(oEvent) {
+            //     if (this._oFileUploader) {
+            //         // 파일 업로더의 DOM 영역에서 input[type="file"] 요소를 찾습니다.
+            //         var $fileInput = this._oFileUploader.$().find("input[type='file']");
+            //         if ($fileInput && $fileInput.length > 0) {
+            //             $fileInput.click();
+            //         } else {
+            //             jQuery.sap.log.warning("FileUploader의 파일 입력 요소를 찾을 수 없습니다.");
+            //         }
+            //     } else {
+            //         jQuery.sap.log.warning("FileUploader 컨트롤이 저장되어 있지 않습니다.");
+            //     }
+            // },
+            
 
             onPressEX : function () {
                 var self = this,

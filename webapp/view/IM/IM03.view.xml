@@ -1,0 +1,145 @@
+<mvc:View
+    controllerName="asim.controller.IM.IM03"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:bar="sap.ndc"
+    xmlns:footerbar="sap.ushell.ui.footerbar"
+    xmlns:l="sap.ui.layout"
+    xmlns:ui='sap.ui.table'
+    xmlns:unified="sap.ui.unified"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:rowmodes="sap.ui.table.rowmodes"
+    xmlns:f="sap.f"
+    xmlns:chart="sap.suite.ui.microchart"
+    xmlns:semantic="sap.m.semantic"
+    xmlns="sap.m"
+    height="100%"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+>
+    <f:DynamicPage id="dynamicPage" headerExpanded="true" toggleHeaderOnTitleClick="true"
+        
+        showFooter="true">
+        <!-- DynamicPage Title -->
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:content>
+                    <HBox justifyContent="Center" alignItems="Center" fitContainer="true">
+                        <unified:FileUploader id="im03.uploader"
+                            name="postingExcelUpload"
+                            width="600px"
+                            tooltip="{i18n>SelectFile}"
+                            class="sapUiSmallMarginEnd"
+                            change="onFileChange"
+                            uploadComplete="excelHandleUploadComplete"
+                            fileType="xls,xlsx"
+                            iconFirst="true"
+                            icon="sap-icon://open-folder"
+                            sendXHR="true"
+                            sameFilenameAllowed="true"
+                            maximumFileSize="100"
+                            uploadOnChange="false"
+                            useMultipart="false"
+                            placeholder="{i18n>UploadHint}" />
+                        <Button id="downloadButton"
+                            visible="true"
+                            text="{i18n>템플릿 다운로드}"
+                            tooltip="{i18n>DownloadButtonText}"
+                            type="Transparent"
+                            press="onDownloadPress"
+                            class="sapUiNoMarginBegin" />
+                            <Button
+                            id="idMessageIndicator"
+                            text="생성"
+                            type="Emphasized"
+                            enabled="{/selectedItems}"
+                            press="onCreateButtonPress"
+                            tooltip="{i18n>TOOLTIP_MESSAGE_BUTTON}" />
+                        <Button
+                            id="idTestButton"
+                            text="테스트"
+                            type="Emphasized"
+                            enabled="{/selectedItems}"
+                            press="onSampleUpload"
+                            tooltip="{i18n>TOOLTIP_MESSAGE_BUTTON}" />
+                    </HBox>
+                </f:content>
+            </f:DynamicPageTitle>
+        </f:title>
+
+        <!-- DynamicPage Content -->
+        <f:content>
+            <!-- <smartTable:SmartTable
+                id="smartTable"
+                header="수입계약 일괄생성"
+                tableType="Table"
+                useExportToExcel="true"
+                showRowCount="true"
+                enableAutoBinding="false"
+                persistencyKey="PurchaseListTable"
+                personalization="true"
+                beforeRebindTable="onBeforeRebindTable"
+                class="sapUiResponsiveMargin"
+                showFullScreenButton="true"
+                entitySet="YI_ASIM_IM_MULTI3"
+                dataReceived="onDataReceived">
+
+                <smartTable:customToolbar>
+                    <OverflowToolbar design="Transparent">
+                        <Title text="엑셀 데이터" />
+                        <ToolbarSpacer />
+                    </OverflowToolbar>
+                </smartTable:customToolbar>
+                <smartTable:layoutData>
+                    <FlexItemData growFactor="1" baseSize="0%" />
+                </smartTable:layoutData>
+                <ui:Table
+                    id="idPurchaseTable"
+                    selectionMode="None"
+                    visibleRowCount="25"
+                    visibleRowCountMode="Fixed"
+                    fixedColumnCount="1"
+                    enableSelectAll="true"
+                    enableColumnReordering="true"
+                    enableColumnFreeze="true"
+                    rowSelectionChange="onRowSelectionChange">
+                   
+                </ui:Table>
+            </smartTable:SmartTable> -->
+            <ui:Table
+                xmlns:ui="sap.ui.table"
+                xmlns:m="sap.m"
+                id="idPurchaseTable"
+                rows="{viewModel>/newEntries}"
+                selectionMode="None"
+                visibleRowCount="25"
+                visibleRowCountMode="Auto"
+                fixedColumnCount="0"
+                enableSelectAll="true"
+                enableColumnReordering="true"
+                enableColumnFreeze="false">
+                <ui:extension>
+                    <OverflowToolbar design="Transparent">
+                        <Title text="엑셀 데이터" />
+                        <ToolbarSpacer />
+                    </OverflowToolbar>
+                </ui:extension>
+                <ui:rowMode>
+					<rowmodes:Fixed/>
+				</ui:rowMode>
+                <ui:layoutData>
+                    <FlexItemData growFactor="1" baseSize="0%" />
+                </ui:layoutData>
+            </ui:Table>
+        </f:content>
+
+        <!-- DynamicPage Footer -->
+        <f:footer>
+            <OverflowToolbar id="idFooterToolbar">
+                <ToolbarSpacer id="idFooterToolbarSpacer" />
+              
+            </OverflowToolbar>
+        </f:footer>
+    </f:DynamicPage>
+
+
+</mvc:View>

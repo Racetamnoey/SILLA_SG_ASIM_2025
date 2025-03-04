@@ -216,11 +216,13 @@ sap.ui.define(
           self.byId("oEditButton").setVisible(false);
           self.byId("oDeleteButton").setVisible(false);
           self.byId("oPostCancleButton").setVisible(false);
+          self.byId("oReProcessButton").setVisible(false);
           oObjectPage.setShowFooter(true);
         } else {
           self.byId("oEditButton").setVisible(true);
           self.byId("oDeleteButton").setVisible(false);
           self.byId("oPostCancleButton").setVisible(false);
+          self.byId("oReProcessButton").setVisible(false);
           oObjectPage.setShowFooter(false);
         }
 
@@ -450,11 +452,12 @@ sap.ui.define(
 
       _buttonControl : async function() {
         var that = this;
-        var _pageControl, _editButton, _deleteButton, _postCancleButton, _itemCreate, _itemDelete, _itemDiv, _object, _chkReq, _chkBlc, _chkPgb, _templateBtn, _iFileUploader, _uploadBtn, _uploadSeparator;
+        var _pageControl, _editButton, _deleteButton, _postCancleButton,_reProcessButton, _itemCreate, _itemDelete, _itemDiv, _object, _chkReq, _chkBlc, _chkPgb, _templateBtn, _iFileUploader, _uploadBtn, _uploadSeparator;
         _pageControl = sap.ui.getCore(); 
         _editButton = this.getView().byId("oEditButton");
         _deleteButton = this.getView().byId("oDeleteButton");
         _postCancleButton = this.getView().byId("oPostCancleButton");
+        _reProcessButton = this.getView().byId("oReProcessButton");
        
 
         var checkControls = setInterval(function() {
@@ -477,6 +480,7 @@ sap.ui.define(
                     _templateBtn = _pageControl.byId("IMIT--templateBtn");
                     _iFileUploader = _pageControl.byId("IMIT--iFileUploader");
                     _uploadBtn = _pageControl.byId("IMIT--uploadBtn");
+                   
 
                     if(sDetalView === "IM01"){
                       _templateBtn.setVisible(true);
@@ -515,6 +519,7 @@ sap.ui.define(
                     if(sDetalView.indexOf("IG") >= 0){
                       _itemCreate.setVisible(false);
                       _itemDelete.setVisible(false);
+                      _reProcessButton.setVisible(true);
                       _pageControl.byId("IMIT--totalAmount").setVisible(false);
                     }
             
@@ -1104,7 +1109,7 @@ sap.ui.define(
       toggleEditMode: async function (sParam) {
 
         var self = this;
-        var _pageControl, _editButton, _itemCreate, _itemDelete, _itemDiv, _postCancleButton,_templateBtn,_iFileUploader,_uploadBtn;
+        var _pageControl, _editButton, _itemCreate, _itemDelete, _itemDiv, _postCancleButton,_reProcessButton,_templateBtn,_iFileUploader,_uploadBtn;
         _pageControl = sap.ui.getCore(); 
         _editButton = this.getView().byId("oEditButton");
         _itemCreate = _pageControl.byId("IMIT--createBtn");
@@ -1114,6 +1119,7 @@ sap.ui.define(
         _iFileUploader = _pageControl.byId("IMIT--iFileUploader");
         _uploadBtn = _pageControl.byId("IMIT--uploadBtn");
         _postCancleButton = this.getView().byId("oPostCancleButton");
+        _reProcessButton = this.getView().byId("oReProcessButton");
         
         await sStList.forEach(async function (sId) {
           
@@ -1165,6 +1171,7 @@ sap.ui.define(
             oObjectPage_edit.setVisible(true);
             oObjectPage_delete.setVisible(false);
             _postCancleButton.setVisible(false);
+            _reProcessButton.setVisible(false);
             oSmartTable_edit.setVisible(false);
             oSmartTable_view.setVisible(true);
             self.getView().setBusy(false);
@@ -1175,6 +1182,7 @@ sap.ui.define(
             oObjectPage_edit.setVisible(true);
             oObjectPage_delete.setVisible(false);
             _postCancleButton.setVisible(false);
+            _reProcessButton.setVisible(false);
             oSmartTable_edit.setVisible(false);
             oSmartTable_view.setVisible(true);
             self.getView().setBusy(false);
@@ -1185,6 +1193,7 @@ sap.ui.define(
             oObjectPage_edit.setVisible(false);
             oObjectPage_delete.setVisible(false);
             _postCancleButton.setVisible(false);
+            _reProcessButton.setVisible(false);
             oSmartTable_edit.setVisible(true);
             oSmartTable_view.setVisible(false);
             self.getView().setBusy(false);
@@ -3071,16 +3080,26 @@ sap.ui.define(
           rowData.Reqwr = rowData.Reqwr.replace(/,/g, '');
       
         } else if (sDetalView.indexOf("BL") >= 0){ 
-          rowData.Blmwr = rowData.Blmng * rowData.Blmpr / rowData.Blpnh;
-          rowData.Zdc1_n =  ( rowData.Blmwr * Number(rowData.Zdc1_p) ) / 100;
-          rowData.Zdc2_n =  ( rowData.Blmwr * Number(rowData.Zdc2_p) ) / 100;
-      
+          // 기존 계산 로직에 널 체크 추가
+          rowData.Blmwr = (rowData.Blmng && rowData.Blmpr && rowData.Blpnh) 
+          ? rowData.Blmng * rowData.Blmpr / rowData.Blpnh
+          : 0;
+
+          // Zdc1_n 및 Zdc2_n 계산 시 null/undefined 체크
+          rowData.Zdc1_n = (rowData.Blmwr && !isNaN(Number(rowData.Zdc1_p)))
+          ? (rowData.Blmwr * Number(rowData.Zdc1_p)) / 100
+          : 0;
+
+          rowData.Zdc2_n = (rowData.Blmwr && !isNaN(Number(rowData.Zdc2_p)))
+          ? (rowData.Blmwr * Number(rowData.Zdc2_p)) / 100
+          : 0;
+
           // 소수점 자릿수 설정
           const decimals = getDecimals(oWaers);
-          rowData.Blmwr = rowData.Blmwr.toFixed(decimals);
-          rowData.Zdc1_n = rowData.Zdc1_n.toFixed(decimals);
-          rowData.Zdc2_n = rowData.Zdc2_n.toFixed(decimals);
-      
+          rowData.Blmwr = Number(rowData.Blmwr).toFixed(decimals);
+          rowData.Zdc1_n = Number(rowData.Zdc1_n).toFixed(decimals);
+          rowData.Zdc2_n = Number(rowData.Zdc2_n).toFixed(decimals);
+
           // 천 단위 구분자 및 화폐 단위 제거 (숫자만 표시)
           rowData.Blmwr = rowData.Blmwr.replace(/,/g, '');
           rowData.Zdc1_n = rowData.Zdc1_n.replace(/,/g, '');

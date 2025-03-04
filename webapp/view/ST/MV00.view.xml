@@ -39,6 +39,7 @@
 							<Button id="oEditButton" type="Emphasized"  text="{i18n>Edit}"   visible="{= !${listView>/createMode}}" press="_buttonAction('bfEdit','update')"/>
 							<Button  id="oPostCancleButton" type="Transparent" text="{i18n>PostCancle}" visible="false" press="_buttonAction('bfPostCancle','')"/>
 							<Button  id="oDeleteButton" type="Transparent" text="{i18n>Delete}" visible="{= !${listView>/createMode}}" press="_buttonAction('bfDelete','')"/>
+							<Button id="oReProcessButton" type="Emphasized"  text="{i18n>ReProcess}"   visible="false" press="_buttonAction('bfReProcess','')"/>
 							<OverflowToolbarButton icon="sap-icon://action" type="Transparent" text="Share" tooltip="action" visible="{= !${listView>/createMode}}"/>
 						</uxap:actions>
 					</uxap:ObjectPageDynamicHeaderTitle>

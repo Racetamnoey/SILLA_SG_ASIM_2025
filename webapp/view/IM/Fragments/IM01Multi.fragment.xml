@@ -1,0 +1,262 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core"
+	xmlns:f="sap.f"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:u="sap.ui.unified"
+	xmlns:layout="sap.ui.layout"
+    xmlns:smartform="sap.ui.comp.smartform"
+	xmlns:smartfield="sap.ui.comp.smartfield">
+	<u:FileUploader id="HiddenFileUploader" class="sapUiHidden" />
+	<Dialog
+	id="ImportMultiDialog"
+	showHeader="false"
+	verticalScrolling="false"
+	contentHeight="70%"
+	contentWidth="80%">
+		<f:DynamicPage
+		stickySubheaderProvider="수입계약생성"
+		toggleHeaderOnTitleClick="false"
+		class="sapUiNoContentPadding"
+		showFooter="true">
+		<f:title>
+			<f:DynamicPageTitle>
+				<f:heading>
+					<!-- <u:FileUploader id="HiddenFileUploader" class="sapUiHidden" /> -->
+					<Title text="수입계약 일괄생성"/>
+					</f:heading>
+				</f:DynamicPageTitle>
+			</f:title>
+			<f:content>
+				<Wizard id="CreateMultiImportWizard"
+						class="sapUiResponsivePadding--header sapUiResponsivePadding--content"
+						showNextButton="false"
+						navigationChange="handleNavigationChange"
+						renderMode="Page">
+					<WizardStep id="ImportHeaderStep"
+								title="엑셀 업로드"
+								validated="true"
+								activate="ImportHeaderStepActivate">
+								<MessageStrip
+								text="일괄생성 템플릿을 이용해주세요."
+								showIcon="true"
+								class="sapUiSmallMarginBottom">
+								<link>
+									<Link text="템플릿 다운로드" press="onDownloadTemplate"/>
+								</link>
+							</MessageStrip>
+                            <smartform:SmartForm id="BJIF"
+                                validationMode="Async"
+                                editable="true"
+                                editToggled="handleEditToggled">
+                                <smartform:layout>
+                                    <smartform:ColumnLayout columnsM="2" columnsL="3" columnsXL="4"/>
+                                </smartform:layout>
+                                <smartform:Group>
+                                    <smartform:GroupElement>
+                                        <!-- 회사코드 -->
+                                        <smartfield:SmartField  id="Bukrs" initialise="onBukrsInit" mandatory="true" value="{Bukrs}" change="onSmartFieldChange" textInEditModeSource="NavigationProperty"/>
+                                    </smartform:GroupElement>
+                                    <smartform:GroupElement>
+                                        <!-- 구매조직 -->
+                                        <smartfield:SmartField id="Ekorg" initialise="onEkorgInit"  mandatory="true" value="{Ekorg}" change="onSmartFieldChange"/>
+                                    </smartform:GroupElement>
+                                </smartform:Group>
+                                <smartform:Group>
+                                    <smartform:GroupElement>
+                                        <!-- 공급업체 -->
+                                        <smartfield:SmartField id="Lifnr"  mandatory="true" value="{Lifnr}" change="onSmartFieldChange" textInEditModeSource="ValueListNoValidation">
+                                            <smartfield:configuration>
+                                                    <smartfield:Configuration  
+                                                        displayBehaviour="idAndDescription" />
+                                            </smartfield:configuration>
+                                        </smartfield:SmartField>
+                                    </smartform:GroupElement>
+                                    <smartform:GroupElement>
+                                        <!-- 구매그룹 -->
+                                        <smartfield:SmartField id="Ekgrp"  mandatory="true" value="{Ekgrp}" change="onSmartFieldChange"/>
+                                    </smartform:GroupElement>
+                                
+                                </smartform:Group>
+                                <smartform:Group>
+                                    <smartform:GroupElement>
+                                        <!-- 지급조건 -->
+                                        <smartfield:SmartField id="Zterm" value="{Zterm}"  change="onSmartFieldChange"/>
+                                    </smartform:GroupElement>
+                                    <smartform:GroupElement>
+                                        <!-- 인도조건 -->
+                                        <smartfield:SmartField id="Inco1" value="{Inco1}" change="onSmartFieldChange"/>
+                                    </smartform:GroupElement>
+                                
+                                </smartform:Group>
+                                <smartform:Group>
+                                    <smartform:GroupElement>
+                                        <!-- 인도처 -->
+                                        <smartfield:SmartField id="Inco2" value="{Inco2}"/>
+                                    </smartform:GroupElement>
+                                    <smartform:GroupElement>
+                                        <!-- 총금액 -->
+                                        <smartfield:SmartField  id="Netwr" initialise="onNetwrInit" uomEditable="false" uomEnabled="true"  value="{Netwr}" />
+                                    </smartform:GroupElement>
+                                </smartform:Group>
+                            </smartform:SmartForm>
+					</WizardStep>
+					<WizardStep id="ProductInfoStep"
+								validated="false"
+								title="품목 일괄 업로드"
+								activate="additionalInfoValidation">
+						<MessageStrip class="sapUiSmallMarginBottom"
+								text="Validation in the wizard is controlled by calling the validateStep(Step) and invalidateStep(Step) methods "
+								showIcon="true"/>
+						<Text text="Cras tellus leo, volutpat vitae ullamcorper eu, posuere malesuada nisl. Integer pellentesque leo sit amet dui vehicula, quis ullamcorper est pulvinar. Nam in libero sem. Suspendisse arcu metus, molestie a turpis a, molestie aliquet dui. Donec pulvinar, sapien et viverra imperdiet, orci erat porttitor nulla, eget commodo metus nibh nec ipsum. Aliquam lacinia euismod metus, sollicitudin pellentesque purus volutpat eget. Pellentesque egestas erat quis eros convallis mattis. Mauris hendrerit sapien a malesu corper eu, posuere malesuada nisl. Integer pellentesque leo sit amet dui vehicula, quis ullamcorper est pulvinar. Nam in libero sem. Suspendisse arcu metus, molestie a turpis a, molestie aliquet dui. Donec pulvinar, sapien	corper eu, posuere malesuada nisl. Integer pellentesque leo sit amet dui vehicula, quis ullamcorper est pulvinar. Nam in libero sem. Suspendisse arcu metus, molestie a turpis a, molestie aliquet dui. Donec pulvinar, sapien	"/>
+						<form:SimpleForm
+								editable="true"
+								layout="ResponsiveGridLayout">
+							<Label text="Name" required="true"/>
+							<Input valueStateText="Enter 6 symbols or more"
+									valueState="{/productNameState}" id="ProductName" liveChange="additionalInfoValidation"
+									placeholder="Enter name with length greater than 6" value="{/productName}"/>
+							<Label text="Weight" required="true"/>
+							<Input valueStateText="Enter digits"
+									valueState="{/productWeightState}" id="ProductWeight"
+									liveChange="additionalInfoValidation" type="Number" placeholder="Enter digits"
+									value="{/productWeight}"/>
+							<Label text="Manufacturer"/>
+							<Select selectedKey="{/productManufacturer}">
+								<core:Item key="Apple" text="Apple"/>
+								<core:Item key="Microsoft" text="Microsoft"/>
+								<core:Item key="Google" text="Google"/>
+								<core:Item key="Sony" text="Sony"/>
+								<core:Item key="Samsung" text="Samsung"/>
+								<core:Item key="Logitech" text="Logitech"/>
+							</Select>
+							<Label text="Description"/>
+							<TextArea value="{/productDescription}" rows="8"/>
+						</form:SimpleForm>
+					</WizardStep>
+					<WizardStep id="OptionalInfoStep"
+								validated="true"
+								activate="optionalStepActivation"
+								title="업로드 확인">
+						<MessageStrip class="sapUiSmallMarginBottom"
+								text="You can validate steps by default with the validated='true' property of the step. The next button is always enabled."
+								showIcon="true"/>
+						<Text text="Integer pellentesque leo sit amet dui vehicula, quis ullamcorper est pulvinar. Nam in libero sem. Suspendisse arcu metus, molestie a turpis a, molestie aliquet dui. Donec ppellentesque leo sit amet dui vehicula, quis ullamcorper est pulvinar. Nam in libero sem. Suspendisse arcu metus, molestie a turpis a, molestie aliquet dui. Donec pulvinar, sapien	corper eu, posuere malesuada nisl. Integer pellentesque leo sit amet dui vehicula, quis ullamcorper est pulvinar. Nam in libero sem. Suspendisse arcu metus, molestie a turpis a, molestie aliquet dui. Donec pulvinar, sapien	"/>
+						<form:SimpleForm
+								editable="true"
+								layout="ResponsiveGridLayout">
+							<Label text="Cover photo"/>
+							<u:FileUploader
+									width="100%"
+									tooltip="Upload product cover photo to the local server"
+									style="Emphasized"
+									placeholder="Choose a file for Upload..."/>
+							<Label text="Manufacturing date"/>
+							<DatePicker
+									id="DP3"
+									displayFormat="short"
+									value="{/manufacturingDate}"/>
+							<Label text="Availability"/>
+							<SegmentedButton selectedKey="{/availabilityType}">
+								<items>
+									<SegmentedButtonItem key="In store" text="In store"/>
+									<SegmentedButtonItem key="In depot" text="In depot"/>
+									<SegmentedButtonItem key="In repository" text="In repository"/>
+									<SegmentedButtonItem key="Out of stock" text="Out of stock"/>
+								</items>
+							</SegmentedButton>
+							<Label text="Size"/>
+							<Input value="{/size}"/>
+							<ComboBox maxWidth="100px" selectedKey="{/measurement}">
+								<core:Item key="X" text="X"/>
+								<core:Item key="Y" text="Y"/>
+								<core:Item key="Z" text="Z"/>
+							</ComboBox>
+
+						</form:SimpleForm>
+					</WizardStep>
+					<WizardStep
+							id="ReviewPage"
+							activate="reviewActivate"
+							complete="reviewComplete"
+							validated="true"
+							title="생성 결과">
+								<form:SimpleForm
+										title="1. Product Type"
+										editable="false"
+										layout="ResponsiveGridLayout">
+									<form:content>
+										<Label text="Type"/>
+										<Text id="ProductTypeChosen" text="{/productType}"/>
+										<Link press="editStepOne" text="Edit" />
+									</form:content>
+								</form:SimpleForm>
+
+								<form:SimpleForm
+										title="2. Product Information"
+										editable="false"
+										layout="ResponsiveGridLayout">
+									<form:content>
+										<Label text="Name"/>
+										<Text id="ProductNameChosen" text="{/productName}"/>
+										<Label text="Weight"/>
+										<Text id="ProductWeightChosen" text="{/productWeight}"/>
+										<Label text="Manufacturer"/>
+										<Text id="ProductManufacturerChosen" text="{/productManufacturer}"/>
+										<Label text="Description"/>
+										<Text id="ProductDescriptionChosen" text="{/productDescription}"/>
+										<Link press="editStepTwo" text="Edit" />
+									</form:content>
+								</form:SimpleForm>
+
+								<form:SimpleForm
+										title="3. Optional Information"
+										editable="false"
+										layout="ResponsiveGridLayout">
+									<form:content>
+										<Label text="Some text"/>
+										<Text text="Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+										tempor incididunt ut labore et dolore magna aliqua. "/>
+										<Label text="Manufacturing Date"/>
+										<Text id="ManufacturingDate" text="{/manufacturingDate}"/>
+										<Label text="Availability"/>
+										<Text id="AvailabilityChosen" text="{/availabilityType}"/>
+										<Label text="Size"/>
+										<HBox>
+											<Text id="Size" text="{/size}"/>
+											<Text id="Size2" class="sapUiTinyMarginBegin" text="{/measurement}"/>
+										</HBox>
+										<Link press="editStepThree" text="Edit" />
+									</form:content>
+								</form:SimpleForm>
+
+								<form:SimpleForm
+										title="4. Pricing"
+										editable="false"
+										layout="ResponsiveGridLayout">
+									<form:content>
+										<Label text="Price"/>
+										<Text id="ProductPriceChosen" text="{/productPrice}"/>
+										<Label text="Discount Group"/>
+										<Text id="DiscountGroupChosen" text="{/discountGroup}"/>
+										<Label text="VAT Included"/>
+										<Text id="ProductVATChosen" text="{/productVAT}"/>
+										<Link press="editStepFour" text="Edit" />
+									</form:content>
+								</form:SimpleForm>
+					</WizardStep>
+				</Wizard>
+			</f:content>
+
+			<f:footer>
+				<OverflowToolbar>
+					<ToolbarSpacer/>
+					<Button text="이전" visible="{/backButtonVisible}" press="onDialogBackButton" />
+					<Button text="계속" type="Emphasized" enabled="{/nextButtonEnabled}" visible="{/nextButtonVisible}" press="onDialogNextButton" />
+					<Button text="완료" type="Emphasized" visible="{/finishButtonVisible}" press="handleWizardSubmit" />
+					<Button	text="취소" type="Transparent" press="handleWizardCancel"/>
+				</OverflowToolbar>
+			</f:footer>
+		</f:DynamicPage>
+	</Dialog>
+</core:FragmentDefinition>

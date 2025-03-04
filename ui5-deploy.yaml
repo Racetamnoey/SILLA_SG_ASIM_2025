@@ -14,9 +14,9 @@ builder:
       afterTask: generateCachebusterInfo
       configuration:
         target:
+          url: https://my414214.s4hana.cloud.sap/
+          authenticationType: reentranceTicket # SAML support for vscode
           destination: DINE_DEV
-          url: https://my414214-api.s4hana.cloud.sap
-        log: 5
         app:
           name: Y_ASIM
           description: ""

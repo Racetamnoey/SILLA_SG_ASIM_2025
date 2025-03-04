@@ -16,8 +16,9 @@ server:
             - /test-resources
           url: https://ui5.sap.com
         backend:
-          - path: /sap
-            url: https://my414214-api.s4hana.cloud.sap
+          - authenticationType: reentranceTicket # SAML support for vscode
+            path: /sap
+            url: https://my414214.s4hana.cloud.sap
             destination: DINE_DEV
     - name: fiori-tools-appreload
       afterMiddleware: compression

@@ -16,7 +16,8 @@ server:
             - /test-resources
           url: https://ui5.sap.com
         backend:
-          - path: /sap
+          - authenticationType: reentranceTicket # SAML support for vscode
+            path: /sap
             url: https://my401654-api.s4hana.cloud.sap
             destination: PUBLIC_TTD_SAML_ASSERTION
     - name: fiori-tools-appreload
