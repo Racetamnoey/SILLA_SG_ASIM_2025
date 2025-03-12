@@ -1317,6 +1317,24 @@ sap.ui.define(
 
             },
             error: function(oError) {
+              self.getView().setBusy(false);
+              
+              // 오류 메시지 추출
+              var errorMsg = "처리 중 오류가 발생했습니다.";
+              
+              try {
+                if (oError.responseText) {
+                  var errorResponse = JSON.parse(oError.responseText);
+                  if (errorResponse && errorResponse.error && errorResponse.error.message) {
+                    errorMsg = errorResponse.error.message.value || errorMsg;
+                  }
+                }
+              } catch (e) {
+                console.error("오류 메시지 파싱 실패:", e);
+              }
+              
+              // 기존 유틸리티를 사용하여 오류 메시지 표시
+              MessageBoxUtil.showMessage(errorMsg);
               console.log(oError);
             }
           })
@@ -1574,6 +1592,8 @@ sap.ui.define(
           oOriginalTotal = sap.ui.getCore().byId("BJIF--Netwr").getValue();
           oOriginalData = JSON.parse(JSON.stringify(iModel.getData()));
           sMsg = "수정하시겠습니까?";
+        }else if(paramA === "bfReProcess") {//재처리
+          sMsg = "선택한 항목을 재처리하시겠습니까?";
         }
 
         MessageBox.confirm(sMsg, {
@@ -1620,6 +1640,8 @@ sap.ui.define(
           self._prePageMove();
         }else if(paramA === "bfEdit"){//toggleEditMode
           self.toggleEditMode(sVal[0]);//bfEdit
+        }else if(paramA === "bfReProcess") {//재처리
+          self.executeReprocess();
         }
 
       },
@@ -1732,6 +1754,8 @@ sap.ui.define(
           }
           return true;
 
+        }else if(paramA === "bfReProcess"){//bfReProcess
+          return true
         }
 
       },
@@ -1759,6 +1783,106 @@ sap.ui.define(
         }else{
           return false;
         }
+      },
+
+      // 재처리 실행 함수
+      executeReprocess: function() {
+        var self = this;
+        var oView = this.getView();
+        self.getView().setBusy(true);
+        
+        // 현재 바인딩된 문서의 헤더 정보 가져오기
+        var oBindingContext = oView.getBindingContext();
+        if (!oBindingContext) {
+            MessageBoxUtil.showMessage("문서 정보를 찾을 수 없습니다.", function() {
+                self.getView().setBusy(false);
+            });
+            return;
+        }
+        
+        // 헤더 정보 가져오기
+        var oHeader = oBindingContext.getObject();
+        if (!oHeader || !oHeader.Uuid) {
+            MessageBoxUtil.showMessage("문서 정보를 찾을 수 없습니다.", function() {
+                self.getView().setBusy(false);
+            });
+            return;
+        }
+        
+        // OData 모델 가져오기
+        var oModel = this.getOwnerComponent().getModel('asim09Service');
+        var oItemModel = this.getOwnerComponent().getModel('asim10Service');
+        
+        // 현재 문서의 모든 품목 읽기
+        var sPath = oBindingContext.getPath() + "/to_Item";
+        
+        oModel.read(sPath, {
+            success: function(oData) {
+                if (!oData || !oData.results || oData.results.length === 0) {
+                    MessageBoxUtil.showMessage("재처리할 품목이 없습니다.", function() {
+                        self.getView().setBusy(false);
+                    });
+                    return;
+                }
+                
+                // 재처리가 필요한 품목 필터링
+                var aItemsToReprocess = oData.results.filter(function(oItem) {
+                    return (oItem.Qmgb === 'Y' && (!oItem.Mblnr1 || oItem.Mblnr1 === '')) || 
+                          (oItem.Qmgb === 'N' && (!oItem.Mblnr1 || oItem.Mblnr1 === '')) ||
+                          (oItem.Message1.length > 0 );
+                });
+                
+                if (aItemsToReprocess.length === 0) {
+                    MessageBoxUtil.showMessage("재처리가 필요한 품목이 없습니다.", function() {
+                        self.getView().setBusy(false);
+                    });
+                    return;
+                }
+                
+                // 재처리 액션 호출
+                // 여기서는 첫 번째 품목의 UUID를 사용하지만, 서버 측에서는 해당 문서의 모든 품목을 함께 처리하도록 함
+                var oItem = aItemsToReprocess[0];
+                
+                oItemModel.callFunction("/reprocess", {
+                    method: "POST",
+                    urlParameters: {
+                        Uuid: oItem.Uuid
+                    },
+                    success: function(oData, response) {
+                        self.getView().setBusy(false);
+                        MessageBoxUtil.showMessage("재처리가 완료되었습니다.", function() {
+                            // 데이터 갱신
+                            self.getView().getModel().refresh();
+                        });
+                    },
+                    error: function(oError) {
+                        self.getView().setBusy(false);
+                        
+                        // 오류 메시지 추출
+                        var sErrorMessage = "";
+                        if (oError.responseText) {
+                            try {
+                                var oErrorResponse = JSON.parse(oError.responseText);
+                                if (oErrorResponse.error && oErrorResponse.error.message) {
+                                    sErrorMessage = "\n" + oErrorResponse.error.message.value;
+                                }
+                            } catch (e) {
+                                // JSON 파싱 실패
+                                sErrorMessage = "\n" + oError.responseText;
+                            }
+                        }
+                        
+                        MessageBoxUtil.showMessage("재처리 중 오류가 발생하였습니다." + sErrorMessage);
+                        console.log("Reprocess error:", oError);
+                    }
+                });
+            },  
+            error: function(oError) {
+                self.getView().setBusy(false);
+                MessageBoxUtil.showMessage("품목 정보를 가져오는 중 오류가 발생했습니다.");
+                console.log("Error loading items:", oError);
+            }
+        });
       },
 
       //footer save btn
@@ -2223,12 +2347,15 @@ sap.ui.define(
                       sap.ui.getCore().byId("IGIF--Mblnr").setValue(aReturn.Mblnr);
                       self.getView().getBindingContext().getObject().Mjahr = aReturn.Mjahr
                     }   
+                    // 입고 생성 후 재처리 필요 여부 확인 및 처리
+                    self._checkNeedReprocess(vArray ? aReturn : [aReturn]);
                   }
                   self.getView().getModel().refresh();
                   sEditMode = "update";
                   self.onPressReplace(sId);
                   self.getView().setBusy(false);
                   self.toggleEditMode("save");
+
                 });
               }
             }.bind(self))
@@ -2363,6 +2490,117 @@ sap.ui.define(
           oTotalModel.refresh();
         }
      
+      },
+
+      // 재처리 필요 여부 확인 함수
+      _checkNeedReprocess: function(aData) {
+        var self = this;
+        var bNeedReprocess = false;
+        var aItemsToReprocess = [];
+        
+        // 각 데이터 항목 확인
+        aData.forEach(function(oItem) {
+          // 조건 1: Qmgb가 'Y'이고 Mblnr1이 비어있는 경우
+          // 조건 2: Qmgb가 'N'이고 Aufnr이 있지만 Mblnr1이 비어있는 경우
+          if ((oItem.Qmgb === 'Y' && (!oItem.Mblnr1 || oItem.Mblnr1 === '')) || 
+              (oItem.Qmgb === 'N' && oItem.Aufnr && (!oItem.Mblnr1 || oItem.Mblnr1 === ''))) {
+            bNeedReprocess = true;
+            aItemsToReprocess.push(oItem);
+          }
+        });
+        
+        // 재처리가 필요한 경우
+        if (bNeedReprocess) {
+          sap.m.MessageBox.confirm("후속문서가 생성되지않았습니다. 재처리하시겠습니까?", {
+            title: "재처리 확인",
+            actions: ["재처리", "취소"],
+            emphasizedAction: "재처리",
+            onClose: function(sAction) {
+              if (sAction === "재처리") {
+                // 재처리 실행
+                self._executeReprocess(aItemsToReprocess);
+              }
+            }
+          });
+        }
+      },
+
+      // 현재 데이터를 다시 조회하여 재처리 필요 여부 확인
+      _readCurrentDataAndCheckRperocess: function() {
+        var self = this;
+        var oContext = this.getView().getBindingContext();
+        
+        if (oContext) {
+          var sPath = oContext.getPath();
+          var oModel = this.getView().getModel();
+          
+          // Header 정보 조회
+          oModel.read(sPath, {
+            success: function(oData) {
+              // Item 정보 조회
+              oModel.read(sPath + "/to_Item", {
+                success: function(oItemData) {
+                  self._checkNeedReprocess(oItemData.results);
+                },
+                error: function(oError) {
+                  console.log("Error reading items:", oError);
+                }
+              });
+            },
+            error: function(oError) {
+              console.log("Error reading header:", oError);
+            }
+          });
+        }
+      },
+
+      // 재처리 실행 함수
+      _executeReprocess: function(aItemsToReprocess) {
+        var self = this;
+        var oModel = this.getOwnerComponent().getModel('asim10Service');
+        self.getView().setBusy(true);
+        
+        if (aItemsToReprocess.length > 0) {
+          var oItem = aItemsToReprocess[0];
+          
+          // 액션 호출 - 함수 임포트 방식 (모든 항목을 배열로 전달)
+          oModel.callFunction("/reprocess", {
+            method: "POST",
+            urlParameters: {
+              Uuid: "guid'" + oItem.Uuid + "'"
+            },
+            success: function(oData, response) {
+              self.getView().setBusy(false);
+              MessageBoxUtil.showMessage("재처리가 완료되었습니다.", function() {
+                // 데이터 갱신
+                self.getView().getModel().refresh();
+              });
+            },
+            error: function(oError) {
+              self.getView().setBusy(false);
+              
+              // 오류 메시지 추출
+              var sErrorMessage = "";
+              if (oError.responseText) {
+                try {
+                  var oErrorResponse = JSON.parse(oError.responseText);
+                  if (oErrorResponse.error && oErrorResponse.error.message) {
+                    sErrorMessage = "\n" + oErrorResponse.error.message.value;
+                  }
+                } catch (e) {
+                  // JSON 파싱 실패
+                  sErrorMessage = "\n" + oError.responseText;
+                }
+              }
+              
+              MessageBoxUtil.showMessage("재처리 중 오류가 발생하였습니다." + sErrorMessage, function() {
+                console.log("Reprocess error:", oError);
+              });
+            }
+          });
+        } else {
+          self.getView().setBusy(false);
+        }
       },
 
       //footer cancel btn
@@ -2814,8 +3052,8 @@ sap.ui.define(
         }
       }
       
-        
-        if (oFieldKey === "Reqmg" || oFieldKey === "Reqnr" ||  oFieldKey === "Peinh" ||  oFieldKey === "Waers" ||  oFieldKey === "Blmng" ||  oFieldKey === "Blmpr" ||  oFieldKey === "Blpnh" || oFieldKey === "Zdc1_p" || oFieldKey === "Zdc2_p" ) {
+        //2025.03.11 구매계약품목필드 추가
+        if (oFieldKey === "Reqmg" || oFieldKey === "Reqnr" ||  oFieldKey === "Peinh" ||  oFieldKey === "Waers" ||  oFieldKey === "Blmng" ||  oFieldKey === "Blmpr" ||  oFieldKey === "Blpnh" || oFieldKey === "Zdc1_p" || oFieldKey === "Zdc2_p" || oFieldKey === "Zebelp") {
           this._calculateContractAmount(oTable, oRow, iRowIndex);
         }
 

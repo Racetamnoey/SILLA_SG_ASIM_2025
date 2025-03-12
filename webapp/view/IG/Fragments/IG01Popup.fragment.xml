@@ -46,7 +46,7 @@
       id="IG01PopupST"
       entitySet="YI_ASIM0091N"
       tableType="ResponsiveTable"
-      smartFilterId="application-IM-MAIN-component---IG01--IG01PopupSF"
+      smartFilterId="application-ASIM-MAIN-component---IG01--IG01PopupSF"
       showRowCount="true"
       class="sapUiResponsiveContentPadding"
       alignItems="Stretch"
