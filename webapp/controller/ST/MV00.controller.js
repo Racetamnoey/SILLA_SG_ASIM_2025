@@ -1316,7 +1316,7 @@ sap.ui.define(
               self.getView().setBusy(false);
 
             },
-            error: function(oError) {
+            error: function(oError, oResponse) {
               self.getView().setBusy(false);
               
               // 오류 메시지 추출
@@ -1377,7 +1377,6 @@ sap.ui.define(
         var self = this,
             oView = self.getView(),
             oModel = oView.getModel("to_Item"),
-            oData = oModel.getData(),
             oTable = sap.ui.getCore().byId(Viewid+"--smartTable_edit").getTable(),
             aSelectedIndices = oTable.getSelectedIndices(),
             oOdataModel = oView.getModel(sBindModel_iDs),
@@ -1828,8 +1827,8 @@ sap.ui.define(
                 // 재처리가 필요한 품목 필터링
                 var aItemsToReprocess = oData.results.filter(function(oItem) {
                     return (oItem.Qmgb === 'Y' && (!oItem.Mblnr1 || oItem.Mblnr1 === '')) || 
-                          (oItem.Qmgb === 'N' && (!oItem.Mblnr1 || oItem.Mblnr1 === '')) ||
-                          (oItem.Message1.length > 0 );
+                            (oItem.Qmgb === 'N' && oItem.Aufnr && (!oItem.Mblnr1 || oItem.Mblnr1 === '')) ||
+                          (oItem.Message1 !== "-" );
                 });
                 
                 if (aItemsToReprocess.length === 0) {
@@ -1839,42 +1838,91 @@ sap.ui.define(
                     return;
                 }
                 
-                // 재처리 액션 호출
-                // 여기서는 첫 번째 품목의 UUID를 사용하지만, 서버 측에서는 해당 문서의 모든 품목을 함께 처리하도록 함
-                var oItem = aItemsToReprocess[0];
+                // 각 항목에 대한 처리를 Promise로 래핑
+                var aPromises = aItemsToReprocess.map(function(oItem) {
+                    return new Promise(function(resolve, reject) {
+                        oItemModel.callFunction("/reprocess", {
+                            method: "POST",
+                            urlParameters: { 
+                                Uuid: oItem.Uuid 
+                            },
+                            success: function(oData) {
+                                resolve({
+                                    item: oItem,
+                                    success: true,
+                                    data: oData
+                                });
+                            },
+                            error: function(oError) {
+                                resolve({  // reject 대신 resolve 사용 - 모든 프로세싱 완료 후 실패 항목 확인
+                                    item: oItem,
+                                    success: false,
+                                    error: oError
+                                });
+                            }
+                        });
+                    });
+                });
                 
-                oItemModel.callFunction("/reprocess", {
-                    method: "POST",
-                    urlParameters: {
-                        Uuid: oItem.Uuid
-                    },
-                    success: function(oData, response) {
-                        self.getView().setBusy(false);
-                        MessageBoxUtil.showMessage("재처리가 완료되었습니다.", function() {
-                            // 데이터 갱신
+                // 모든 Promise 병렬 실행
+                Promise.all(aPromises).then(function(results) {
+                    self.getView().setBusy(false);
+                    
+                    var successCount = results.filter(function(r) { return r.success; }).length;
+                    var errorCount = results.length - successCount;
+                    
+                    // 실패한 항목들의 오류 메시지 수집
+                    var errorMessages = "";
+                    if (errorCount > 0) {
+                        errorMessages = results
+                            .filter(function(r) { return !r.success; })
+                            .map(function(r) {
+                                var errorMsg = "";
+                                try {
+                                    if (r.error && r.error.responseText) {
+                                        var oErrorResponse = JSON.parse(r.error.responseText);
+                                        if (oErrorResponse.error && oErrorResponse.error.message) {
+                                            errorMsg = oErrorResponse.error.message.value;
+                                        }
+                                    }
+                                } catch (e) {
+                                    errorMsg = r.error ? r.error.statusText || "Unknown error" : "Unknown error";
+                                }
+                                return "• 품목 " + (r.item.Zeile || "?") + ": " + errorMsg;
+                            })
+                            .join("\n");
+                    }
+                    
+                    if (errorCount > 0) {
+                        MessageBoxUtil.showMessage("재처리 완료: " + successCount + "건 성공, " + 
+                                                errorCount + "건 실패\n\n" + errorMessages, function() {
                             self.getView().getModel().refresh();
                         });
-                    },
-                    error: function(oError) {
-                        self.getView().setBusy(false);
-                        
-                        // 오류 메시지 추출
-                        var sErrorMessage = "";
-                        if (oError.responseText) {
-                            try {
-                                var oErrorResponse = JSON.parse(oError.responseText);
-                                if (oErrorResponse.error && oErrorResponse.error.message) {
-                                    sErrorMessage = "\n" + oErrorResponse.error.message.value;
-                                }
-                            } catch (e) {
-                                // JSON 파싱 실패
-                                sErrorMessage = "\n" + oError.responseText;
+                    } else {
+                        self.getView().getModel().refresh();
+                        sap.m.MessageBox.confirm("재처리가 완료되었습니다 (" + successCount + "건), 후속문서가 생성되지 않았다면 다시 재처리 해주세요", {
+                          title: "재처리 확인",
+                          actions: ["확인", "재처리"],
+                          emphasizedAction: "재처리",
+                          onClose: function(sAction) {
+                            if (sAction === "재처리") {
+                              // 재처리 실행
+                              self.getView().getModel().refresh();
+                              self.executeReprocess();
                             }
-                        }
-                        
-                        MessageBoxUtil.showMessage("재처리 중 오류가 발생하였습니다." + sErrorMessage);
-                        console.log("Reprocess error:", oError);
+                          }
+                        });
+                        // MessageBoxUtil.showMessage("재처리가 완료되었습니다 (" + successCount + "건), 후속문서가 생성되지 않았다면 다시 재처리 해주세요", function() {
+                        //     self.getView().getModel().refresh();
+                        // });
                     }
+                }).catch(function(error) {
+                    // Promise.all 자체에서 오류 발생 시
+                    self.getView().setBusy(false);
+                    MessageBoxUtil.showMessage("재처리 과정에서 예기치 않은 오류가 발생했습니다.", function() {
+                        console.error("Unexpected error during reprocessing:", error);
+                        self.getView().getModel().refresh();
+                    });
                 });
             },  
             error: function(oError) {
@@ -1883,7 +1931,7 @@ sap.ui.define(
                 console.log("Error loading items:", oError);
             }
         });
-      },
+    },
 
       //footer save btn
       pressSave: async function (param) {
@@ -2312,50 +2360,97 @@ sap.ui.define(
           }
         
           //신규저장시 품목저장 실패의 경우 해더데이터를 삭제한다.
-          if(sEditMode === "create" && sCreateUuid !== "" && aCallCreateArr.length > 0){
-            $.when.apply($, aCallCreateArr).done(function(aReturn){
-              if(aReturn !== undefined){
-                MessageBoxUtil.showMessage("정상적으로 저장되었습니다.", function() {
-                  var vArray = Array.isArray(aReturn);
+          // if(sEditMode === "create" && sCreateUuid !== "" && aCallCreateArr.length > 0){
+          //   $.when.apply($, aCallCreateArr).done(function(aReturn){
+          //     if(aReturn !== undefined){
+          //       MessageBoxUtil.showMessage("정상적으로 저장되었습니다.", function() {
+          //         var vArray = Array.isArray(aReturn);
 
-                  //2024.3.7 부대비 연속 생성 시 품목 속성이 헤더에 포함되는 오류 해결 방안
+          //         //2024.3.7 부대비 연속 생성 시 품목 속성이 헤더에 포함되는 오류 해결 방안
                  
+          //         //I/V
+          //         if(sDetalView.indexOf("IV") >= 0 ){
+          //           if (vArray) {
+          //             sap.ui.getCore().byId("IVIF--BelnrFi").setValue(aReturn[0].BelnrFi);
+          //             sap.ui.getCore().byId("IVIF--Belnr").setValue(aReturn[0].Belnr);
+          //           } else {
+          //             sap.ui.getCore().byId("IVIF--BelnrFi").setValue(aReturn.BelnrFi);
+          //             sap.ui.getCore().byId("IVIF--Belnr").setValue(aReturn.Belnr);
+          //           }
+          //         }
+          //         //B/l
+          //         if(sDetalView.indexOf("BL") >= 0){
+          //           if (vArray) {
+          //             sap.ui.getCore().byId("BLIF--Ebeln").setValue(aReturn[0].Ebeln);
+          //           } else {
+          //             sap.ui.getCore().byId("BLIF--Ebeln").setValue(aReturn.Ebeln);
+          //           }   
+          //         }
+
+          //         if(sDetalView.indexOf("IG") >= 0){
+          //           if (vArray) {
+          //             sap.ui.getCore().byId("IGIF--Mblnr").setValue(aReturn[0].Mblnr);
+          //             self.getView().getBindingContext().getObject().Mjahr = aReturn[0].Mjahr
+          //           } else {
+          //             sap.ui.getCore().byId("IGIF--Mblnr").setValue(aReturn.Mblnr);
+          //             self.getView().getBindingContext().getObject().Mjahr = aReturn.Mjahr
+          //           }   
+          //           // 입고 생성 후 재처리 필요 여부 확인 및 처리
+          //           self._checkNeedReprocess(vArray ? aReturn : [aReturn]);
+          //         }
+          //         self.getView().getModel().refresh();
+          //         sEditMode = "update";
+          //         self.onPressReplace(sId);
+          //         self.getView().setBusy(false);
+          //         self.toggleEditMode("save");
+
+          //       });
+          //     }
+          //   }.bind(self))
+          if(sEditMode === "create" && sCreateUuid !== "" && aCallCreateArr.length > 0){
+            $.when.apply($, aCallCreateArr).done(function(){
+              // 모든 결과를 배열로 변환
+              var results = Array.prototype.slice.call(arguments);
+              
+              // 단건인 경우와 복수 건인 경우를 구분하여 처리
+              var processedResults;
+              if (!Array.isArray(results[0])) {
+                // 단건인 경우 바로 데이터 추출
+                processedResults = [results[0]];
+              } else {
+                // 복수 건인 경우 map으로 처리
+                processedResults = results.map(function(result) {
+                  return result[0];
+                });
+              }
+              
+              // 결과가 하나라도 있으면 처리 진행
+              if(processedResults.length > 0){
+                MessageBoxUtil.showMessage("정상적으로 저장되었습니다.", function() {
+                  
                   //I/V
                   if(sDetalView.indexOf("IV") >= 0 ){
-                    if (vArray) {
-                      sap.ui.getCore().byId("IVIF--BelnrFi").setValue(aReturn[0].BelnrFi);
-                      sap.ui.getCore().byId("IVIF--Belnr").setValue(aReturn[0].Belnr);
-                    } else {
-                      sap.ui.getCore().byId("IVIF--BelnrFi").setValue(aReturn.BelnrFi);
-                      sap.ui.getCore().byId("IVIF--Belnr").setValue(aReturn.Belnr);
-                    }
+                    sap.ui.getCore().byId("IVIF--BelnrFi").setValue(processedResults[0].BelnrFi);
+                    sap.ui.getCore().byId("IVIF--Belnr").setValue(processedResults[0].Belnr);
                   }
                   //B/l
                   if(sDetalView.indexOf("BL") >= 0){
-                    if (vArray) {
-                      sap.ui.getCore().byId("BLIF--Ebeln").setValue(aReturn[0].Ebeln);
-                    } else {
-                      sap.ui.getCore().byId("BLIF--Ebeln").setValue(aReturn.Ebeln);
-                    }   
+                    sap.ui.getCore().byId("BLIF--Ebeln").setValue(processedResults[0].Ebeln);
                   }
-
+          
                   if(sDetalView.indexOf("IG") >= 0){
-                    if (vArray) {
-                      sap.ui.getCore().byId("IGIF--Mblnr").setValue(aReturn[0].Mblnr);
-                      self.getView().getBindingContext().getObject().Mjahr = aReturn[0].Mjahr
-                    } else {
-                      sap.ui.getCore().byId("IGIF--Mblnr").setValue(aReturn.Mblnr);
-                      self.getView().getBindingContext().getObject().Mjahr = aReturn.Mjahr
-                    }   
-                    // 입고 생성 후 재처리 필요 여부 확인 및 처리
-                    self._checkNeedReprocess(vArray ? aReturn : [aReturn]);
+                    sap.ui.getCore().byId("IGIF--Mblnr").setValue(processedResults[0].Mblnr);
+                    self.getView().getBindingContext().getObject().Mjahr = processedResults[0].Mjahr;
+                    
+                    // 모든 결과를 전달
+                    self._checkNeedReprocess(processedResults);
                   }
+                  
                   self.getView().getModel().refresh();
                   sEditMode = "update";
                   self.onPressReplace(sId);
                   self.getView().setBusy(false);
                   self.toggleEditMode("save");
-
                 });
               }
             }.bind(self))
@@ -2560,47 +2655,68 @@ sap.ui.define(
         var oModel = this.getOwnerComponent().getModel('asim10Service');
         self.getView().setBusy(true);
         
-        if (aItemsToReprocess.length > 0) {
-          var oItem = aItemsToReprocess[0];
+        if (aItemsToReprocess.length === 0) {
+          self.getView().setBusy(false);
+          return;
+        }
+        
+        // 각 항목에 대한 처리를 Promise로 래핑
+        var aPromises = aItemsToReprocess.map(function(oItem) {
+          return new Promise(function(resolve, reject) {
+            oModel.callFunction("/reprocess", {
+              method: "POST",
+              urlParameters: { 
+                Uuid: oItem.Uuid 
+              },
+              success: function(oData) {
+                resolve({
+                  item: oItem,
+                  success: true,
+                  data: oData
+                });
+              },
+              error: function(oError) {
+                resolve({  // reject 대신 resolve 사용 - 모든 프로세싱 완료 후 실패 항목 확인
+                  item: oItem,
+                  success: false,
+                  error: oError
+                });
+              }
+            });
+          });
+        });
+        
+        // 모든 Promise 병렬 실행
+        Promise.all(aPromises).then(function(results) {
+          self.getView().setBusy(false);
           
-          // 액션 호출 - 함수 임포트 방식 (모든 항목을 배열로 전달)
-          oModel.callFunction("/reprocess", {
-            method: "POST",
-            urlParameters: {
-              Uuid: "guid'" + oItem.Uuid + "'"
-            },
-            success: function(oData, response) {
-              self.getView().setBusy(false);
-              MessageBoxUtil.showMessage("재처리가 완료되었습니다.", function() {
-                // 데이터 갱신
-                self.getView().getModel().refresh();
-              });
-            },
-            error: function(oError) {
-              self.getView().setBusy(false);
-              
-              // 오류 메시지 추출
-              var sErrorMessage = "";
-              if (oError.responseText) {
-                try {
-                  var oErrorResponse = JSON.parse(oError.responseText);
-                  if (oErrorResponse.error && oErrorResponse.error.message) {
-                    sErrorMessage = "\n" + oErrorResponse.error.message.value;
-                  }
-                } catch (e) {
-                  // JSON 파싱 실패
-                  sErrorMessage = "\n" + oError.responseText;
+          var successCount = results.filter(function(r) { return r.success; }).length;
+          var errorCount = results.length - successCount;
+          
+          if (errorCount > 0) {
+            MessageBoxUtil.showMessage("재처리 완료: " + successCount + "건 성공, " + 
+                                      errorCount + "건 실패", function() {
+              self.getView().getModel().refresh();
+            });
+          } else {
+            self.getView().getModel().refresh();
+            sap.m.MessageBox.confirm("재처리가 완료되었습니다 (" + successCount + "건), 후속문서가 생성되지 않았다면 다시 재처리 해주세요", {
+              title: "재처리 확인",
+              actions: ["확인", "재처리"],
+              emphasizedAction: "재처리",
+              onClose: function(sAction) {
+                if (sAction === "재처리") {
+                  // 재처리 실행
+                  self.getView().getModel().refresh();
+                  self.executeReprocess();
                 }
               }
-              
-              MessageBoxUtil.showMessage("재처리 중 오류가 발생하였습니다." + sErrorMessage, function() {
-                console.log("Reprocess error:", oError);
-              });
-            }
-          });
-        } else {
-          self.getView().setBusy(false);
-        }
+            });
+            // MessageBoxUtil.showMessage("재처리가 완료되었습니다 (" + successCount + "건), 후속문서가 생성되지 않았다면 다시 재처리 해주세요", function() {
+            //   self.getView().getModel().refresh();
+            // });
+          }
+        });
       },
 
       //footer cancel btn

@@ -29,7 +29,7 @@
 							<FlexBox fitContainer="true" alignItems="Center">
 								<Title id="headerTitle3" 
 										wrapping="true"/>
-							</FlexBox>
+							</FlexBox>	
 						</uxap:snappedHeading>
 						<uxap:snappedContent>
 							<Text id="headerTitle4" text="{= ${Reqmu} ? '관리번호: ' + ${Reqmu} + ' ' : '관리번호: '}"/>
