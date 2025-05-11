@@ -46,7 +46,7 @@
       id="IV02PopupST"
       entitySet="YI_ASIM0052N"
       tableType="ResponsiveTable"
-      smartFilterId="application-ASIM-MAIN-component---IV01--IV02PopupSF"
+      smartFilterId="application-IM-MAIN-component---IV01--IV02PopupSF"
       showRowCount="true"
       alignItems="Stretch"
       enableAutoColumnWidth="true"
