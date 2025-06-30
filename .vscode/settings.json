@@ -1,1 +1,20 @@
-{}
+{
+    "abapfs.remote": {
+        "DEV": {
+            "name": "DEV",
+            "url": "https://9e9c26f1-a419-453f-adc9-6ee100ee474b.abap.eu10.hana.ondemand.com",
+            "username": "CB9980000000",
+            "password": "",
+            "language": "ko",
+            "client": "100",
+            "allowSelfSigned": false,
+            "diff_formatter": "ADT formatter",
+            "oauth": {
+                "clientId": "sb-xs-9e9c26f1-a419-453f-adc9-6ee100ee474b!b560840|xsuaa-abapcp-prod-eu10!b4584",
+                "clientSecret": "eddd2d12-e329-4822-ad53-49867f6d279b$LdJlxD0xH-GCF3mePZRBvJMACI-H1At4zRrVhRtYr7k=",
+                "loginUrl": "https://01-development-t3mf5qvo.authentication.eu10.hana.ondemand.com",
+                "saveCredentials": true
+            }
+        }
+    }
+}

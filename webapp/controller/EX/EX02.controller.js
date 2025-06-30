@@ -423,11 +423,11 @@ sap.ui.define([
                 exData.REFERENCE_DOCUMENT = item[_i18n.getText("REFERENCE_DOCUMENT")];
                 exData.INVOICE_ISSUER = item[_i18n.getText("INVOICE_ISSUER")];
                 exData.SUPPLIER = item[_i18n.getText("SUPPLIER")];
-                exData.ENTRY_DATE = item[_i18n.getText("ENTRY_DATE")];
+                exData.ENTRY_DATE = item[_i18n.getText("ENTRY_DATE")] || 0;
                 exData.PAYMENT_TERMS = item[_i18n.getText("PAYMENT_TERMS")];
-                exData.PAYMENT_METHOD = item[_i18n.getText("PAYMENT_METHOD")];
-                exData.ACCOUNT_DATE = item[_i18n.getText("ACCOUNT_DATE")];
-                exData.TAX_CODE = item[_i18n.getText("TAX_CODE")];
+                exData.PAYMENT_METHOD = item[_i18n.getText("PAYMENT_METHOD")] || '';
+                exData.ACCOUNT_DATE = item[_i18n.getText("ACCOUNT_DATE")] || 0;
+                exData.TAX_CODE = item[_i18n.getText("TAX_CODE")] || '';
                 exData.TOTAL_AMOUNT = item[_i18n.getText("TOTAL_AMOUNT")] || '';
                 exData.VAT_AMOUNT = item[_i18n.getText("VAT_AMOUNT")] || '';
                 exData.HEADER_TEXT = item[_i18n.getText("HEADER_TEXT")] || '';
@@ -597,10 +597,10 @@ sap.ui.define([
                     Feegb: oRowData.REFERENCE_TYPE,
                     Gbno: oRowData.REFERENCE_DOCUMENT,
                     LifreFees: oRowData.INVOICE_ISSUER,
-                    BudatFees: formatDate(oRowData.ACCOUNT_DATE),
+                    BudatFees: formatDate(oRowData.ENTRY_DATE),
                     ZtermFees: oRowData.PAYMENT_TERMS,
                     Zlsch: oRowData.PAYMENT_METHOD,
-                    Zfbdt: formatDate(oRowData.ENTRY_DATE),
+                    Zfbdt: formatDate(oRowData.ACCOUNT_DATE),
                     Mwskz: oRowData.TAX_CODE,
                     RmwwrFees: oRowData.TOTAL_AMOUNT.toString(),
                     Wmwst1Fees: oRowData.VAT_AMOUNT.toString(),

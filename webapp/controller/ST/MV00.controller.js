@@ -2272,13 +2272,18 @@ sap.ui.define(
                   
                 // 각 필드에 대해 변환 작업 수행
                 aFieldsToConvert.forEach( function(sField) {
-                    if (odata[sField]) {
-                        if(typeof(odata[sField] == "number" )){
-                          odata[sField] = (odata[sField]).toString();
-                        }
-                        odata[sField] = extractNumberFromCurrency(odata[sField]);
-                        odata[sField] = parseFloat(odata[sField].replace(/,/g, '',/./)).toString();
+                  if (odata[sField]) {
+                    // Lgort는 변환 로직에서 제외
+                    if (sField !== "Lgort") {
+                      if (typeof odata[sField] === "number") {
+                        odata[sField] = odata[sField].toString();
+                      }
+                      odata[sField] = extractNumberFromCurrency(odata[sField]);
+                
+                      // 쉼표 제거 후 숫자로 변환
+                      odata[sField] = parseFloat(odata[sField].replace(/,/g, '')).toString();
                     }
+                  }
                 });
                 // 인덱스 순번 넣기
                 odata.ItemIndex = i.toString();
@@ -2319,12 +2324,19 @@ sap.ui.define(
                 }
 
                 // //입고 문서 생성 시 유통기한 날짜 포맷 설정
-                // if(sDetalView.indexOf("IG") >= 0 ){
-                //   ['Vfdat'].forEach((prop) => {
-                //   if(odata[prop] !== '' && !odata[prop].includes("T")){  
-                //     odata[prop] = odata[prop] + "T00:00:00"
-                //   }});
-                // }
+                if(sDetalView.indexOf("IG") >= 0 ){
+                  ['Vfdat'].forEach((prop) => {
+                  if(odata[prop] !== '' && !odata[prop].includes("T")){  
+                    odata[prop] = odata[prop] + "T00:00:00"
+                  }});
+                  
+                  ['Hsdat'].forEach((prop) => {
+                    if(odata[prop]){
+                      if(!odata[prop].includes("T")){
+                        odata[prop] = odata[prop] + "T00:00:00"
+                      }
+                  }});
+                }
 
                  //부대비 생성 시 환율 포맷 설정
                  if(sDetalView.indexOf("EX") >= 0 ){
@@ -3042,13 +3054,12 @@ sap.ui.define(
           Lgort: [
             { vhField: 'Lgortt', outputField: 'Lgortt' }
           ]
-          
         };
 
         if(sDetalView.indexOf("IM") >= 0){
           fieldMapping.Matnr = [
             { vhField: 'Maktx', outputField: 'Maktx' },
-            { vhField: 'Meins', outputField: 'Reqms' },
+            // { vhField: 'Meins', outputField: 'Reqms' },
             { vhField: 'Matjj', outputField: 'Matjj' }
           ];
         }
@@ -3089,6 +3100,9 @@ sap.ui.define(
       };
 
       context.sValueHelpKey = context.sValueHelp + "_" + context.oFieldKeyUpper;
+
+     
+
 
       if (sDetalView.indexOf("IM") >= 0 && (oFieldKey === "Zebeln" || oFieldKey === "Zebelp")) {
         const oItemModel = this.getView().getModel("to_Item");
@@ -3167,6 +3181,10 @@ sap.ui.define(
             // sap.m.MessageToast.show(`${context.oFieldKeyUpper} 유효성 검사는 아직 존재하지 않습니다.`);
         }
       }
+
+        if(oFieldKey === "Matnr" || oFieldKey === "Reqms" || oFieldKey === "Reqmg"){
+          this._calculateUnitConversion(oTable, oRow, iRowIndex);
+        }
       
         //2025.03.11 구매계약품목필드 추가
         if (oFieldKey === "Reqmg" || oFieldKey === "Reqnr" ||  oFieldKey === "Peinh" ||  oFieldKey === "Waers" ||  oFieldKey === "Blmng" ||  oFieldKey === "Blmpr" ||  oFieldKey === "Blpnh" || oFieldKey === "Zdc1_p" || oFieldKey === "Zdc2_p" || oFieldKey === "Zebelp") {
@@ -3293,6 +3311,45 @@ sap.ui.define(
           });
         }
      
+      },
+
+      _calculateUnitConversion: async function(oTable, oRow, iRowIndex) {
+        const oModel = this.getView().getModel("asim02Service");
+        const oItemModel = oRow.getBindingContext("to_Item").getModel();
+        const rowData = oItemModel.getData()[iRowIndex];
+        
+        if (!rowData.Matnr) {
+          return;
+        }
+        
+        oTable.setBusy(true);
+        
+        // Function Import 호출
+        oModel.callFunction("/calculateUnitConversion", {
+          method: "POST",
+          urlParameters: {
+            Matnr: rowData.Matnr,
+            Reqms1: rowData.Reqms1 || "",
+            Reqmg: rowData.Reqmg || 0,
+            Reqms: rowData.Reqms || ""
+          },
+          success: function(oData) {
+            // 결과 적용
+            const oResult = oData.calculateUnitConversion;
+            rowData.Reqmg = oResult.Reqmg;
+            rowData.Reqms = oResult.Reqms;
+            rowData.Reqms1 = oResult.Reqms1;
+            rowData.Reqmg1 = oResult.Reqmg1;
+            
+            oItemModel.refresh();
+            oTable.setBusy(false);
+          },
+          error: function(oError) {
+            console.error("Error:", oError);
+            sap.m.MessageToast.show("단위 변환 실패");
+            oTable.setBusy(false);
+          }
+        });
       },
     
       _getRowFromEvent: function (oEvent) {
