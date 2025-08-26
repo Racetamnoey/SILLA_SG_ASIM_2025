@@ -228,7 +228,7 @@
 //                     filters: [oFilter],
 //                     success: function(e) {
 //                         var oData = e.results[0];
-//                         var sUrl = `https://my418066.s4hana.cloud.sap/sap/bc/gui/sap/its/webgui?~transaction=*mr11 PA_BUKRS=${oData.Bukrs};PA_BUDAT=${selectedDate};RA_EBELN-LOW=${oData.Ebeln};RA_BEDAT-LOW=${twoYearsAgo};RA_BEDAT-HIGH=${today};PA_STAG=${nextMonth};PA_WEUEB=X;PA_REUEB=X;PA_WEREK=X;PA_BZNKK=X;`;
+//                         var sUrl = `https://my425826.s4hana.cloud.sap/sap/bc/gui/sap/its/webgui?~transaction=*mr11 PA_BUKRS=${oData.Bukrs};PA_BUDAT=${selectedDate};RA_EBELN-LOW=${oData.Ebeln};RA_BEDAT-LOW=${twoYearsAgo};RA_BEDAT-HIGH=${today};PA_STAG=${nextMonth};PA_WEUEB=X;PA_REUEB=X;PA_WEREK=X;PA_BZNKK=X;`;
 //                         var newTab = window.open(sUrl, '_blank');
 //                         self.getView().setBusy(true);
 //                         var checkTabInterval = setInterval(function() {
@@ -265,7 +265,7 @@
 //                     filters: [oFilter],
 //                     success: function(e) {
 //                         var oData = e.results[0];
-//                         var sUrl = `https://my418066.s4hana.cloud.sap/sap/bc/gui/sap/its/webgui?~transaction=*mr11show KBKP-BELNR=${oData.Fblnr};KBKP-GJAHR=${oData.Fjahr};`;
+//                         var sUrl = `https://my425826.s4hana.cloud.sap/sap/bc/gui/sap/its/webgui?~transaction=*mr11show KBKP-BELNR=${oData.Fblnr};KBKP-GJAHR=${oData.Fjahr};`;
 //                         var newTab = window.open(sUrl, '_blank');
 //                         self.getView().setBusy(true);
 //                         var checkTabInterval = setInterval(function() {
@@ -718,7 +718,8 @@ sap.ui.define([
                     filters: [oFilter],
                     success: function(e) {
                         var oData = e.results[0];
-                        var sUrl = `https://my418066.s4hana.cloud.sap/sap/bc/gui/sap/its/webgui?~transaction=*mr11 PA_BUKRS=${oData.Bukrs};PA_BUDAT=${selectedDate};RA_EBELN-LOW=${oData.Ebeln};RA_BEDAT-LOW=${twoYearsAgo};RA_BEDAT-HIGH=${today};PA_STAG=${nextMonth};PA_WEUEB=X;PA_REUEB=X;PA_WEREK=X;PA_BZNKK=X;`;
+                        var sBaseUrl = window.location.origin;
+                        var sUrl = `${sBaseUrl}/sap/bc/gui/sap/its/webgui?~transaction=*mr11 PA_BUKRS=${oData.Bukrs};PA_BUDAT=${selectedDate};RA_EBELN-LOW=${oData.Ebeln};RA_BEDAT-LOW=${twoYearsAgo};RA_BEDAT-HIGH=${today};PA_STAG=${nextMonth};PA_WEUEB=X;PA_REUEB=X;PA_WEREK=X;PA_BZNKK=X;`;
                         var newTab = window.open(sUrl, '_blank');
                         self.getView().setBusy(true);
                         var checkTabInterval = setInterval(function() {
@@ -758,7 +759,8 @@ sap.ui.define([
                     filters: [oFilter],
                     success: function(e) {
                         var oData = e.results[0];
-                        var sUrl = `https://my418066.s4hana.cloud.sap/sap/bc/gui/sap/its/webgui?~transaction=*mr11show KBKP-BELNR=${oData.Fblnr};KBKP-GJAHR=${oData.Fjahr};`;
+                        var sBaseUrl = window.location.origin;
+                        var sUrl = `${sBaseUrl}/sap/bc/gui/sap/its/webgui?~transaction=*mr11show KBKP-BELNR=${oData.Fblnr};KBKP-GJAHR=${oData.Fjahr};`;
                         var newTab = window.open(sUrl, '_blank');
                         self.getView().setBusy(true);
                         var checkTabInterval = setInterval(function() {

@@ -463,7 +463,7 @@ sap.ui.define(
         var oBindingParams = oEvent.getParameter("bindingParams");
         var oListTable = this.getView().byId("smartTable").getTable();
         var nSelected = oListTable.getSelectedIndex();
-        var oListObject = oListTable.getRows()[nSelected].getRowBindingContext().getObject();
+        var oListObject = oListTable.getContextByIndex(nSelected).getObject();
         var oReqmu = oListObject.Reqmu;
         // Reqmu 필터 추가
         var oReqmuFilter = new sap.ui.model.Filter({
@@ -643,25 +643,11 @@ sap.ui.define(
         var oFragmentPath = "asim.view.BL.Fragments.BL01";
         var oDialog = sap.ui.getCore().byId('application-IM-MAIN-component---BL01--BL01')
 
-        function getEntityProperties(oModel, sEntityType) {
-          var oMetaModel = oModel.getMetaModel();
-          var oEntityType = oMetaModel.getODataEntityType(sEntityType);
-          var oProperties = {};
-          oEntityType.property.forEach(function(prop) {
-              oProperties[prop.name] = ""; // 빈 문자열로 초기화
-          });
-          return oProperties;
-        }
 
-        // 신규 엔트리 생성
-        function createEntryWithEmptyFields(oModel, sPath, sEntityType) {
-          var oInitialProperties = getEntityProperties(oModel, sEntityType);
-          return oModel.createEntry(sPath, { properties: oInitialProperties });
-        }
 
 
         oDialog.setBusy(true);
-        var aPromises = data.map(async function(oCurrentData) {
+        var aPromises = data.map(async (oCurrentData) => {
           var oFilter = []
           oFilter.push(new Filter('Reqmu', 'EQ', oCurrentData.Reqmu))
           oFilter.push(new Filter('Zcdno', 'EQ', oCurrentData.Zcdnoa))
@@ -672,7 +658,7 @@ sap.ui.define(
           codeFilters.push(new Filter('Viewid', 'EQ', 'BDIF'));
 
           // var oCurrentData = data;
-          var e =  await self._getODataRead(oExModel, '/YI_ASIM0130N', oFilter);
+          var e =  await self._getODataRead(oExModel, '/YI_ASIM0130N', oFilter, null);
           // await oExModel.read('/YI_ASIM0130N',{
           //   filters : oFilter,
           //   success : async function(e){
@@ -685,7 +671,7 @@ sap.ui.define(
               var oSmartTable = self.getView().byId('smartTable');
               var oTable = oSmartTable.getTable();
               var oIndex = oTable.getSelectedIndex();
-              var oObject = oTable.getRows()[oIndex].getBindingContext().getObject();
+              var oObject = oTable.getContextByIndex(oIndex).getObject();
               var oToday = new Date();
 
 
@@ -693,7 +679,7 @@ sap.ui.define(
               oValiFilter.push(new Filter('Gbno', 'EQ', oObject.Blino))
               oValiFilter.push(new Filter('Zcdno', 'EQ', oDocType))
               
-              var oCheckVali = await self._getODataRead(oExModel, '/YI_ASIM0130N', oValiFilter);
+              var oCheckVali = await self._getODataRead(oExModel, '/YI_ASIM0130N', oValiFilter, null);
 
               if (oCheckVali.length > 0){
                 MessageBox.error(`${data.Zcdnota} (${data.Zcdnoa}) 문서가 이미 있습니다.`);
@@ -702,16 +688,27 @@ sap.ui.define(
                 return;
               }
 
-              var sPath = "/YI_ASIM0130N";            
-              var sEntityType = "cds_ysd_asim0130n.YI_ASIM0130NType"; // 메타데이터에서 확인한 엔티티 타입 이름
-              var oNewEntry = createEntryWithEmptyFields(oExModel, sPath, sEntityType);
-              console.log(oNewEntry)
-              // var oContext = oExModel.createEntry("/YI_ASIM0130N");
-              var oContext = oNewEntry;
-              var oChangeEntites = oContext.getModel().mChangedEntities[oContext.getPath().split('/')[1]]
+              // 메타데이터에서 모든 필드 구조를 가져와서 초기화
+              function getEntityProperties(oModel, sEntityTypeName) {
+                var oMetaModel = oModel.getMetaModel();
+                var oEntityType = oMetaModel.getODataEntityType(sEntityTypeName);
+                var oProperties = {};
+                if (oEntityType && oEntityType.property) {
+                  oEntityType.property.forEach(function(prop) {
+                    oProperties[prop.name] = ""; // 빈 문자열로 초기화
+                  });
+                }
+                return oProperties;
+              }
+
+              // 엔티티 타입 이름 (메타데이터에서 확인)
+              var sEntityTypeName = "cds_ysd_asim0130n.YI_ASIM0130NType";
+              
+              // 모든 필드를 빈 값으로 초기화
+              var oChangeEntites = getEntityProperties(oExModel, sEntityTypeName);
+              
               var aRemoveProperties = ['Zcdno','__metadata','Belnr','BelnrFi','BelnrAp','BelnrTr','Feeno']
 
-    
               function removeProperties(obj, propsToRemove) {
                 propsToRemove.forEach(prop => {
                   delete obj[prop];
@@ -722,9 +719,10 @@ sap.ui.define(
               console.log(oPreDocument,"속성제거이전")
               oPreDocument = removeProperties(oPreDocument, aRemoveProperties);
 
-              for(let i in Object.keys(oPreDocument)){
-                if (oChangeEntites.hasOwnProperty(Object.keys(oPreDocument)[i])) {         
-                  oChangeEntites[Object.keys(oPreDocument)[i]] = oPreDocument[Object.keys(oPreDocument)[i]];
+              // 참조 문서의 속성을 복사 (기존 필드 구조 위에 덮어쓰기)
+              for(let key in oPreDocument){
+                if (oChangeEntites.hasOwnProperty(key)) {
+                  oChangeEntites[key] = oPreDocument[key];
                 }
               }
               
@@ -732,13 +730,13 @@ sap.ui.define(
               var oImModel = self.getOwnerComponent().getModel('asim01Service');
               var oImFilter = [];
               oImFilter.push(new Filter('Reqmu', 'EQ', oObject.Reqmu))
-              var oImData = await self._getODataRead(oImModel, '/YI_ASIM0010N',oImFilter);
+              var oImData = await self._getODataRead(oImModel, '/YI_ASIM0010N', oImFilter, null);
               console.log(oImData)
 
               var oImItemModel = self.getOwnerComponent().getModel('asim02Service');
               var oImItemFilter = [];
               oImItemFilter.push(new Filter('ParentUUID', 'EQ', oImData[0].Uuid))
-              var oImItemData = await self._getODataRead(oImItemModel, '/YI_ASIM0020N',oImItemFilter);
+              var oImItemData = await self._getODataRead(oImItemModel, '/YI_ASIM0020N', oImItemFilter, null);
 
               
               if (oImItemData.every(item => item.Chk === 'X')){
@@ -785,7 +783,7 @@ sap.ui.define(
                 BudatFees: oChangeEntites.BudatFees || '',
                 Feeyr: oChangeEntites.Feeyr || '',
                 Feeno: oChangeEntites.Feeno || '',
-                Gbno: oChangeEntites.Gbno || '',
+                Gbno: oChangeEntites.Blino || '',
                 LifreFees: oChangeEntites.LifreFees || '',
                 Mwskz: oChangeEntites.Mwskz || '',
                 Reqmu: oChangeEntites.Reqmu || '' || '',
@@ -882,6 +880,7 @@ sap.ui.define(
                 success: function(oData) {
                   console.log("Success", oData);
                   MessageBox.success("선급전환문서가 성공적으로 생성되었습니다.");
+                  self.getView().setBusy(false);
                   oDialog.close();
                 },
                 error: function(oError) {
@@ -896,6 +895,7 @@ sap.ui.define(
                     oErrorDetails = oError.message || "알 수 없는 오류가 발생했습니다.";
                   }
                   MessageBox.error("선급전환문서 생성 실패: " + oErrorDetails);
+                  self.getView().setBusy(false);
                 }
               });
 
@@ -1094,16 +1094,14 @@ sap.ui.define(
           });
           console.log(aSuccessfulCreates,aFailedCreates)
           if (aSuccessfulCreates.length > 0) {
-              // Handle successful document creations
-              // ...
+             
           }
 
           if (aFailedCreates.length > 0) {
-              // Handle failed document creations
-              // ...
+             
           }
 
-          oDialog.setBusy(false); // Stop the busy indicator
+          oDialog.setBusy(false); 
         });
 
       },
@@ -1146,7 +1144,7 @@ sap.ui.define(
                       oValiFilter.push(new Filter('Gbno', 'EQ', oObject.Blino))
                       oValiFilter.push(new Filter('Zcdno', 'EQ', oDocType))
                       
-                      var oCheckVali = await self._getODataRead(oExModel, '/YI_ASIM0130N', oValiFilter);
+                      var oCheckVali = await self._getODataRead(oExModel, '/YI_ASIM0130N', oValiFilter, null);
           
                       if (oCheckVali.length > 0){
                         MessageBox.error(`${oCurrentData.Zcdnota} (${oCurrentData.Zcdnoa}) 문서가 이미 있습니다.`);
@@ -1156,7 +1154,8 @@ sap.ui.define(
                       }
           
                       var oContext = oExModel.createEntry("/YI_ASIM0130N");
-                      var oChangeEntites = oContext.getModel().mChangedEntities[oContext.getPath().split('/')[1]]
+                      // var oChangeEntites = oContext.getModel().mChangedEntities[oContext.getPath().split('/')[1]]
+                      var oChangeEntites = oNewEntry.getObject();
                       var aRemoveProperties = ['Zcdno','CreatedAt','CreatedBy','Uuid', 'LastChangedAt', 'LastChangedBy','LocalLastChangedAt','__metadata','Belnr','BelnrFi','BelnrAp','BelnrTr','Feeno']
           
              
@@ -1179,13 +1178,13 @@ sap.ui.define(
                       var oImModel = self.getOwnerComponent().getModel('asim01Service');
                       var oImFilter = [];
                       oImFilter.push(new Filter('Reqmu', 'EQ', oObject.Reqmu))
-                      var oImData = await self._getODataRead(oImModel, '/YI_ASIM0010N',oImFilter);
+                      var oImData = await self._getODataRead(oImModel, '/YI_ASIM0010N', oImFilter, null);
                       console.log(oImData)
           
                       var oImItemModel = self.getOwnerComponent().getModel('asim02Service');
                       var oImItemFilter = [];
                       oImItemFilter.push(new Filter('ParentUUID', 'EQ', oImData[0].Uuid))
-                      var oImItemData = await self._getODataRead(oImItemModel, '/YI_ASIM0020N',oImItemFilter);
+                      var oImItemData = await self._getODataRead(oImItemModel, '/YI_ASIM0020N', oImItemFilter, null);
           
                       
                       if (oImItemData.every(item => item.Chk === 'X')){
@@ -1229,7 +1228,7 @@ sap.ui.define(
                 
                                 //참조 대상인 B/L 문서의 품목 정보 조회
                                 var oBlItemModel = self.getOwnerComponent().getModel('asim03Service');
-                                var oBlItem = await self._getODataRead(oBlItemModel, '/YI_ASIM0041N',aFilter)
+                                var oBlItem = await self._getODataRead(oBlItemModel, '/YI_ASIM0041N', aFilter, null)
                                
                                 var nRmwwr = oChangeEntites['RmwwrFees'];//공급가액
                                 var nWmwst1 = oChangeEntites['Wmwst1Fees'];//세액
@@ -1296,7 +1295,7 @@ sap.ui.define(
                 
                                 aFilter = []
                                 aFilter.push(new Filter('ParentUUID', 'EQ', oDocUuid));
-                                var oItem = await self._getODataRead(oExModel, '/YI_ASIM0141N', aFilter);
+                                var oItem = await self._getODataRead(oExModel, '/YI_ASIM0141N', aFilter, null);
                                 console.log(oItem);
                                 //품목 데이터 갯수만큼 for문 
                                 //품목 데이터를 참조하여 신규 품목 엔트리 생성

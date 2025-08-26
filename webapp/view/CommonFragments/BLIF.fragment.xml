@@ -20,10 +20,12 @@
 				<!-- B/L번호 -->
 				<s:SmartField id="Bleno" mandatory="true" value="{Bleno}" change="onSmartFieldChange"  />
 			</GroupElement>
+
 			<GroupElement>
 				<!-- ETD -->
 				<s:SmartField id="Rqetd" value="{Rqetd}" />
 			</GroupElement>
+			
 			<GroupElement>
 				<!-- 총중량 -->
 				<s:SmartField id="Brgew" value="{Brgew}"/>

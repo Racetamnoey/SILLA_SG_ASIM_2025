@@ -20,7 +20,7 @@
 			</GroupElement>
 			<GroupElement>
 				<!-- 보험회사 -->
-				<s:SmartField id="Bblif" value="{Bblif}" change="onSmartFieldChange" />
+				<s:SmartField id="Bblif" value="{Bblif}"  change="onSmartFieldChange" />
 			</GroupElement>
         </Group>
 		<Group>

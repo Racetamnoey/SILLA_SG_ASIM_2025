@@ -180,8 +180,8 @@ sap.ui.define(
           var oStorage = jQuery.sap.storage(jQuery.sap.storage.Type.session);
           oStorage.put("sRoleType", sRoleType);
           oStorage.put("sRoleButton", sRoleButton);
-          oStorage.put("sRoleBukrs", '4310');
-          oStorage.put("sRoleEkorg", '4310');
+          oStorage.put("sRoleBukrs", '1000');
+          oStorage.put("sRoleEkorg", '1000');
                    
           // 라우팅
           this.getRouter().navTo(sKey);

@@ -52,7 +52,7 @@
 		<Group>
 			<GroupElement>
 				<!-- 선적지 -->
-				<s:SmartField id="Zcdno3" value="{Zcdno3}" change="onSmartFieldChange"/>
+				<s:SmartField id="Zcdno3" value="{Zcdno3}" change="onSmartFieldChange" />
 			</GroupElement>
 			<GroupElement>
 				<!-- 도착지 -->
@@ -60,7 +60,7 @@
 			</GroupElement>
 			<GroupElement>
 				<!-- 운송수단 -->
-				<s:SmartField id="Zcdno2" value="{Zcdno2}" change="onSmartFieldChange"/>
+				<s:SmartField id="Zcdno2" value="{Zcdno2}" change="onSmartFieldChange" />
 			</GroupElement>
 			<GroupElement>
 				<!-- 운송형태 -->

@@ -61,7 +61,7 @@
                     </m:Toolbar>
                 </smartTable:customToolbar>
                 <!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
-                <ui:Table id="innerTable" selectionMode="MultiToggle" visibleRowCount="1000" rowActionCount="1" cellClick="onPressCell">
+                <ui:Table id="innerTable" selectionMode="MultiToggle" visibleRowCount="20" threshold="1000" rowActionCount="1" cellClick="onPressCell">
                     <ui:columns></ui:columns>
                     <ui:rowActionTemplate>
                         <ui:RowAction>

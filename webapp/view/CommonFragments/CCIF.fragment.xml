@@ -52,7 +52,7 @@
 		<Group>
 			<GroupElement>		
 				<!-- 보세창고 -->
-				<s:SmartField id="Cclgort" value="{Cclgort}" change="onSmartFieldChange" />
+				<s:SmartField id="Cclgort" value="{Cclgort}" change="onSmartFieldChange"  />
 			</GroupElement>		
 			<GroupElement>		
 				<!-- 반입장소 -->

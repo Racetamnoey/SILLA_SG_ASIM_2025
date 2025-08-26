@@ -609,7 +609,7 @@ sap.ui.define([
                 };
         
                 return new Promise(function(resolve, reject) {
-                    oModel.callFunction("/import_excel", {
+                    oModel.callFunction("/import_excel_data", {
                         method: "POST",
                         urlParameters: urlParameters,
                         success: function(oData, response) {

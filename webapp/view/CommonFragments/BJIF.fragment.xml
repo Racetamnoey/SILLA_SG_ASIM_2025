@@ -52,7 +52,7 @@
         <Group>
 			<GroupElement>
 				<!-- 인도처 -->
-                <s:SmartField id="Inco2" value="{Inco2}"/>
+                <s:SmartField id="Inco2" value="{Inco2}" initialise="onTextFieldInit"   />
 			</GroupElement>
             <GroupElement>
 				<!-- 총금액 -->

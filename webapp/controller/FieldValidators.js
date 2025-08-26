@@ -221,7 +221,8 @@ sap.ui.define(
                             new Filter("Zcdno", 'EQ', pKey.cdno));
             
             keyFilter.push(new Filter(pKey.root, 'EQ', rootKey),
-                           new Filter(pKey.target, 'EQ', targetKey));
+                           new Filter(pKey.target, 'EQ', targetKey),
+                           new Filter('Loekz', 'NE', 'X'));
 
             context.this.getView().setBusy(true);
 
@@ -471,21 +472,22 @@ sap.ui.define(
             },
             ZCDNO3: {
                 validate: async function (context, sValueHelpValueKey) {
-                    //대문자로 변경 후 검색
-                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
-                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
-                    try {
-                        // 추가된 로직: 공백 또는 null 체크
-                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
-                            processData(context, {});
-                            return;
-                        }
+                    // 신라SG 수정 사항 2025.08.12 
+                    // //대문자로 변경 후 검색
+                    // sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    // context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    // try {
+                    //     // 추가된 로직: 공백 또는 null 체크
+                    //     if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
+                    //         processData(context, {});
+                    //         return;
+                    //     }
 
-                        const oData = await readData(context, sValueHelpValueKey);
-                        processData(context, oData);
-                    } catch (error) {
-                        processError(context, "선적지");
-                    }
+                    //     const oData = await readData(context, sValueHelpValueKey);
+                    //     processData(context, oData);
+                    // } catch (error) {
+                    //     processError(context, "선적지");
+                    // }
                 }
             },
             ZCDNO1: {
@@ -509,21 +511,22 @@ sap.ui.define(
             },
             ZCDNO2: {
                 validate: async function (context, sValueHelpValueKey) {
-                    //대문자로 변경 후 검색
-                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
-                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
-                    try {
-                        // 추가된 로직: 공백 또는 null 체크
-                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
-                            processData(context, {});
-                            return;
-                        }
+                    // 신라SG 수정 사항 2025.08.12 
+                    // //대문자로 변경 후 검색
+                    // sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    // context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    // try {
+                    //     // 추가된 로직: 공백 또는 null 체크
+                    //     if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
+                    //         processData(context, {});
+                    //         return;
+                    //     }
 
-                        const oData = await readData(context, sValueHelpValueKey);
-                        processData(context, oData);
-                    } catch (error) {
-                        processError(context, "운송수단");
-                    }
+                    //     const oData = await readData(context, sValueHelpValueKey);
+                    //     processData(context, oData);
+                    // } catch (error) {
+                    //     processError(context, "운송수단");
+                    // }
                 }
             },
             ZCDNO4: {
@@ -649,21 +652,22 @@ sap.ui.define(
             //---------------------------------------------------------------------------------------------
             BBLIF: {
                 validate: async function (context, sValueHelpValueKey) {
-                    //대문자로 변경 후 검색
-                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
-                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
-                    try {
-                        // 추가된 로직: 공백 또는 null 체크
-                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
-                            processData(context, {});
-                            return;
-                        }
+                    // 신라SG 수정 사항 2025.08.12 
+                    // //대문자로 변경 후 검색
+                    // sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    // context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    // try {
+                    //     // 추가된 로직: 공백 또는 null 체크
+                    //     if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
+                    //         processData(context, {});
+                    //         return;
+                    //     }
 
-                        const oData = await readData(context, sValueHelpValueKey);
-                        processData(context, oData);
-                    } catch (error) {
-                        processError(context, "보험회사");
-                    }
+                    //     const oData = await readData(context, sValueHelpValueKey);
+                    //     processData(context, oData);
+                    // } catch (error) {
+                    //     processError(context, "보험회사");
+                    // }
                 }
             },
             BBGB: {
@@ -824,22 +828,23 @@ sap.ui.define(
             //---------------------------------------------------------------------------------------------
             //보세창고
             CCLGORT : {
-                validate : async function (context, sValueHelpValueKey) {
-                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
-                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
-                    try {
-                        // 추가된 로직: 공백 또는 null 체크
-                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
-                            processData(context, {});
-                            return;
-                        }
+                // 신라SG 수정 사항 2025.08.12 
+                // validate : async function (context, sValueHelpValueKey) {
+                //     sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                //     context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                //     try {
+                //         // 추가된 로직: 공백 또는 null 체크
+                //         if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
+                //             processData(context, {});
+                //             return;
+                //         }
 
-                        const oData = await readData(context, sValueHelpValueKey);
-                        processData(context, oData);
-                    } catch (error) {
-                        processError(context, "보세창고");
-                    }
-                }
+                //         const oData = await readData(context, sValueHelpValueKey);
+                //         processData(context, oData);
+                //     } catch (error) {
+                //         processError(context, "보세창고");
+                //     }
+                // }
 
             },
 
@@ -993,8 +998,18 @@ sap.ui.define(
                     var sPath = context.self.getView().getBindingContext().sPath.split('/',2)[1]
                     var mChangedEntities = context.self.getView().getModel().mChangedEntities[sPath]
                     var currentModel = context.self.getView().getModel();
-                    var filters = new sap.ui.model.Filter('Gbno',sap.ui.model.FilterOperator.EQ, oObject.Gbno )
-                    var currentData = await readService(currentModel, '/YI_ASIM0130N', [filters]);
+                    
+                    var filters = [new sap.ui.model.Filter('Gbno',sap.ui.model.FilterOperator.EQ, oObject.Gbno)];
+                    
+                    // GUID 형식 체크 및 필터 추가
+                    var guidPattern = /YI_ASIM0130N\(guid'([^']+)'\)/;
+                    var guidMatch = sPath.match(guidPattern);
+                    if (guidMatch && guidMatch[1]) {
+                        var guid = guidMatch[1];
+                        filters.push(new sap.ui.model.Filter('Uuid', sap.ui.model.FilterOperator.NE, guid));
+                    }
+                    
+                    var currentData = await readService(currentModel, '/YI_ASIM0130N', filters);
 
                     if(currentData.length > 0){
                         var hasMatchingZcdno = currentData.some(function(item) {
