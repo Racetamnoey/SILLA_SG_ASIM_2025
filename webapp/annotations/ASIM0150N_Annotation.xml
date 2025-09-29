@@ -40,9 +40,9 @@
                        </PropertyValue>
                     </Record> 
                 </Annotation>
-            </Annotations >
+            </Annotations >   
             <Annotations Target="cds_ysd_asim0150n.YC_ASIM0150NType">
-                <Annotation Term="com.sap.vocabularies.Common.v1.SemanticKey">
+                <Annotation Term="com.sap.vocabularies.Common.v1.SemanticKey"> 
                     <Collection>
                         <!-- <PropertyPath>Categoryname</PropertyPath> -->
                         <PropertyPath>Reqmu</PropertyPath>

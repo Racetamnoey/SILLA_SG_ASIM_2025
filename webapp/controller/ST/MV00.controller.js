@@ -15,8 +15,10 @@ sap.ui.define(
     "sap/ui/core/format/DateFormat",
     "sap/ui/model/type/Currency",
     "sap/ui/export/Spreadsheet",
+    "sap/ui/model/odata/v4/ODataModel",
     "asim/sheetjs/jszip",
     "asim/sheetjs/xlsx.full.min"
+
   ],
   function (BaseController,
 	ODataModel,
@@ -32,7 +34,8 @@ sap.ui.define(
 	MessageBoxUtil,
 	DateFormat,
   Currency,
-  Spreadsheet) {
+  Spreadsheet,
+  ODataV4Model) {
     "use strict";
 
     var oDataView,
@@ -70,6 +73,7 @@ sap.ui.define(
 
     return BaseController.extend("asim.controller.ST.MV00", {
       oContext: null,
+      _isAmountDistributed: false, // 금액배분 버튼 클릭 여부를 추적하는 플래그
       
       onInit: function () {
         this._setRouter("MV00");
@@ -169,6 +173,7 @@ sap.ui.define(
       _onRouteMatched: async function (oEvent) {
         this.oCurrency = '';
         this.aItemsToDelete = [];
+        this._isAmountDistributed = false; // 새 문서 로드 시 금액배분 플래그 초기화
         var self = this;
 
         // this._getDialog();
@@ -1080,6 +1085,15 @@ sap.ui.define(
               var sFullFieldName = oField.getId(); // Get ID of smartfield
               var sFieldName = sFullFieldName.split("--").pop();
               var oInputField = sFullFieldName+"-input";
+
+              // fieldall에 없으면 숨김
+              if (!oSplit_A.includes(sFieldName)) {
+                oField.setVisible(false);
+                console.log("필드 숨김:", sFieldName);
+                continue;  // 다음 필드로 넘어감
+              }
+
+              oField.setVisible(true);
               
               if (oFieldList.includes(sFieldName)) {
                 oField.setEnabled(false);
@@ -2035,6 +2049,11 @@ sap.ui.define(
             codeFilters.push(new Filter('Zcdno', 'EQ', oObject.Zcdno));
 
             var currentCode = await self._getODataRead(codeServiceModel, '/YI_ASIM0001N', codeFilters);
+            
+          // 부대비 문서(IV)인 경우 금액배분 버튼 클릭 여부 검사
+            if(!self._isAmountDistributed){
+             aErrorFields.push('부대비 품목 금액배분을 먼저 수행해주세요.');
+            }
             console.log(currentCode);
             if(currentCode[0].Zvalu4 === "S"){
               // 선행 부대비 문서 조회
@@ -4116,11 +4135,11 @@ sap.ui.define(
       if(sDetalView.indexOf("IM") >= 0){//10 IM
         sTable = ["__metadata","Uuid","Reqyr","Reqno","Reqmu","Reqdt","Bukrs","Ekorg","Ekgrp","Lifnr","Loekz","Lifre","Inco1","Inco2","Zterm","Zcdno1","Zcdno2","Zcdno3","Zcdno4","Netwr","Waers","Opdat","Opbnk","Opnum","Opamt","Opwrs","Pterm","Zbd1t","Pedat","Pdate","Oedat","Opdat","Oplif","Sdate","Edate","Colif","Filif","Cont1","Cont2","Acdat","Bokno","Conrt","Trdat","Trbln","Rqrsf","Bbrsf","Bbamt","Bbwrs","Bbdat","Bbgb","Rqche","Isdat","Rqweek","Bbno","Bblif","Bbrate","Blsep","Remak", "CreatedType"];
       }else if(sDetalView.indexOf("BL") >= 0){//30 BL
-        sTable = ["__metadata","Uuid","Bliyr","BlinoA","Reqyr","Reqno","Reqmu","Ebeln","Bukrs","Ekorg","Ekgrp","Lifnr","Loekz","Bleno","Bldat","Bleta","Bletd","Rqetd","Rqeta","Bld1t","Bledt","Bldat2","Blgrd","Brgew","Negew","Gewei","Lgnum","Cntno","Mosno","Blamt","Waers","Blitx","Blche","Eccgb","CreatedType"];
+        sTable = ["__metadata","Uuid","Bliyr","BlinoA","Reqyr","Reqno","Reqmu","Ebeln","Bukrs","Ekorg","Ekgrp","Lifnr","Loekz","Bleno","Bldat","Bleta","Bletd","Rqetd","Rqeta","Bld1t","Bledt","Bldat2","Blgrd","Brgew","Negew","Gewei","Lgnum","Cntno","Mosno", "Kursf", "Blamt","Waers","Blitx","Blche","Eccgb","CreatedType"];
       }else if(sDetalView.indexOf("IV") >= 0){//50 IV
         sTable = ["__metadata","Uuid","Belnr","Gjahr","BudatIv","BelnrFi","Stblg","Stjah","Reqyr","Reqno","Reqmu","Bliyr","Blino","Loekz","Bukrs","Ekorg","Ivlif","Bleno","Decno","Rmwwr","Ivamt","Wmwst1","Ivwae","Kursf","Invno","Iverm","Zlsch","Zfbdt","Zbd1t","Fbedt","Mwskz","Bktxt","Sgtxt","Clgb","Ivgb", "CreatedType"]
       }else if(sDetalView.indexOf("CC") >= 0){//70 수입통관
-        sTable = ["__metadata","Uuid","Cclno","Cclyr","Reqmu","Reqno","Reqyr","Reqdt","Blino","Bliyr","Eccno","Eccyr","Decno","Loekz","Bukrs","Ekorg","Cclif","Decdt","Ccldt","Ccper","Ccamt","Ccamtk","Ccvat1","Ccvat2","Hwbas","Ccwae","Ccwaek","Ccrsf","Ccdat1","Ccdat2","Cclog","Ccmos","Cclgort","Ccltx", "CreatedType"]
+        sTable = ["__metadata","Uuid","Cclno","Cclyr","Reqmu","Reqno","Reqyr","Reqdt","Blino","Bliyr","Eccno","Eccyr","Decno","Loekz","Bukrs","Ekorg","Cclif","Decdt","Ccldt","Ccper","Ccamt","Ccamtk","Ccvat1","Ccvat2","Hwbas","Ccwae","Ccwaek","Ccrsf","Ccdat1","Ccdat2","Cclog","Ccmos","Cclgort","Ccltx", "Kzbzg", "CreatedType"]
       }else if(sDetalView === "IG01"){//90 입고
         sTable = ["__metadata","Uuid","Mblnr","Mjahr","BudatGr","BelnrGr","GjahrGr","SmblnGr","SjahrGr","Reqyr","Reqno","Reqmu","Blino","Bliyr","Loekz","Eccno","Eccyr","Cclno","Cclyr","Bukrs","Ekorg","Lifnr","Bktxt","Grche", "CreatedType"]
       }else if(sDetalView.indexOf("EX") >= 0){//130 부대비
@@ -4210,20 +4229,21 @@ sap.ui.define(
     },
 
     onCcTaxRate : async function (SField) {
-      var nCcamtk
-      var nCcamt = sap.ui.getCore().byId("CCIF--Ccamt").getValue().replace(/[^0-9.]/g, '');
-      await this.sleep(1000);
-      var nCcrsf = sap.ui.getCore().byId("CCIF--Ccrsf").getValue().replace(/[^0-9.]/g, '');
-      var nIvamt;
+      // 신라 SG 통관문서 총과세가격 계산식 삭제 2025.09.03
+      // var nCcamtk
+      // var nCcamt = sap.ui.getCore().byId("CCIF--Ccamt").getValue().replace(/[^0-9.]/g, '');
+      // await this.sleep(1000);
+      // var nCcrsf = sap.ui.getCore().byId("CCIF--Ccrsf").getValue().replace(/[^0-9.]/g, '');
+      // var nIvamt;
 
  
-        if(SField === "nCcamt"){ //총과세가격 입력했을 경우
-          nCcamtk = Number(nCcamt)*Number(nCcrsf);
-        }else{ //통관 환율 입력했을 경우
-          nCcamtk = Number(nCcamt)*Number(nCcrsf);
-        }
+      //   if(SField === "nCcamt"){ //총과세가격 입력했을 경우
+      //     nCcamtk = Number(nCcamt)*Number(nCcrsf);
+      //   }else{ //통관 환율 입력했을 경우
+      //     nCcamtk = Number(nCcamt)*Number(nCcrsf);
+      //   }
 
-        sap.ui.getCore().byId("CCIF--Ccamtk").setValue(nCcamtk.toString());
+      //   sap.ui.getCore().byId("CCIF--Ccamtk").setValue(nCcamtk.toString());
     
     },
   
@@ -4509,7 +4529,8 @@ sap.ui.define(
       }
 
       vTableModel.refresh();
-    }
+    }      // 금액배분이 성공적으로 완료되면 플래그 설정
+    self._isAmountDistributed = true;
       
     },
 
@@ -5055,13 +5076,6 @@ sap.ui.define(
       }
   },
   
-  
-  
-  
-  
-  
-
-
     excelBindingInfo: function(col) {
         var colTemp = col.getTemplate().getEdit();
         if (colTemp.getText) {
@@ -5073,6 +5087,372 @@ sap.ui.define(
     },
 
 
+
+     // ============================================
+    // 첨부파일 관리 메서드 (UploadSetwithTable 통합 버전)
+    // ============================================
+
+    /**
+     * 첨부파일 다이얼로그 열기
+     */
+    onOpenAttachmentDialog: function(oEvent) {
+      var that = this;
+      
+      // 현재 문서의 관리번호 가져오기
+      var oContext = this.getView().getBindingContext();
+      var sReqmu = oContext ? oContext.getProperty("Reqmu") : "";
+      
+      if (!sReqmu) {
+          MessageBox.error("관리번호가 없습니다. 문서를 먼저 저장해주세요.");
+          return;
+      }
+      
+      // Fragment 로드
+      if (!this._pAttachmentDialog) {
+          this._pAttachmentDialog = this.loadFragment({
+              name: "asim.view.CommonFragments.AttachmentDialog"
+          }).then(function(oDialog) {
+              that._attachmentDialog = oDialog;
+              that.getView().addDependent(oDialog);
+              
+              // 첨부파일 모델 초기화
+              that._initAttachmentModel(sReqmu);
+              
+              return oDialog;
+          });
+      }
+      
+      this._pAttachmentDialog.then(function(oDialog) {
+          // 관리번호 설정
+          that._attachmentModel.setProperty("/reqmu", sReqmu);
+          
+          // 첨부파일 목록 로드
+          // that._loadAttachments(sReqmu);
+          
+          // 다이얼로그 열기
+          oDialog.open();
+      });
+    },
+/**
+ * 파일 추가 후 처리
+ */
+onAfterItemAdded: function(oEvent) {
+  var oItem = oEvent.getParameter("item");
+  
+  // 대기 중인 업로드 수 증가
+  var iPendingUploads = this._attachmentModel.getProperty("/pendingUploads");
+  this._attachmentModel.setProperty("/pendingUploads", iPendingUploads + 1);
+  
+  sap.m.MessageToast.show("파일이 추가되었습니다: " + oItem.getFileName());
+},
+
+/**
+* 파일 제거 후 처리
+*/
+onAfterItemRemoved: function(oEvent) {
+  var oItem = oEvent.getParameter("item");
+  
+  // 대기 중인 업로드 수 감소
+  var iPendingUploads = this._attachmentModel.getProperty("/pendingUploads");
+  if (iPendingUploads > 0) {
+      this._attachmentModel.setProperty("/pendingUploads", iPendingUploads - 1);
+  }
+  
+  sap.m.MessageToast.show("파일이 제거되었습니다: " + oItem.getFileName());
+},
+
+/**
+* 업로드 시작 전 처리 - uploadItemViaUrl 사용
+*/
+onBeforeUploadStarts: function(oEvent) {
+  var oItem = oEvent.getParameter("item");
+  var sReqmu = this._attachmentModel.getProperty("/reqmu");
+  var sCategory = sap.ui.core.Fragment.byId(this.getView().getId(), "categorySelect").getSelectedKey();
+  
+  console.log("업로드 시작 - uploadItemViaUrl 방식:", oItem.getFileName());
+  
+  // 기본 업로드 중단하고 uploadItemViaUrl 사용
+  // oEvent.preventDefault();
+  
+  // 업로드 상태 설정
+  this._attachmentModel.setProperty("/uploading", true);
+  this._attachmentModel.setProperty("/uploadProgressText", "첨부파일 준비 중...");
+  
+  try {
+      // 엔티티 생성
+      var sAttachmentId = this._createAttachmentEntitySync(oItem, sReqmu, sCategory);
+      
+      if (sAttachmentId) {
+          // uploadItemViaUrl로 파일 업로드
+          this._uploadViaUrl(oItem, sAttachmentId);
+      } else {
+          throw new Error("엔티티 생성 실패");
+      }
+      
+  } catch (oError) {
+      console.error("업로드 준비 실패:", oError);
+      sap.m.MessageBox.error("파일 업로드 준비 실패: " + oError.message);
+      this._attachmentModel.setProperty("/uploading", false);
+      this._attachmentModel.setProperty("/uploadProgressText", "");
+  }
+},
+
+/**
+* uploadItemViaUrl을 사용한 파일 업로드
+*/
+_uploadViaUrl: function(oItem, sAttachmentId) {
+  var oUploadSetwithTable = sap.ui.core.Fragment.byId(this.getView().getId(), "uploadSetwithTable");
+  var oAttachmentModel = this._attachmentDialog.getModel("attachment");
+  var sServiceUrl = oAttachmentModel.sServiceUrl || oAttachmentModel.getServiceUrl();
+  // IsActiveEntity=true 포함한 파일 업로드 URL 생성
+  var sUploadUrl = sServiceUrl + "YC_ASIM_ATTACH('" + sAttachmentId + "',IsActiveEntity=true)/FileContent";
+  
+  console.log("uploadItemViaUrl 실행:", sUploadUrl);
+  
+  // Promise 생성 - 파일 업로드 제어
+  var oUploadPromise = new Promise(function(resolve, reject) {
+      console.log("업로드 Promise 생성");
+      
+      // 즉시 resolve하여 업로드 시작
+      setTimeout(function() {
+          console.log("업로드 시작 신호 전송");
+          resolve();
+      }, 100);
+  });
+  
+  try {
+      // uploadItemViaUrl 호출
+      var oNewItem = oUploadSetwithTable.uploadItemViaUrl(
+          oItem.getFileName(),    // sName: 파일명
+          sUploadUrl,             // sUrl: 업로드 URL
+          oUploadPromise          // oPromise: 업로드 트리거
+      );
+      
+      console.log("uploadItemViaUrl 호출 완료:", oNewItem);
+      
+      // 필요시 추가 헤더 설정
+      if (oNewItem && oNewItem.addHeaderField) {
+          oNewItem.addHeaderField(new sap.ui.core.Item({
+              key: "Accept",
+              text: "application/json"
+          }));
+      }
+      
+  } catch (error) {
+      console.error("uploadItemViaUrl 실행 오류:", error);
+      sap.m.MessageBox.error("파일 업로드 시작 실패: " + error.message);
+      this._attachmentModel.setProperty("/uploading", false);
+  }
+},
+
+/**
+* 첨부파일 엔티티 생성
+*/
+_createAttachmentEntitySync: function(oItem, sReqmu, sCategory) {
+  var oAttachmentModel = this._attachmentDialog.getModel("attachment");
+  var oFileObj = oItem.getFileObject();
+  var sAttachmentId = null;
+  
+  try {
+      console.log("엔티티 생성:", oFileObj.name);
+      
+      var sServiceUrl = oAttachmentModel.sServiceUrl || oAttachmentModel.getServiceUrl();
+      var sEntityUrl = sServiceUrl + "YC_ASIM_ATTACH";
+      
+      var oEntityData = {
+          ReqManageNo: sReqmu,
+          AttachmentCategory: sCategory || "GEN",
+          FileName: oFileObj.name,
+          MimeType: oFileObj.type || "application/octet-stream",
+          IsActiveEntity: true  // 활성화 상태로 생성
+      };
+      
+      // CSRF 토큰 확보
+      var sToken = this._getCSRFTokenSync(oAttachmentModel);
+      
+      jQuery.ajax({
+          url: sEntityUrl,
+          type: "POST",
+          async: false,
+          data: JSON.stringify(oEntityData),
+          contentType: "application/json",
+          headers: {
+              "X-CSRF-Token": sToken,
+              "Accept": "application/json"
+          },
+          success: function(data, textStatus, xhr) {
+              console.log("엔티티 생성 성공:", data);
+              sAttachmentId = data.AttachmentId || data.ID;
+          },
+          error: function(xhr, textStatus, errorThrown) {
+              console.error("엔티티 생성 실패:", xhr.responseText);
+              throw new Error("엔티티 생성 실패: " + xhr.responseText);
+          }
+      });
+      
+      return sAttachmentId;
+      
+  } catch (error) {
+      console.error("엔티티 생성 중 오류:", error);
+      throw error;
+  }
+},
+
+/**
+* CSRF 토큰 확보
+*/
+_getCSRFTokenSync: function(oModel) {
+  var sToken = null;
+  var sServiceUrl = oModel.sServiceUrl || oModel.getServiceUrl();
+  
+  // 기존 토큰 확인
+  if (oModel.getHttpHeaders && oModel.getHttpHeaders()["X-CSRF-Token"]) {
+      var existingToken = oModel.getHttpHeaders()["X-CSRF-Token"];
+      if (existingToken !== "Fetch") {
+          return existingToken;
+      }
+  }
+  
+  try {
+      jQuery.ajax({
+          url: sServiceUrl,
+          type: "HEAD",
+          async: false,
+          headers: {
+              "X-Requested-With": "XMLHttpRequest",
+              "X-CSRF-Token": "Fetch"
+          },
+          success: function(data, textStatus, xhr) {
+              sToken = xhr.getResponseHeader("X-CSRF-Token");
+              console.log("CSRF 토큰 획득:", sToken);
+          },
+          error: function(xhr, textStatus, errorThrown) {
+              console.error("CSRF 토큰 요청 실패:", textStatus);
+              throw new Error("CSRF token request failed: " + textStatus);
+          }
+      });
+  } catch (error) {
+      console.error("CSRF 토큰 처리 오류:", error);
+      throw error;
+  }
+  
+  return sToken;
+},
+
+/**
+* 업로드 완료 처리
+*/
+onUploadCompleted: function(oEvent) {
+  var iStatus = oEvent.getParameter("status");
+  var sStatusText = oEvent.getParameter("statusText");
+  var oItem = oEvent.getParameter("item");
+  var sResponse = oEvent.getParameter("response");
+  
+  console.log("업로드 완료:", iStatus, oItem.getFileName());
+  
+  // 대기 중인 업로드 수 감소
+  var iPendingUploads = this._attachmentModel.getProperty("/pendingUploads");
+  if (iPendingUploads > 0) {
+      this._attachmentModel.setProperty("/pendingUploads", iPendingUploads - 1);
+  }
+  
+  if (iStatus === 200 || iStatus === 201 || iStatus === 204) {
+      sap.m.MessageToast.show("파일 업로드 성공: " + oItem.getFileName());
+      
+      // 목록 새로고침
+      this._refreshAttachmentList();
+      
+  } else {
+      console.error("업로드 실패:", {
+          status: iStatus,
+          statusText: sStatusText,
+          response: sResponse,
+          fileName: oItem.getFileName()
+      });
+      
+      sap.m.MessageBox.error(
+          "파일 업로드 실패: " + oItem.getFileName() + 
+          "\n상태: " + iStatus + " - " + sStatusText
+      );
+  }
+  
+  // 모든 업로드 완료 확인
+  if (iPendingUploads <= 1) {
+      this._attachmentModel.setProperty("/uploading", false);
+      this._attachmentModel.setProperty("/uploadProgressText", "");
+      
+      if (iStatus === 200 || iStatus === 201 || iStatus === 204) {
+          sap.m.MessageToast.show("모든 파일 업로드 완료!");
+      }
+  }
+},
+
+/**
+* 첨부파일 목록 새로고침
+*/
+_refreshAttachmentList: function() {
+  var oTable = sap.ui.core.Fragment.byId(this.getView().getId(), "attachmentTable");
+  if (oTable) {
+      var oBinding = oTable.getBinding("items");
+      if (oBinding) {
+          oBinding.refresh();
+      }
+  }
+},
+
+/**
+* 첨부파일 모델 초기화
+*/
+_initAttachmentModel: function(sReqmu) {
+  if (!this._attachmentModel) {
+      // JSON Model for UI state
+      this._attachmentModel = new sap.ui.model.json.JSONModel({
+          reqmu: sReqmu,
+          selectedItems: [],
+          pendingUploads: 0,
+          uploading: false,
+          uploadProgress: 0,
+          uploadProgressText: "",
+          busy: false
+      });
+      
+      this._attachmentDialog.setModel(this._attachmentModel, "attachmentState");
+      
+      // manifest에서 OData V4 모델 사용
+      var oAttachmentODataModel = this.getOwnerComponent().getModel("asimAttachmentService");
+      if (!oAttachmentODataModel) {
+          oAttachmentODataModel = new sap.ui.model.odata.v4.ODataModel({
+              serviceUrl: "/sap/opu/odata4/sap/yui_asim_attach/srvd/sap/ysd_asim_attach/0001/",
+              synchronizationMode: "None",
+              operationMode: "Server",
+              autoExpandSelect: true,
+              earlyRequests: false
+          });
+      }
+      
+      this._attachmentDialog.setModel(oAttachmentODataModel, "attachment");
+      
+      // 첨부파일 테이블 바인딩
+      this._bindAttachmentTable(sReqmu);
+  }
+},
+
+/**
+* 첨부파일 테이블 바인딩
+*/
+_bindAttachmentTable: function(sReqmu) {
+  var oTable = sap.ui.core.Fragment.byId(this.getView().getId(), "attachmentTable");
+  // if (oTable) {
+  //     oTable.bindItems({
+  //         path: "/YC_ASIM_ATTACH",
+  //         model: "attachment",
+  //         filters: [new sap.ui.model.Filter("ReqManageNo", "EQ", sReqmu)],
+  //         templateShareable: false
+  //     });
+      
+  //     console.log("첨부파일 테이블 바인딩 완료:", sReqmu);
+  // }
+}
   
     });
   }

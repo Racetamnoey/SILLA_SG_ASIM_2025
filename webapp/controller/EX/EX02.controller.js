@@ -429,7 +429,7 @@ sap.ui.define([
                 exData.ACCOUNT_DATE = item[_i18n.getText("ACCOUNT_DATE")] || 0;
                 exData.TAX_CODE = item[_i18n.getText("TAX_CODE")] || '';
                 exData.TOTAL_AMOUNT = item[_i18n.getText("TOTAL_AMOUNT")] || '';
-                exData.VAT_AMOUNT = item[_i18n.getText("VAT_AMOUNT")] || '';
+                exData.VAT_AMOUNT = item[_i18n.getText("VAT_AMOUNT")] || 0;
                 exData.HEADER_TEXT = item[_i18n.getText("HEADER_TEXT")] || '';
                 exData.USEYN = vUSEYN;
                 exData.editRow = true;
@@ -588,113 +588,178 @@ sap.ui.define([
                 var d = new Date(formattedDate);
                 return d.toISOString().split('T')[0];
             }
-            // 각 행에 대한 프로미스 생성
-            var promises = aContexts.map(function(oContext) {
-                var oRowData = oContext.getObject();
-                var urlParameters = {
-                    Reqmu: oRowData.MANAGEMENT_NUMBER,
-                    Zcdno: oRowData.SUBJECT_ITEM,
-                    Feegb: oRowData.REFERENCE_TYPE,
-                    Gbno: oRowData.REFERENCE_DOCUMENT,
-                    LifreFees: oRowData.INVOICE_ISSUER,
-                    BudatFees: formatDate(oRowData.ENTRY_DATE),
-                    ZtermFees: oRowData.PAYMENT_TERMS,
-                    Zlsch: oRowData.PAYMENT_METHOD,
-                    Zfbdt: formatDate(oRowData.ACCOUNT_DATE),
-                    Mwskz: oRowData.TAX_CODE,
-                    RmwwrFees: oRowData.TOTAL_AMOUNT.toString(),
-                    Wmwst1Fees: oRowData.VAT_AMOUNT.toString(),
-                    WaersFees: "KRW",
-                    Bktxt: oRowData.HEADER_TEXT
-                };
-        
+            
+            // 순차 처리를 위한 함수
+            function processSequentially(contexts, index, results) {
                 return new Promise(function(resolve, reject) {
+                    if (index >= contexts.length) {
+                        // 모든 처리 완료
+                        resolve(results);
+                        return;
+                    }
+                    
+                    var oRowData = contexts[index].getObject();
+                    var urlParameters = {
+                        Reqmu: oRowData.MANAGEMENT_NUMBER,
+                        Zcdno: oRowData.SUBJECT_ITEM,
+                        Feegb: oRowData.REFERENCE_TYPE,
+                        Gbno: oRowData.REFERENCE_DOCUMENT,
+                        LifreFees: oRowData.INVOICE_ISSUER,
+                        BudatFees: formatDate(oRowData.ENTRY_DATE),
+                        ZtermFees: oRowData.PAYMENT_TERMS,
+                        Zlsch: oRowData.PAYMENT_METHOD,
+                        Zfbdt: formatDate(oRowData.ACCOUNT_DATE),
+                        Mwskz: oRowData.TAX_CODE,
+                        RmwwrFees: oRowData.TOTAL_AMOUNT.toString(),
+                        Wmwst1Fees: (oRowData.VAT_AMOUNT || 0).toString(),
+                        WaersFees: "KRW",
+                        Bktxt: oRowData.HEADER_TEXT
+                    };
+                    
+                    console.log("Processing row " + (index + 1) + " of " + contexts.length);
+                    
+                    // 개별 Function Import 호출
                     oModel.callFunction("/import_excel_data", {
                         method: "POST",
                         urlParameters: urlParameters,
                         success: function(oData, response) {
-                            resolve(oData);
+                            console.log("Row " + (index + 1) + " processed successfully:", oData);
+                            
+                            // 결과 저장
+                            results.push({
+                                index: index,
+                                success: true,
+                                data: oData,
+                                feeno: oData.Feeno
+                            });
+                            
+                            // UI 업데이트
+                            if (oData.Feeno) {
+                                var oRow = oTable.getRows()[index];
+                                if (oRow) {
+                                    var oFeenoCell = oRow.getCells().find(function(cell) {
+                                        var bindingInfo = cell.getBindingInfo("value");
+                                        return bindingInfo && bindingInfo.parts && 
+                                               bindingInfo.parts[0].path === "FEENO";
+                                    });
+                                    if (oFeenoCell) {
+                                        oFeenoCell.setValue(oData.Feeno);
+                                    }
+                                    
+                                    // 필드 비활성화
+                                    self._disableRowFields(oRow);
+                                }
+                            }
+                            
+                            // 다음 행 처리 (500ms 지연)
+                            setTimeout(function() {
+                                processSequentially(contexts, index + 1, results)
+                                    .then(resolve)
+                                    .catch(reject);
+                            }, 500);
                         },
                         error: function(oError) {
-                            reject(oError);
+                            console.error("Error processing row " + (index + 1) + ":", oError);
+                            
+                            // 오류 정보 저장
+                            var errorMessage = "알 수 없는 오류";
+                            if (oError.responseText) {
+                                try {
+                                    var errorObj = JSON.parse(oError.responseText);
+                                    if (errorObj.error && errorObj.error.message) {
+                                        errorMessage = errorObj.error.message.value;
+                                    }
+                                } catch (e) {
+                                    errorMessage = "응답 파싱 오류";
+                                }
+                            }
+                            
+                            results.push({
+                                index: index,
+                                success: false,
+                                error: errorMessage
+                            });
+                            
+                            // 다음 행 처리 계속 (오류가 있어도)
+                            setTimeout(function() {
+                                processSequentially(contexts, index + 1, results)
+                                    .then(resolve)
+                                    .catch(reject);
+                            }, 500);
                         }
                     });
                 });
-            });
-        
-            Promise.all(promises)
-            .then(function(results) {
-                results.forEach((result, index) => {
-                    const feeno = result.Feeno;
-                    if (feeno) {
-                        var oRow = oTable.getRows()[index];
-                        if (oRow) {
-                            var oFeenoCell = oRow.getCells().find(cell => cell.getBindingInfo("value").parts[0].path === "FEENO");
-                            if (oFeenoCell) {
-                                oFeenoCell.setValue(feeno);
+            }
+            
+            // 순차 처리 시작
+            processSequentially(aContexts, 0, [])
+                .then(function(results) {
+                    // 전체 결과 처리
+                    var successCount = results.filter(function(r) { return r.success; }).length;
+                    var errorCount = results.filter(function(r) { return !r.success; }).length;
+                    var errorMessages = results
+                        .filter(function(r) { return !r.success; })
+                        .map(function(r) { return "행 " + (r.index + 1) + ": " + r.error; });
+                    
+                    console.log("All processing completed. Success:", successCount, "Errors:", errorCount);
+                    
+                    if (errorCount > 0) {
+                        var message = "부대비 생성 완료: " + successCount + "건 성공, " + 
+                                     errorCount + "건 실패";
+                        if (errorMessages.length > 0) {
+                            message += "\n\n오류 내역:\n" + errorMessages.join("\n");
+                        }
+                        MessageBox.warning(message, {
+                            title: "부분 성공",
+                            onClose: function() {
+                                oTable.setBusy(false);
                             }
-        
-                            // 수정 가능 필드들을 수정 불가능하게 변경
-                            oRow.getCells().forEach(cell => {
-                                if (cell.getEditable && cell.setEditable) {
-                                    cell.setEditable(false);
-                                }
-                            });
-        
-                            var fieldsToDisable = ["ZCDNO", "FEEGB", "GBNO", "LIFRE_FEES", "BUDAT_FEES", "ZTERM_FEES", "ZLSCH", "MWSKZ", "RMWWR_FEES", "WMWST1_FEES", "BKTXT"];
-                            fieldsToDisable.forEach(fieldName => {
-                                var oCell = oRow.getCells().find(cell => {
-                                    var bindingInfo = cell.getBindingInfo("value") || cell.getBindingInfo("selectedKey") || cell.getBindingInfo("dateValue");
-                                    return bindingInfo && bindingInfo.parts[0].path === fieldName;
-                                });
-                                if (oCell) {
-                                    if (oCell.setEditable) {
-                                        oCell.setEditable(false);
-                                    } else if (oCell.setEnabled) {
-                                        oCell.setEnabled(false);
-                                    }
-                                }
-                            });
-                        }
+                        });
+                    } else {
+                        MessageBox.success('부대비 생성이 완료되었습니다 (' + successCount + '건)', {
+                            title: "성공",
+                            onClose: function() {
+                                oTable.setBusy(false);
+                            }
+                        });
                     }
+                })
+                .catch(function(error) {
+                    console.error("Sequential processing failed:", error);
+                    MessageBox.error("데이터 처리 중 예기치 않은 오류가 발생했습니다: " + error.message, {
+                        title: "오류",
+                        onClose: function() {
+                            oTable.setBusy(false);
+                        }
+                    });
                 });
-                MessageBox.success('부대비 생성이 완료되었습니다.', {
-                    title: "성공",
-
-                    onClose: function() {
-                        oTable.setBusy(false);
-                    }
-                  });
-            })
-            .catch(function(error) {
-                let errorMessage = "데이터 처리 중 오류 발생: ";
-
-                if (error.responseText) {
-                    try {
-                        const errorObj = JSON.parse(error.responseText);
-                        const errorDetails = errorObj.error.innererror.errordetails;
-                        
-                        if (errorDetails && errorDetails.length > 0) {
-                            errorMessage += errorDetails.map(detail => detail.message).join('\n');
-                        } else if (errorObj.error.message && errorObj.error.message.value) {
-                            errorMessage += errorObj.error.message.value;
-                        } else {
-                            errorMessage += "알 수 없는 오류가 발생했습니다";
-                        }
-                    } catch (e) {
-                        console.error("오류 응답 파싱 중 문제 발생:", e);
-                        errorMessage += "오류 메시지를 해석할 수 없습니다";
-                    }
-                } else if (error.message) {
-                    errorMessage += error.message;
-                } else {
-                    errorMessage += "알 수 없는 오류가 발생했습니다";
+        },
+        
+        _disableRowFields: function(oRow) {
+            // 수정 가능 필드들을 수정 불가능하게 변경
+            oRow.getCells().forEach(function(cell) {
+                if (cell.getEditable && cell.setEditable) {
+                    cell.setEditable(false);
                 }
-
-                MessageBox.error(errorMessage);
-                oTable.setBusy(false);
             });
-
+            
+            var fieldsToDisable = ["ZCDNO", "FEEGB", "GBNO", "LIFRE_FEES", "BUDAT_FEES", 
+                                  "ZTERM_FEES", "ZLSCH", "MWSKZ", "RMWWR_FEES", "WMWST1_FEES", "BKTXT"];
+            fieldsToDisable.forEach(function(fieldName) {
+                var oCell = oRow.getCells().find(function(cell) {
+                    var bindingInfo = cell.getBindingInfo("value") || 
+                                     cell.getBindingInfo("selectedKey") || 
+                                     cell.getBindingInfo("dateValue");
+                    return bindingInfo && bindingInfo.parts && bindingInfo.parts[0].path === fieldName;
+                });
+                if (oCell) {
+                    if (oCell.setEditable) {
+                        oCell.setEditable(false);
+                    } else if (oCell.setEnabled) {
+                        oCell.setEnabled(false);
+                    }
+                }
+            });
         }
     });
 });

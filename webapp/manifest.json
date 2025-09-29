@@ -188,6 +188,13 @@
           "odataVersion": "2.0"
         }
       },
+      "asimAttachmentService": {
+        "uri": "/sap/opu/odata4/sap/yui_asim_attach/srvd/sap/ysd_asim_attach/0001/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
       "YI_ASIM0900N": {
         "type": "ODataAnnotation",
         "uri": "annotations/YCUBE_ASIM0900N.xml",
@@ -576,6 +583,14 @@
         "preload": true,
         "settings": {
           "defaultBindingMode": "TwoWay"
+        }
+      },
+      "asimAttachmentService": {
+        "dataSource": "asimAttachmentService",
+        "preload": true,
+        "settings": {
+          "earlyRequests" : true,
+          "operationMode" : "Server"
         }
       },
       "IM01PopupService": {

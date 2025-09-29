@@ -44,7 +44,7 @@ controllerName="asim.controller.EX.EX01" height="100%">
             <!-- entitiySet에는 뷰에 바인딩된 모델의 어떤 엔티티셋을 테이블에 쓸건지 입력, 엔티티셋 이름은 오데이터에서 확인 가능, smartFilterId 상단 스마트 필터바 아이디값 입력, initiallyVisibleFields 화면에 보여줄 필드들 입력   -->
             <smartTable:SmartTable 
                 id="smartTable" entitySet="YI_ASIM0130N" smartFilterId="smartFilterBar" tableType="Table" initiallyVisibleFields="Reqmu,Zdcno,Lifnr,Cont1,Feegb,전기여부,Netwr,Wmwst1Fees,Ebeln,Blino,Decno,LifreFees,BudatFees,Mwskz" 
-                showVariantManagement="true" persistencyKey="pIMkey"  requestAtLeastFields="Feegb,BelnrAp,Augbl,Bukrs,Feeyr,Zcdnot"
+                showVariantManagement="true" persistencyKey="pIMkey"  requestAtLeastFields="Feegb,BelnrAp,Augbl,Bukrs,Feeyr,Zcdnot,Rqche"
                 app:useSmartToggle="true" app:useSmartField="true"
                 enableAutoColumnWidth="true" enableAutoBinding="false" useTablePersonalisation="true" header="수입부대비" showRowCount="true">
                 <!-- 테이블 상단에 커스텀이 필요할시 아래에 추가 -->

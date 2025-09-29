@@ -243,6 +243,7 @@ sap.ui.define(
 			}.bind(self)
 			});
 		},
+			
 		
 		onPressPost: function () {
 			var self = this;
@@ -257,6 +258,7 @@ sap.ui.define(
 			var sUuid = [];
 			var trueFalse1 = false;
 			var trueFalse2 = false;
+			var trueFalse3 = false;
 
 			for (var i = 0; i < aSelectedIndices.length; i++) {
 				var oContext = oTable.getContextByIndex(aSelectedIndices[i]);
@@ -272,6 +274,9 @@ sap.ui.define(
 				if(oRow.Postgb){
 					trueFalse2 = true;
 				}
+				if(oRow.Rqche){
+					trueFalse3 = true;
+				}
 			}
 
 			if(trueFalse1){
@@ -280,6 +285,10 @@ sap.ui.define(
 			}
 			if(trueFalse2){
 				MessageBoxUtil.showError("이미 전기처리된 문서가 있습니다.");
+				return;
+			}
+			if(trueFalse3){
+				MessageBoxUtil.showError("수입마감이 완료된 계약건은 처리가 불가합니다.");
 				return;
 			}
 			/* 
@@ -385,6 +394,7 @@ sap.ui.define(
 			var trueFalse2 = false;
 			var trueFalse3 = false;
 			var trueFalse4 = false;
+			var trueFalse5 = false;
 
 			for (var i = 0; i < aSelectedIndices.length; i++) {
 				var oContext = oTable.getContextByIndex(aSelectedIndices[i]);
@@ -409,6 +419,9 @@ sap.ui.define(
 						trueFalse4 = true;
 					}
 				}
+				if(oRow.Rqche){
+					trueFalse5 = true;
+				}
 				
 			}
 
@@ -430,6 +443,10 @@ sap.ui.define(
 						self._Clearing(oRow);
 					}
 				})
+				return;
+			}
+			if(trueFalse5){
+				MessageBoxUtil.showError("수입마감이 완료된 계약건은 처리가 불가합니다.");
 				return;
 			}
 			/* 

@@ -82,6 +82,10 @@
 				<!-- 입항일 -->
 				<s:SmartField id="Bleta" value="{Bleta}"/>
 			</GroupElement>
+			<GroupElement>
+				<!-- 결제환율 -->
+				<s:SmartField id="Kursf" value="{Kursf}" />
+			</GroupElement>
 			<GroupElement>	
 				<!-- B/L총금액 -->
 				<s:SmartField id="Blamt" enabled="false" uomEnabled="false" value="{Blamt}" />

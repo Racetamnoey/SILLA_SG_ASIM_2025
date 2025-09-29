@@ -40,6 +40,7 @@
 							<Button  id="oPostCancleButton" type="Transparent" text="{i18n>PostCancle}" visible="false" press="_buttonAction('bfPostCancle','')"/>
 							<Button  id="oDeleteButton" type="Transparent" text="{i18n>Delete}" visible="{= !${listView>/createMode}}" press="_buttonAction('bfDelete','')"/>
 							<Button id="oReProcessButton" type="Emphasized"  text="{i18n>ReProcess}"   visible="false" press="_buttonAction('bfReProcess','')"/>
+							<Button id="oAttachmentButton" type="Transparent"  text="{i18n>Attachment}"   visible="{= !${listView>/createMode}}" press="onOpenAttachmentDialog"/>
 							<OverflowToolbarButton icon="sap-icon://action" type="Transparent" text="Share" tooltip="action" visible="{= !${listView>/createMode}}"/>
 						</uxap:actions>
 					</uxap:ObjectPageDynamicHeaderTitle>

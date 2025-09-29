@@ -33,6 +33,7 @@ controllerName="asim.controller.CL.CL01" height="100%">
             showVariantManagement="true" persistencyKey="CL01TABLE" 
             app:useSmartToggle="true" app:useSmartField="true" 
             initialise="onInitTable"
+            beforeExport="onBeforeExport"
             enableAutoColumnWidth="true" enableAutoBinding="false" useTablePersonalisation="true" header="수입원가현황" showRowCount="true">
             <!-- 테이블 상단에 커스텀이 필요할시 아래에 추가 -->
             <smartTable:customToolbar>
@@ -40,6 +41,12 @@ controllerName="asim.controller.CL.CL01" height="100%">
                     <m:content>
                         <m:ToolbarSpacer/>
                         <m:Button text="수입이력" id="logViewBtn" press="onPressLog" type="Default" enabled="{listView>/createButton}"/>
+                        <!-- <m:Button 
+                            id="exportButton"
+                            icon="sap-icon://excel-attachment" 
+                            text="Excel 내보내기" 
+                            press="onExcelExport" 
+                            type="Emphasized"/> -->
                         <m:ToolbarSeparator />
                         <!-- <m:Button text="삭제" press="onDelete"/> 
                         <m:Button icon="sap-icon://delete" press="onPressDelete" type="Transparent" visible="true" enabled="{listView>/createButton}"/>

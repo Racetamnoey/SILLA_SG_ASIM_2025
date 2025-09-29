@@ -590,6 +590,8 @@ sap.ui.define([
                         case 'DeliveredCancle':
                             if (!oRow.Blche) {
                                 iMsg = "납품완료 취소가 불가능한 데이터입니다.";
+                            } else if (oRow.Rqche) {
+                                iMsg = "계약완료 상태인 건은 납품완료 취소가 불가능합니다. 계약완료 취소를 먼저 수행해주세요.";
                             }
                             break;
                         case 'Contracted':

@@ -473,21 +473,21 @@ sap.ui.define(
             ZCDNO3: {
                 validate: async function (context, sValueHelpValueKey) {
                     // 신라SG 수정 사항 2025.08.12 
-                    // //대문자로 변경 후 검색
-                    // sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
-                    // context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
-                    // try {
-                    //     // 추가된 로직: 공백 또는 null 체크
-                    //     if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
-                    //         processData(context, {});
-                    //         return;
-                    //     }
+                    //대문자로 변경 후 검색
+                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    try {
+                        // 추가된 로직: 공백 또는 null 체크
+                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
+                            processData(context, {});
+                            return;
+                        }
 
-                    //     const oData = await readData(context, sValueHelpValueKey);
-                    //     processData(context, oData);
-                    // } catch (error) {
-                    //     processError(context, "선적지");
-                    // }
+                        const oData = await readData(context, sValueHelpValueKey);
+                        processData(context, oData);
+                    } catch (error) {
+                        processError(context, "선적지");
+                    }
                 }
             },
             ZCDNO1: {
@@ -512,21 +512,21 @@ sap.ui.define(
             ZCDNO2: {
                 validate: async function (context, sValueHelpValueKey) {
                     // 신라SG 수정 사항 2025.08.12 
-                    // //대문자로 변경 후 검색
-                    // sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
-                    // context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
-                    // try {
-                    //     // 추가된 로직: 공백 또는 null 체크
-                    //     if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
-                    //         processData(context, {});
-                    //         return;
-                    //     }
+                    //대문자로 변경 후 검색
+                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    try {
+                        // 추가된 로직: 공백 또는 null 체크
+                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
+                            processData(context, {});
+                            return;
+                        }
 
-                    //     const oData = await readData(context, sValueHelpValueKey);
-                    //     processData(context, oData);
-                    // } catch (error) {
-                    //     processError(context, "운송수단");
-                    // }
+                        const oData = await readData(context, sValueHelpValueKey);
+                        processData(context, oData);
+                    } catch (error) {
+                        processError(context, "운송수단");
+                    }
                 }
             },
             ZCDNO4: {
@@ -653,21 +653,21 @@ sap.ui.define(
             BBLIF: {
                 validate: async function (context, sValueHelpValueKey) {
                     // 신라SG 수정 사항 2025.08.12 
-                    // //대문자로 변경 후 검색
-                    // sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
-                    // context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
-                    // try {
-                    //     // 추가된 로직: 공백 또는 null 체크
-                    //     if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
-                    //         processData(context, {});
-                    //         return;
-                    //     }
+                    //대문자로 변경 후 검색
+                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    try {
+                        // 추가된 로직: 공백 또는 null 체크
+                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
+                            processData(context, {});
+                            return;
+                        }
 
-                    //     const oData = await readData(context, sValueHelpValueKey);
-                    //     processData(context, oData);
-                    // } catch (error) {
-                    //     processError(context, "보험회사");
-                    // }
+                        const oData = await readData(context, sValueHelpValueKey);
+                        processData(context, oData);
+                    } catch (error) {
+                        processError(context, "보험회사");
+                    }
                 }
             },
             BBGB: {
@@ -829,22 +829,22 @@ sap.ui.define(
             //보세창고
             CCLGORT : {
                 // 신라SG 수정 사항 2025.08.12 
-                // validate : async function (context, sValueHelpValueKey) {
-                //     sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
-                //     context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
-                //     try {
-                //         // 추가된 로직: 공백 또는 null 체크
-                //         if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
-                //             processData(context, {});
-                //             return;
-                //         }
+                validate : async function (context, sValueHelpValueKey) {
+                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    try {
+                        // 추가된 로직: 공백 또는 null 체크
+                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
+                            processData(context, {});
+                            return;
+                        }
 
-                //         const oData = await readData(context, sValueHelpValueKey);
-                //         processData(context, oData);
-                //     } catch (error) {
-                //         processError(context, "보세창고");
-                //     }
-                // }
+                        const oData = await readData(context, sValueHelpValueKey);
+                        processData(context, oData);
+                    } catch (error) {
+                        processError(context, "보세창고");
+                    }
+                }
 
             },
 
@@ -1010,19 +1010,20 @@ sap.ui.define(
                     }
                     
                     var currentData = await readService(currentModel, '/YI_ASIM0130N', filters);
-
+                    // 신라SG 부대비 유형 중복 체크 비활성화 2025.09.18
                     if(currentData.length > 0){
-                        var hasMatchingZcdno = currentData.some(function(item) {
-                            return item.Zcdno === sKey;
-                        });
-                        if (hasMatchingZcdno) {
-                            var errCheck = true;
-                            processDuplicateError(context, '부대비항목');
-                        } else {
-                            var errCheck = false;
-                            processData(context);
+                        var errCheck = false;
+                        // var hasMatchingZcdno = currentData.some(function(item) {
+                        //     return item.Zcdno === sKey;
+                        // });
+                        // if (hasMatchingZcdno) {
+                        //     var errCheck = true;
+                        //     processDuplicateError(context, '부대비항목');
+                        // } else {
+                        //     var errCheck = false;
+                        //     processData(context);
 
-                        }
+                        // }
                     }
                     if(!errCheck){
 
@@ -1089,8 +1090,51 @@ sap.ui.define(
                                         processError(context, "부대비항목");
                                     }
                                 }
-                            }                         
-                        }    
+                           
+                            }   
+                            //신라 SG 부대비 항목 의제매입세인 경우 헤더 화폐단위 KRW 고정 처리  2025.09.09
+                            //     else if (currentCode[0].Zvalu1 === '14800000' && currentCode[0].Zvalu2 === 'D' && currentCode[0].Zvalu3 === 'S' && currentCode[0].Zvalu6 === 'VL')
+                            // { 
+                            //     const oData = await readData(context, sValueHelpValueKey);
+                                
+                            //     // 의제매입세로 변경하기 전 원래 화폐단위 저장
+                            //     const idsToCurrencyUpdate = ["BJIF--Netwr-sfDisp"];
+                            //     idsToCurrencyUpdate.forEach(id => {
+                            //         const currencyField = sap.ui.getCore().byId(id);
+                            //         if (currencyField && !context.self._originalCurrency) {
+                            //             context.self._originalCurrency = currencyField.getProperty('value');
+                            //         }
+                            //     });
+                                
+                            //     if (context.sEditMode === "create") {
+                            //         idsToCurrencyUpdate.forEach(id => {
+                            //             sap.ui.getCore().byId(id).setProperty('value', 'KRW');
+                            //         });
+                            //     } else {
+                            //         idsToCurrencyUpdate.forEach(id => {
+                            //             sap.ui.getCore().byId(id).setProperty('value', 'KRW');
+                            //         });
+                            //     }
+                            //     processData(context, oData);
+                            // }
+                            // else {
+                            //     // 의제매입세가 아닌 다른 항목으로 변경하는 경우 화폐단위 원복
+                            //     const oData = await readData(context, sValueHelpValueKey);
+                                
+                            //     if (context.self._originalCurrency) {
+                            //         const idsToCurrencyRestore = ["BJIF--Netwr-sfDisp"];
+                            //         idsToCurrencyRestore.forEach(id => {
+                            //             const currencyField = sap.ui.getCore().byId(id);
+                            //             if (currencyField) {
+                            //                 currencyField.setProperty('value', context.self._originalCurrency);
+                            //             }
+                            //         });
+                            //         // 원복 후 저장된 원래 화폐단위 정보 초기화
+                            //         delete context.self._originalCurrency;
+                            //     }
+                            //     processData(context, oData);
+                            // }
+                        }
                     }
                 }
 

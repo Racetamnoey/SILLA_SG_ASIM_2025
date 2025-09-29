@@ -69,6 +69,10 @@
         </Group>		
 		<Group>
 			<GroupElement>		
+				<!-- 의제매입 대상 -->
+				<s:SmartField id="Kzbzg"  value="{Kzbzg}" />
+			</GroupElement>		
+			<GroupElement>		
 				<!-- 통관환율 -->
 				<s:SmartField id="Ccrsf"  value="{Ccrsf}" change="onCcTaxRate('Ccrsf')" />
 			</GroupElement>		
