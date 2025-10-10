@@ -1,0 +1,53 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:smartTable="sap.ui.comp.smarttable">
+    <Dialog
+        id="deemedVatDialog"
+        title="의제매입세 처리"
+        class="sapUiResponsiveContentPadding"
+        draggable="true"
+        resizable="true"
+        stretchOnPhone="true"
+        contentWidth="1800px"
+        contentHeight="550px"
+        afterOpen="onDeemedVatDialogAfterOpen"
+        afterClose="onDeemedVatDialogAfterClose">
+        <content>
+            <smartTable:SmartTable
+                id="deemedVatSmartTable"
+                entitySet="YI_ASIM0103N"
+                tableType="ResponsiveTable"
+                initiallyVisibleFields="Reqmu,Mblnr,Blino,Decno,Waers,TaxBaseKrw,DeemedVatAmount"
+                useVariantManagement="false"
+                enableAutoBinding="false"
+                persistencyKey="pIGDeemedVat"
+                editable="true"
+                beforeRebindTable="onDeemedVatBeforeRebind">
+                <Table
+                    mode="SingleSelectLeft"
+                    includeItemInSelection="true"
+                    autoPopinMode="true"
+                    sticky="ColumnHeaders"
+                    selectionChange="onDeemedVatSelectionChange"
+                    updateFinished="onDeemedVatUpdateFinished">
+                </Table>
+            </smartTable:SmartTable>
+            <!-- <Toolbar design="Transparent">
+                <ToolbarSpacer/>
+                <Text text="* 의제매입세액 필드는 수정 가능합니다."/>
+            </Toolbar> -->
+        </content>
+        <beginButton>
+            <Button
+                id="deemedVatCreateBtn"
+                text="생성"
+                type="Emphasized"
+                enabled="false"
+                press="onDeemedVatCreate"/>
+        </beginButton>
+        <endButton>
+            <Button text="닫기" press="onDialogClose"/>
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>
