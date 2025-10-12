@@ -18,7 +18,7 @@
                 id="deemedVatSmartTable"
                 entitySet="YI_ASIM0103N"
                 tableType="ResponsiveTable"
-                initiallyVisibleFields="Reqmu,Mblnr,Blino,Decno,Waers,TaxBaseKrw,DeemedVatAmount"
+                initiallyVisibleFields="Reqmu,Cclno,Blino,Decno,Waers,TaxBaseKrw,DeemedVatAmount"
                 useVariantManagement="false"
                 enableAutoBinding="false"
                 persistencyKey="pIGDeemedVat"

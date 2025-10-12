@@ -253,7 +253,53 @@
 				return;
 			}
 
-			MessageBox.information("의제매입세 부대비 생성 로직을 백엔드와 연동해야 합니다. 기능 연결 후 다시 시도해주세요.");
+			//파라미터에 맞게 선택한 행 정보 가져오기 
+			//<FunctionImport Name="createDeemedVat" ReturnType="cds_ysd_asim0130n.YI_ASIM0130NType" EntitySet="YI_ASIM0130N" m:HttpMethod="POST">
+			/* <Parameter Name="Reqmu" Type="Edm.String" Mode="In" MaxLength="10"/>
+			<Parameter Name="Mblnr" Type="Edm.String" Mode="In" MaxLength="10"/>
+			<Parameter Name="Bleno" Type="Edm.String" Mode="In" MaxLength="10"/>
+			<Parameter Name="Decno" Type="Edm.String" Mode="In" MaxLength="10"/>
+			<Parameter Name="Waersk" Type="Edm.String" Mode="In" MaxLength="5"/>
+			<Parameter Name="Ccamtk" Type="Edm.Decimal" Mode="In" Precision="20" Scale="2"/>
+			<Parameter Name="Vlamt" Type="Edm.Decimal" Mode="In" Precision="20" Scale="2"/>
+			<Parameter Name="Vlgb" Type="Edm.String" Mode="In" MaxLength="1"/> */
+
+			var sReqmu = oRowData.Reqmu;
+			var sMblnr = oRowData.Mblnr;
+			var sBleno = oRowData.Bleno;
+			var sDecno = oRowData.Decno;
+			var sWaersk = oRowData.Waersk;
+			var sVlgb = oRowData.Vlgb;
+			var nCcamtk = oRowData.Ccamtk;
+			var nVlamt = oRowData.Vlamt;
+			var sVlgb = oRowData.Vlgb;
+			var sVlgb = sVlgb;
+			var aParameters = {
+				Reqmu: sReqmu,
+				Mblnr: sMblnr,
+				Bleno: sBleno,
+				Decno: sDecno,
+				Waersk: sWaersk,
+				Ccamtk: nCcamtk,
+				Vlamt: nVlamt,
+				Vlgb: sVlgb
+			};
+
+			console.log(aParameters);	
+			
+
+			//의제매입세 액션 호출 odata callFunction
+			var oExModel = this.getOwnerComponent().getModel('asim13Service');
+			oExModel.callFunction("/createDeemedVat", {
+				method: "POST", 
+				urlParameters: aParameters,
+				success: function (oData) {
+
+				},
+				error: function (oError) {
+					console.log(oError);
+				}
+			});
 		},
 
 		onDeemedVatDialogAfterOpen: function () {

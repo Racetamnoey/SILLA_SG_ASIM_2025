@@ -43,7 +43,6 @@
                             <m:Button text="생성" id="createDocBtn" press="onPressCreate" ariaHasPopup="Menu" enabled="{listView>/createButton}"/>
                             <m:Button text="수입이력" id="logViewBtn" press="onPressLog" type="Default" enabled="{listView>/createButton}"/>
                             <m:Button text="부대비생성" id="createExBtn" press="onPressEX" type="Default" enabled="{listView>/createButton}"/>
-                            <m:Button text="의제매입세" id="deemedVatBtn" press="onPressDeemedVat" type="Default" enabled="{listView>/createButton}"/>
                             <m:ToolbarSeparator />
                         </m:content>
                     </m:Toolbar>
