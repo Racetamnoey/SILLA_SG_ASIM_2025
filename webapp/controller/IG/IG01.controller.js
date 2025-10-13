@@ -10,9 +10,10 @@
     "sap/m/Token",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
+	"sap/ui/model/odata/type/Decimal",
 	"sap/m/MenuItem"
 ], function(
-	BaseController, JSONModel, Filter, Sorter, FilterOperator, GroupHeaderListItem, Device, Fragment, Token, MessageBox, MessageToast, MenuItem
+	BaseController, JSONModel, Filter, Sorter, FilterOperator, GroupHeaderListItem, Device, Fragment, Token, MessageBox, MessageToast, DecimalType, MenuItem
 ) {
 	"use strict";
 
@@ -76,6 +77,10 @@
 			this.createAndOpenDialog("asim.view.IG.Fragments.IG01Popup", "IG01PopupService");
 
 		},
+		onPressRefund: function () {
+			this.selectedRefundPaths = "";
+			this.createAndOpenDialog("asim.view.IG.Fragments.IG01RefundPopup", "asim09Service");
+		},
 		onCreate: function (oEvent, oParam) {
 			//참조 생성을 통해서 넘어온 경우 === 파라미터 값을 통해 구분 / EC는 참조생성만 존재
 			if (oParam === "IG01Popup") {	
@@ -85,6 +90,18 @@
 				sPathString = encodeURIComponent(sPathString);
 				this.onPressDetail(sPathString, sPreView, sDetalView, sBindModel_hDs, sBindModel_iDs, sBindModel_hEn, sBindModel_iEn, sEditMode, sBindModel_rDs);
 				return;
+			} else if (oParam === "IG01RefundPopup") {
+				var sRefundPath = this.selectedRefundPaths;
+				sBindModel_hEn = "YI_ASIM0090N|YI_ASIM0101N"
+				if (!sRefundPath) {
+					MessageBox.warning("환급 참조 인보이스를 선택해 주세요.");
+					return;
+				}
+				sEditMode = "create";
+				var sRefundPathString = JSON.stringify(sRefundPath);
+				sRefundPathString = encodeURIComponent(sRefundPathString);
+				this.onPressDetail(sRefundPathString, sPreView, sDetalView, sBindModel_hDs, sBindModel_iDs, sBindModel_hEn, sBindModel_iEn, sEditMode, "asim09Service");
+				return;
 			}
 		},
 		onDialogClose: function (oEvent) {
@@ -92,6 +109,7 @@
 		},
 
 		selectedPaths: "",
+		selectedRefundPaths: "",
 
 		//09.13 이연성 팝업 신규 버전 추가
 		onTableItemSelectionChange: function (oEvent) {
@@ -142,6 +160,24 @@
 				oButton.setEnabled(false);
 			} else {
 				oButton.setEnabled(true);
+			}
+		},
+
+		onRefundTableSelectionChange: function (oEvent) {
+			var oSmartTable = this.byId("IG01RefundST"),
+				oButton = this.getView().byId("IG01RefundBtn");
+
+			if (!oSmartTable) {
+				return;
+			}
+
+			var oTable = oSmartTable.getTable(),
+				aSelectedItems = oTable && oTable.getSelectedItems ? oTable.getSelectedItems() : [];
+
+			this.selectedRefundPaths = aSelectedItems.length ? aSelectedItems[0].getBindingContext().getPath() : "";
+
+			if (oButton) {
+				oButton.setEnabled(!!this.selectedRefundPaths);
 			}
 		},
 
@@ -407,11 +443,20 @@
 			}
 		  
 			// 3) 모든 셀 순회: 바인딩 경로가 'Vlamt'인 셀만 편집 가능
+			var that = this;
 			aItems.forEach(function (oItem) {
+			  var oContext = oItem.getBindingContext();
+			  var sCurrency = oContext ? (oContext.getProperty("Waersk") || oContext.getProperty("Waers")) : null;
+			  var bIsKrw = sCurrency === "KRW";
 			  var aCells = oItem.getCells();
 			  aCells.forEach(function (oCell) {
 				var sPath = getPrimaryBindingPath(oCell);
 				var bIsVlamt = (sPath === "Vlamt");
+				var bIsCcamtk = (sPath === "Ccamtk");
+		  
+				if (bIsKrw && (bIsVlamt || bIsCcamtk)) {
+				  that._applyKrwAmountFormatting(oCell);
+				}
 		  
 				if (bIsVlamt) {
 				  // 오직 Vlamt만 편집 가능
@@ -546,6 +591,50 @@
 				nParsed = Number(sValue);
 
 			return isNaN(nParsed) ? 0 : nParsed;
+		},
+
+		_getKrwAmountType: function () {
+			if (!this._oKrwAmountType) {
+				this._oKrwAmountType = new DecimalType({
+					minFractionDigits: 0,
+					maxFractionDigits: 0,
+					groupingEnabled: true
+				}, {
+					scale: 0
+				});
+			}
+
+			return this._oKrwAmountType;
+		},
+
+		_applyKrwAmountFormatting: function (oControl) {
+			if (!oControl || typeof oControl.getBinding !== "function") {
+				return;
+			}
+
+			var oType = this._getKrwAmountType();
+			var aProps = ["value", "text", "number"];
+
+			for (var i = 0; i < aProps.length; i++) {
+				var sProp = aProps[i];
+				var oBinding = oControl.getBinding(sProp);
+
+				if (oBinding && typeof oBinding.setType === "function") {
+					if (!oBinding.getType || oBinding.getType() !== oType) {
+						oBinding.setType(oType);
+					}
+					break;
+				}
+			}
+
+			if (oControl.isA && oControl.isA("sap.ui.comp.smartfield.SmartField")) {
+				var aInnerControls = oControl.getInnerControls ? oControl.getInnerControls() : null;
+				if (Array.isArray(aInnerControls) && aInnerControls.length) {
+					aInnerControls.forEach(function (oInnerControl) {
+						this._applyKrwAmountFormatting(oInnerControl);
+					}.bind(this));
+				}
+			}
 		},
 
 		_handleServiceError: function (oError, sFallbackMessage) {

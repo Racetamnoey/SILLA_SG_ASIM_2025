@@ -1,7 +1,14 @@
 <core:FragmentDefinition
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
-    xmlns:smartTable="sap.ui.comp.smarttable">
+    xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+    xmlns:sv="sap.ui.comp.smartvariants"
+    xmlns:l="sap.ui.layout"
+    xmlns:smartForm="sap.ui.comp.smartform"
+    xmlns:smartField="sap.ui.comp.smartfield"
+    xmlns:smartFilter="sap.ui.comp.smartfilterbar"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    xmlns:ui="sap.ui.table">
     <Dialog
         id="deemedVatDialog"
         title="의제매입세 처리"
@@ -17,21 +24,39 @@
             <smartTable:SmartTable
                 id="deemedVatSmartTable"
                 entitySet="YI_ASIM0103N"
-                tableType="ResponsiveTable"
-                initiallyVisibleFields="Reqmu,Cclno,Blino,Decno,Waers,TaxBaseKrw,DeemedVatAmount"
+                tableType="Table"
+                requestAtLeastFields="Reqmu,Cclno,Bleno,Decno,Waersk,Ccamtk,Vlamt,Vlgb"
                 useVariantManagement="false"
-                enableAutoBinding="false"
+                enableAutoColumnWidth="true"
+                enableAutoBinding="true"
                 persistencyKey="pIGDeemedVat"
+                initialise="onPreConvSmartTableInit"
                 editable="true"
+                class="sapUiResponsiveContentPadding"
                 beforeRebindTable="onDeemedVatBeforeRebind">
-                <Table
+                <smartTable:customData>
+                    <core:CustomData key="useSmartToggle" value="false" />
+                    <core:CustomData key="useSmartField" value="true" />
+                </smartTable:customData>
+                <!-- <Table
+                    id="deemedVatTable"
                     mode="SingleSelectLeft"
                     includeItemInSelection="true"
                     autoPopinMode="true"
                     sticky="ColumnHeaders"
                     selectionChange="onDeemedVatSelectionChange"
                     updateFinished="onDeemedVatUpdateFinished">
-                </Table>
+                </Table> -->
+                <ui:Table
+                    rowSelectionChange="onDeemedVatSelectionChange"
+                    id="deemedVatTable"
+                    selectionMode="Multi" rowActionCount="1">
+					<ui:columns>
+					</ui:columns>
+				</ui:Table>
+				<smartTable:layoutData>
+					<FlexItemData growFactor="1" baseSize="0%"/>
+				</smartTable:layoutData>
             </smartTable:SmartTable>
             <!-- <Toolbar design="Transparent">
                 <ToolbarSpacer/>
@@ -47,7 +72,7 @@
                 press="onDeemedVatCreate"/>
         </beginButton>
         <endButton>
-            <Button text="닫기" press="onDialogClose"/>
+            <Button id="deemedVatCloseBtn" text="닫기" press="onDialogClose"/>
         </endButton>
     </Dialog>
 </core:FragmentDefinition>

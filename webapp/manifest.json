@@ -82,10 +82,15 @@
         "uri": "/sap/opu/odata/sap/YUI_ASIM0070N_O2/",
         "type": "OData",
         "settings": {
-          "annotations": [],
-          "localUri": "localService/metadata_j.xml",
+          "annotations": [
+            "ASIM070N_VAN"
+          ],
           "odataVersion": "2.0"
         }
+      },
+      "ASIM070N_VAN": {
+        "type": "ODataAnnotation",
+        "uri": "/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Annotations(TechnicalName='YUI_ASIM0070N_O2_VAN',Version='0001')/$value/?sap-language=KO"
       },
       "asim08Service": {
         "uri": "/sap/opu/odata/sap/YUI_ASIM0080N_O2/",

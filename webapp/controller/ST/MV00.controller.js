@@ -1,4 +1,4 @@
-sap.ui.define(
+﻿sap.ui.define(
   [
     "asim/controller/BaseController",
     "sap/ui/model/odata/v2/ODataModel",
@@ -58,6 +58,7 @@ sap.ui.define(
       oOriginalTotal,
       sBindModel_iEn_Ref,
       oIvItem,
+      oIgItem,
       oExItem,
       oDateFormat = DateFormat.getInstance({pattern: "yyyy-MM-dd"}),
       _bindingContext,
@@ -513,7 +514,10 @@ sap.ui.define(
                     if(sDetalView.indexOf("IV") >= 0){
                       // _editButton.setVisible(true);
                       _itemCreate.setVisible(false);
-                      _itemDelete.setVisible(false);
+                      if (_itemDelete) {
+                        _itemDelete.setVisible(true);
+                        _itemDelete.setEnabled(true);
+                      }
                       _itemDiv.setVisible(false);
                     }
             
@@ -766,24 +770,66 @@ sap.ui.define(
         //수입입고 생성  item filter setting
         }else if(sDetalView.indexOf("IG") >= 0){
 
-          var aFilterOr = [];
+          var aFilterByItem = [];
+          var aFilterByParent = [];
           sSet = sPath.split("|");
           sSet.forEach(function (item) {
-            aFilterOr.push(new Filter("Uuid", "EQ", item.split("'")[1]));
+            var sUuid = item.split("'")[1];
+            if (!sUuid) {
+              return;
+            }
+
+            if (item.indexOf("YI_ASIM0090N") >= 0) {
+              aFilterByParent.push(new Filter("ParentUUID", "EQ", sUuid));
+            } else {
+              aFilterByItem.push(new Filter("Uuid", "EQ", sUuid));
+            }
           });
 
+            // sBindModel_iEn_Ref = "YI_ASIM0101N";
+
+          var aFilters = [];
+
+          if(sBindModel_rDs === "IG01PopupService"){
             sBindModel_iEn_Ref = "YI_ASIM0102N";
+            if (aFilterByItem.length) {
+              aFilters.push(new Filter({ filters: aFilterByItem, and: false}));
+            }
+            if (aFilterByParent.length) {
+              aFilters.push(new Filter({ filters: aFilterByParent, and: false}));
+            }
+  
+            var oFinalFilter = null;
+            if (aFilters.length === 1) {
+              oFinalFilter = aFilters[0];
+            } else if (aFilters.length > 1) {
+              oFinalFilter = new Filter({ filters: aFilters, and: false});
+            }
 
-          var aFilters = new Filter({ filters: aFilterOr, and: false});
+            await oOdataModel.read("/" + sBindModel_iEn_Ref, {
+              filters: oFinalFilter ? [oFinalFilter] : [],
+              urlParameters: {
+                "$top": "9999"  
+              },
+              success: self._handleModelReadSuccess.bind(self),
+              error: self._handleModelReadError.bind(self),
+            });
+          }else if(sBindModel_rDs === "IG01RefundPopupService"){
+            sBindModel_iEn_Ref = "YI_ASIM0101N";
+            sSet = sPath.split("'")[1];
+            aFilter.push(new Filter("ParentUUID", "EQ", sSet));
+            await oOdataModel.read("/" + sBindModel_iEn_Ref, {
+              filters: aFilter,
+              urlParameters: {
+                "$top": "9999"  
+              },
+              success: self._handleModelReadSuccess.bind(self),
+              error: self._handleModelReadError.bind(self),
+            });
 
-          await oOdataModel.read("/" + sBindModel_iEn_Ref, {
-            filters: [aFilters],
-            urlParameters: {
-              "$top": "9999"  
-            },
-            success: self._handleModelReadSuccess.bind(self),
-            error: self._handleModelReadError.bind(self),
-          });
+          }
+
+         
 
         
         //부대비 생성  item filter setting
@@ -858,6 +904,10 @@ sap.ui.define(
           var sBindPath = self.getView().getBindingContext().sDeepPath.split('/')[1];
           self.getView().getModel().oData[sBindPath].Rmwwr = vTotalAmount.toString();
           self.getView().getModel().refresh();
+        }
+
+        if(sDetalView.indexOf("IG") >= 0){
+          oIgItem = oData;
         }
 
         if(sDetalView.indexOf("EX") >= 0){
@@ -1447,33 +1497,109 @@ sap.ui.define(
         this.Viewid = Viewid;
       },
 
-      onPressPostCancle : function(Viewid) {
+      onPressPostCancle: function (Viewid) {
         var self = this,
-           oView = self.getView(),
-           oOdataModel = oView.getModel(sBindModel_hDs);
+            oView = self.getView(),
+            oOdataModel = oView.getModel(sBindModel_hDs);
+      
+        oView.setBusy(true);
+      
+        // uuid 추출
         var parts = sPath.split("guid'");
-        var uuid = parts[1].split("'")[0];
-        var oParam = { Uuid : uuid };
-           oOdataModel.callFunction('/delete_invoice', {
-             method: "POST",
-             urlParameters: oParam,
-             success: async function(oData, oResponse) {
-               self.getView().setBusy(false);
-               MessageBox.show("전기취소되었습니다.", {
-                 actions: ["확인", sap.m.MessageBox.Action.CANCEL],
-                 styleClass: "sapUiSizeCompact",
-                 onClose: function(sAction) {
-                   if(sAction === "확인"){
-                     self.onNavBack();
-                     
-                   }
-                 }.bind(self)
-               });
-             },
-             error: function(oError) {
-               console.log(oError);
-             }})
+        var uuid  = parts[1].split("'")[0];
+      
+        var oParam = { Uuid: uuid };
+      
+        // 공통: OData 에러/메시지 파서
+        function parseODataError(oError) {
+          try {
+            if (oError && oError.responseText) {
+              var payload = JSON.parse(oError.responseText);
+              var msg  = payload?.error?.message?.value || payload?.error?.message || "알 수 없는 오류가 발생했습니다.";
+              var dets = payload?.error?.innererror?.errordetails || [];
+              var detailsText = dets.map(function (d, idx) {
+                var sev = d.severity ? ("[" + d.severity + "] ") : "";
+                return (idx + 1) + ". " + sev + (d.message || "");
+              }).join("\n");
+              return { message: msg, details: detailsText };
+            }
+          } catch (e) { /* ignore */ }
+          return { message: "요청 처리 중 오류가 발생했습니다.", details: "" };
+        }
+      
+        function parseSapMessageHeader(oResponse) {
+          try {
+            var sSapMsg = oResponse?.headers?.["sap-message"]
+                       || (oResponse?.getResponseHeader && oResponse.getResponseHeader("sap-message")); // 일부 런타임
+            if (!sSapMsg) return null;
+            var obj = JSON.parse(sSapMsg);
+            var msg = obj?.message || obj?.value || obj?.msg || "";
+            var dets = obj?.details || [];
+            var detailsText = dets.map(function (d, idx) {
+              var sev = d.severity ? ("[" + d.severity + "] ") : "";
+              return (idx + 1) + ". " + sev + (d.message || "");
+            }).join("\n");
+            return { message: msg, details: detailsText };
+          } catch (e) { return null; }
+        }
+      
+        // 공통: 메시지 박스 헬퍼
+        function showErrorBox(title, message, details) {
+          sap.m.MessageBox.error(title + "\n\n" + (message || ""), {
+            styleClass: "sapUiSizeCompact",
+            details: details || "",
+            actions: [sap.m.MessageBox.Action.CLOSE]
+          });
+        }
+      
+        oOdataModel.callFunction("/cancel_invoice", {
+          method: "POST",
+          urlParameters: oParam,
+      
+          // 200 OK 케이스 (예: 백엔드가 200+sap-message(error)로 보낼 때 대비)
+          success: function (oData, oResponse) {
+            oView.setBusy(false);
+      
+            // 1) sap-message 헤더 우선 확인
+            var sapMsg = parseSapMessageHeader(oResponse);
+            if (sapMsg && sapMsg.message) {
+              // sap-message에 error가 담겨온 경우: 실패로 취급
+              showErrorBox("전기 실패", sapMsg.message, sapMsg.details);
+              return;
+            }
+      
+            // 2) 액션 결과 DTO 등에서 Invalid 플래그 확인(백엔드 세팅 시)
+            var isInvalid = oData?.cancel_invoice?.IsInvalid === true || oData?.IsInvalid === true;
+            if (isInvalid) {
+              var msg = oData?.cancel_invoice?.Message || oData?.Message || "요청이 유효하지 않습니다.";
+              showErrorBox("전기 실패", msg, "");
+              return;
+            }
+      
+            // 3) 진짜 성공
+            sap.m.MessageBox.show("전기취소되었습니다.", {
+              actions: ["확인", sap.m.MessageBox.Action.CANCEL],
+              styleClass: "sapUiSizeCompact",
+              onClose: function (sAction) {
+                if (sAction === "확인") {
+                  self.onNavBack();
+                }
+              }
+            });
+          },
+      
+          // 4xx/5xx 케이스 (지금처럼 HTTP 400일 때)
+          error: function (oError) {
+            oView.setBusy(false);
+            var parsed = parseODataError(oError);
+            // 예: "No authorization for posting period 009 2025"
+            showErrorBox("전기 실패", parsed.message, parsed.details);
+            // 필요 시 콘솔 로깅
+            // console.error("Cancel Invoice Error:", oError, parsed);
+          }
+        });
       },
+      
     
     
     
@@ -1656,7 +1782,7 @@ sap.ui.define(
         }else if(paramA === "bfItemDelete"){//onPressDelete
           self.onPressDelete(sVal[0]);//Viewid
         }else if(paramA === "bfPostCancle"){//onPressPostCancle
-          self.onPressPostCancle(sVal[0]);//Viewid
+          self.onPressPostCancle();
         }else if(paramA === "bfCancel"){//handleCancelBtnPress
           self.handleCancelBtnPress();
         }else if(paramA === "bfCancel2"){//_prePageMove
@@ -1779,7 +1905,23 @@ sap.ui.define(
 
         }else if(paramA === "bfReProcess"){//bfReProcess
           return true
+        } else if(paramA === "bfPostCancle"){//bfPostCancle
+          //Rqche 필드 값 확인
+          var oView = self.getView();
+          var aSmartFields = oView.findAggregatedObjects(true, function(oControl) {
+            return oControl instanceof sap.ui.comp.smartfield.SmartField;
+          });
+  
+          var oRqcheField = aSmartFields.find(function(oField) {
+            return oField.getId() === "IMIF--Rqche";
+          });
+          if(oRqcheField.getValue() === true){
+            MessageBox.show("이미 전기처리된 문서입니다.");
+            return false;
+          }
+          return true;
         }
+
 
       },
 
@@ -1970,6 +2112,8 @@ sap.ui.define(
         var aSmartFields = oView.findAggregatedObjects(true, function(oControl) {
             return oControl instanceof sap.ui.comp.smartfield.SmartField;
         });
+
+      
 
         var aErrorFields = []; // 에러 상태의 필드 이름들을 담을 배열
 
@@ -3591,14 +3735,24 @@ sap.ui.define(
         const oModel = oRow.getBindingContext("to_Item").getModel();
         const rowData = oModel.getData()[iRowIndex];
 
+        
+      
         //입고 생성시 날짜 계산
         if(sDetalView.indexOf("IG") >= 0){
           var date = new Date(rowData.Hsdat); 
 
           // 기간을 일 수로 변환하여 날짜에 추가
           var periodDays = parseInt(rowData.Maxlz, 10) + 1;
-          date.setDate(date.getDate() + periodDays);
-         
+          // date.setDate(date.getDate() + periodDays);
+
+          //자재유형 Mtart 필드값이 VERP 인 경우 Vfdat 필드값 9999-12-31로 변경
+          if(rowData.Mtart === "VERP"){
+            date = new Date("9999-12-31");
+          }
+          else{
+            date.setDate(date.getDate() + periodDays);
+          }
+
           rowData.Vfdat =  oDateFormat.format(date);
           // // 변경된 날짜를 ISO 8601 형식의 문자열로 반환 ('YYYY-MM-DDT00:00:00' 형식)
           // rowData.Vfdat = date.toISOString().split('T')[0] + "T00:00:00";
