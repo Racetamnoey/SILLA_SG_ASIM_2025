@@ -883,6 +883,13 @@
           ]
         },
         {
+          "name": "MT01",
+          "pattern": "MT01",
+          "target": [
+            "TargetMT"
+          ]
+        },
+        {
           "name": "CL01",
           "pattern": "CL01",
           "target": [
@@ -1095,6 +1102,14 @@
           "viewId": "IG01",
           "viewName": "IG01",
           "viewPath": "asim.view.IG"
+        },
+        "TargetMT": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "MT01",
+          "viewName": "MT01",
+          "viewPath": "asim.view.MT"
         },
         "TargetCL": {
           "viewType": "XML",
