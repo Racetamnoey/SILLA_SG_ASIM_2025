@@ -76,6 +76,7 @@
 
                 <Panel
                     headerText="{i18n>mt01StepsSection}"
+                    expandable="true"
                     class="sapUiContentPadding">
                     <content>
                         <List
@@ -124,10 +125,12 @@
                                 selectionMode="MultiToggle"
                                 width="auto"
                                 rowHeight="32"
+                                threshold="40"
+                                visibleRowCount="40"
                                 noData="{i18n>mt01NoData}">
                                 <table:extension>
                                     <OverflowToolbar>
-                                        <Title text="{i18n>mt01PreviewTableHeader}" level="H4" />
+                                    
                                         <ToolbarSpacer />
                                         <Button
                                             text="{i18n>mt01OpenPreviewWindow}"
