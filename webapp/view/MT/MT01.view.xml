@@ -1,10 +1,11 @@
-<mvc:View
+﻿<mvc:View
     controllerName="asim.controller.MT.MT01"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
     xmlns:unified="sap.ui.unified"
-    xmlns:layout="sap.ui.layout">
+    xmlns:layout="sap.ui.layout"
+    xmlns:table="sap.ui.table">
     <Page id="mtPage" title="{i18n>mt01Title}" enableScrolling="true">
         <customHeader>
             <Bar>
@@ -114,29 +115,29 @@
                                     text="{= ${mtView>/rows}.length ? ${mtView>/rows}.length + ' ' + ${i18n>mt01PreviewCounterSuffix} : ${i18n>mt01NoData} }"
                                     state="{= ${mtView>/rows}.length ? 'Success' : 'None' }" />
                             </Toolbar>
-                            <Table
+                            <table:Table
                                 id="mtPreviewTable"
-                                growing="true"
-                                mode="MultiSelect"
-                                items="{mtView>/rows}"
+                                rows="{mtView>/rows}"
                                 visible="{= !!${mtView>/rows}.length }"
-                                width="auto">
-                                <headerToolbar>
+                                visibleRowCountMode="Auto"
+                                minAutoRowCount="5"
+                                selectionMode="MultiToggle"
+                                width="auto"
+                                rowHeight="32"
+                                noData="{i18n>mt01NoData}">
+                                <table:extension>
                                     <OverflowToolbar>
                                         <Title text="{i18n>mt01PreviewTableHeader}" level="H4" />
                                         <ToolbarSpacer />
                                         <Button
-                                            text="{i18n>mt01DownloadTemplate}"
-                                            icon="sap-icon://download"
+                                            text="{i18n>mt01OpenPreviewWindow}"
+                                            icon="sap-icon://inspect"
                                             type="Transparent"
-                                            press="onDownloadTemplate" />
+                                            press="onOpenPreviewWindow" />
                                     </OverflowToolbar>
-                                </headerToolbar>
-                                <columns />
-                                <items>
-                                    <ColumnListItem />
-                                </items>
-                            </Table>
+                                </table:extension>
+                                <table:columns />
+                            </table:Table>
                             <Text
                                 text="{mtView>/upload/statusText}"
                                 wrapping="true"
@@ -175,3 +176,4 @@
         </content>
     </Page>
 </mvc:View>
+

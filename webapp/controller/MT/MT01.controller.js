@@ -3,21 +3,20 @@
     "sap/ui/model/json/JSONModel",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
-    "sap/m/Column",
     "sap/m/Text",
-    "sap/m/ColumnListItem",
+    "sap/m/Label",
+    "sap/ui/table/Column",
     "asim/sheetjs/xlsx.full.min"
 ], function (
     BaseController,
     JSONModel,
     MessageBox,
     MessageToast,
-    Column,
     Text,
-    ColumnListItem
+    Label,
+    TableColumn
 ) {
     "use strict";
-
     const MAX_FILE_SIZE_MB = 10;
     const SERVICE_NAME = "asim01Service";
     const ITEM_SERVICE_NAME = "asim02Service";
@@ -116,6 +115,7 @@
             this._requiredHeaderFields = new Set();
             this._requiredItemFields = new Set();
             this._fieldLabels = {};
+            this._currentPreviewHeaders = [];
             this._oTable = this.byId("mtPreviewTable");
             this._oUploader = this.byId("mtExcelUploader");
 
@@ -619,6 +619,19 @@
             return nValue.toString();
         },
 
+        _escapeHtml: function (vValue) {
+            if (vValue === null || vValue === undefined) {
+                return "";
+            }
+
+            return String(vValue)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        },
+
         _formatMissingFieldsMessage: function (aFields, sScope) {
             if (!aFields || !aFields.length) {
                 return "";
@@ -670,29 +683,99 @@
                 return;
             }
 
-            this._oTable.destroyColumns();
+            this._oTable.removeAllColumns();
 
             const aColumns = Array.isArray(aHeaders) ? aHeaders : [];
-            const aCells = [];
+            const oTable = this._oTable;
+            const that = this;
 
             aColumns.forEach(function (sKey) {
-                const sLabel = this._oBundle.hasText(sKey) ? this._oBundle.getText(sKey) : sKey;
-                const oColumn = new Column({
-                    header: new Text({ text: sLabel })
+                const sLabel = that._fieldLabels[sKey] || (that._oBundle.hasText(sKey) ? that._oBundle.getText(sKey) : sKey);
+                const oColumn = new TableColumn({
+                    label: new Label({ text: sLabel }),
+                    template: new Text({ text: "{mtView>" + sKey + "}" })
                 });
-                this._oTable.addColumn(oColumn);
-                aCells.push(new Text({ text: "{mtView>" + sKey + "}" }));
-            }.bind(this));
-
-            const oTemplate = new ColumnListItem({
-                cells: aCells
+                oTable.addColumn(oColumn);
             });
 
-            this._oTable.unbindItems();
-            this._oTable.bindItems({
-                path: "mtView>/rows",
-                template: oTemplate
+            this._currentPreviewHeaders = aColumns.slice();
+
+            oTable.unbindRows();
+            oTable.bindRows("mtView>/rows");
+        },
+
+        onOpenPreviewWindow: function () {
+            const oModel = this.getView().getModel("mtView");
+            const aRows = oModel.getProperty("/rows") || [];
+
+            if (!aRows.length) {
+                MessageToast.show(this._oBundle.getText("mt01PreviewWindowNoData"));
+                return;
+            }
+
+            const aNormalized = this._normalizeRows(aRows);
+            const aGroups = this._preparePayloadGroups(aNormalized);
+
+            const aHeaders = (this._currentPreviewHeaders && this._currentPreviewHeaders.length)
+                ? this._currentPreviewHeaders
+                : Object.keys(aRows[0]);
+
+            const oWindow = window.open("", "_blank");
+            if (!oWindow) {
+                MessageBox.warning(this._oBundle.getText("mt01PreviewWindowBlocked"));
+                return;
+            }
+
+            const oLabelsByField = this._fieldLabels || {};
+            const oLabelsByOriginalKey = {};
+            aHeaders.forEach(function (sKey) {
+                const sUpper = (sKey || "").toUpperCase();
+                const sMapped = HEADER_FIELD_MAP[sUpper] || ITEM_FIELD_MAP[sUpper];
+                oLabelsByOriginalKey[sKey] = oLabelsByField[sMapped] || sKey;
             });
+
+            const aHeaderSummaryFields = ["Cont1", "Reqyr", "Reqno", "Reqmu", "Lifnr", "Bukrs", "Ekorg", "Ekgrp", "Waers"];
+            const sTitle = this._oBundle.getText("mt01PreviewWindowTitle");
+
+            const sSectionsHtml = aGroups.map(function (oGroup, index) {
+                const oHeader = oGroup.header || {};
+                const sGroupTitle = oHeader.Cont1 || oGroup.key || (index + 1);
+
+                const aSummaryRows = aHeaderSummaryFields
+                    .filter(function (sField) {
+                        return oHeader[sField] !== undefined && oHeader[sField] !== null && String(oHeader[sField]).trim() !== "";
+                    })
+                    .map(function (sField) {
+                        const sLabel = oLabelsByField[sField] || sField;
+                        return "<tr><th>" + this._escapeHtml(sLabel) + "</th><td>" + this._escapeHtml(oHeader[sField]) + "</td></tr>";
+                    }, this)
+                    .join("");
+
+                const sHeaderTableHtml = aSummaryRows ? "<table class='mt-header-table'>" + aSummaryRows + "</table>" : "";
+
+                const sItemsHeaderHtml = aHeaders.map(function (sKey) {
+                    return "<th>" + this._escapeHtml(oLabelsByOriginalKey[sKey] || sKey) + "</th>";
+                }, this).join("");
+
+                const sItemsBodyHtml = (oGroup.sourceRows || []).map(function (oRowData) {
+                    const oOriginal = (oRowData && oRowData.original) || {};
+                    const sCells = aHeaders.map(function (sKey) {
+                        const vValue = oOriginal[sKey];
+                        return "<td>" + this._escapeHtml(vValue === undefined ? "" : vValue) + "</td>";
+                    }, this).join("");
+                    return "<tr>" + sCells + "</tr>";
+                }, this).join("");
+
+                return "<section class='mt-preview-section'><h3>" + this._escapeHtml(String(sGroupTitle)) + "</h3>"
+                    + sHeaderTableHtml
+                    + "<table class='mt-item-table'><thead><tr>" + sItemsHeaderHtml + "</tr></thead><tbody>" + sItemsBodyHtml + "</tbody></table></section>";
+            }, this).join("");
+
+            const sStyles = "body{font-family:Arial,Helvetica,sans-serif;margin:16px;}h2{margin-bottom:12px;}section.mt-preview-section{margin-bottom:32px;}section.mt-preview-section h3{margin:16px 0 8px;font-size:16px;}table{border-collapse:collapse;font-size:13px;}table.mt-header-table{margin-bottom:12px;}table.mt-header-table th{width:160px;text-align:left;background:#f4f4f4;}th,td{border:1px solid #d0d0d0;padding:4px 8px;white-space:nowrap;}thead{background:#f2f2f2;}";
+            const sHtml = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>" + this._escapeHtml(sTitle) + "</title><style>" + sStyles + "</style></head><body><h2>" + this._escapeHtml(sTitle) + "</h2>" + sSectionsHtml + "</body></html>";
+            oWindow.document.open();
+            oWindow.document.write(sHtml);
+            oWindow.document.close();
         },
 
         onProcessContracts: function () {
@@ -994,6 +1077,7 @@
             this._requiredHeaderFields = new Set();
             this._requiredItemFields = new Set();
             this._fieldLabels = {};
+            this._currentPreviewHeaders = [];
 
             if (this._oUploader) {
                 this._oUploader.setValue("");
@@ -1004,9 +1088,10 @@
 
         _clearPreviewTable: function () {
             if (this._oTable) {
-                this._oTable.destroyColumns();
-                this._oTable.unbindItems();
+                this._oTable.removeAllColumns();
+                this._oTable.unbindRows();
             }
+            this._currentPreviewHeaders = [];
         },
 
         _resetUploadState: function () {
@@ -1025,6 +1110,7 @@
             this._requiredHeaderFields = new Set();
             this._requiredItemFields = new Set();
             this._fieldLabels = {};
+            this._currentPreviewHeaders = [];
         },
 
         onDownloadTemplate: function () {
@@ -1032,8 +1118,6 @@
         }
     });
 });
-
-
 
 
 
