@@ -51,6 +51,7 @@
                             <m:Button text="수입이력" id="logViewBtn" press="onPressLog" type="Default" enabled="{listView>/createButton}"/>
                             <!-- <m:Button text="삭제" press="onDelete"/> -->
                             <m:ToolbarSeparator />
+                            <m:Button text="환급" id="createRefundBtn" press="onPressRefund" type="Default" enabled="{listView>/createButton}"/>
                         </m:content>
                     </m:Toolbar>
                 </smartTable:customToolbar>

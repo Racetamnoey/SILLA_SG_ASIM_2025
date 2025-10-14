@@ -78,6 +78,11 @@
       
       onInit: function () {
         this._setRouter("MV00");
+
+        //onFieldChange 함수 Maximum Call Stack Size Exceeded 오류 방지 (반복 호출시 시간 텀을 둬서 처리) 
+        this._ofcMode = 'serial';        // 기본: 직렬 처리
+        this._ofcDelayMs = 10000;        // 'serial+delay'일 때 대기(ms)
+        this._ofcQueue = Promise.resolve(); // 직렬 큐 체인
       },
 
       // onTextFieldInit: function(oEvent) {
@@ -347,6 +352,14 @@
                 sPathList = result;
 
                 deleteProp(sPathList);
+
+                // 헤더 참조 생성 시 초기 데이터 설정
+                //신라SG 입고 환급인경우
+                if(sBindModel_rDs === "asim05Service"){
+                  sPathList.Belnr = '';
+                  sPathList.Rfche = 'X';
+                }
+
                 // self._masterTableColSet(sPathList);
 
                 // convertStringToDate(sPathList);
@@ -519,6 +532,10 @@
                         _itemDelete.setEnabled(true);
                       }
                       _itemDiv.setVisible(false);
+                      //신라SG 입고 환급인경우
+                      if(sBindModel_rDs === "asim05Service"){
+                        _itemDiv.setVisible(true);
+                      }
                     }
             
                     if(sDetalView.indexOf("EC") >= 0){
@@ -696,16 +713,25 @@
 
           var aFilterOr = [];
           sSet = sPath.split("|");
-          sSet.forEach(function (item) {
-            aFilterOr.push(new Filter("Uuid", "EQ", item.split("'")[1]));
-          });
-          
+
+          if(sBindModel_rDs === "IV01PopupService" || sBindModel_rDs === "IV02PopupService"){
+            sSet.forEach(function (item) {
+              aFilterOr.push(new Filter("Uuid", "EQ", item.split("'")[1]));
+            });
+          } else if(sBindModel_rDs === "asim05Service"){
+            sSet.forEach(function (item) {
+              aFilterOr.push(new Filter("ParentUUID", "EQ", item.split("'")[1]));
+            });
+          }
+
           var aFilters = new Filter({ filters: aFilterOr, and: false});
           
           if(sBindModel_rDs === "IV01PopupService"){
             sBindModel_iEn_Ref = "YI_ASIM0062N";
           }else if(sBindModel_rDs === "IV02PopupService"){
             sBindModel_iEn_Ref = "YI_ASIM0063N";
+          }else if(sBindModel_rDs === "asim05Service"){
+            sBindModel_iEn_Ref = "YI_ASIM0061N";
           }
 
           await oOdataModel.read("/" + sBindModel_iEn_Ref, {
@@ -814,20 +840,9 @@
               success: self._handleModelReadSuccess.bind(self),
               error: self._handleModelReadError.bind(self),
             });
-          }else if(sBindModel_rDs === "IG01RefundPopupService"){
-            sBindModel_iEn_Ref = "YI_ASIM0101N";
-            sSet = sPath.split("'")[1];
-            aFilter.push(new Filter("ParentUUID", "EQ", sSet));
-            await oOdataModel.read("/" + sBindModel_iEn_Ref, {
-              filters: aFilter,
-              urlParameters: {
-                "$top": "9999"  
-              },
-              success: self._handleModelReadSuccess.bind(self),
-              error: self._handleModelReadError.bind(self),
-            });
-
           }
+
+          
 
          
 
@@ -1224,6 +1239,10 @@
                   oSmartTable_edit.setVisible(true);
                   oSmartTable_view.setVisible(false);
                   self.getView().setBusy(false);
+                  //신라SG 입고 환급인경우
+                  if(sBindModel_rDs === "asim05Service"){
+                    _itemDiv.setVisible(true);
+                  }
               } 
 
               oObjectPage.setShowFooter(true);
@@ -2364,7 +2383,8 @@
           if(sDetalView.indexOf("IM") >= 0){
             oModel.mChangedEntities[oObject].Reqno = '';
             oModel.mChangedEntities[oObject].Reqmu = '';
-          }
+          } 
+         
         }
 
         console.log(oModel)
@@ -3384,7 +3404,7 @@
         }
       },
 
-      onFieldChange: async function (oEvent) {
+      _onFieldChangeInternal: async function (oEvent) {
         var self = this;
         const oSource = oEvent.getParameter("changeEvent").getSource();
         const oRow = this._getRowFromEvent(oEvent);
@@ -3529,7 +3549,7 @@
         }
       }
 
-        if(oFieldKey === "Matnr" || oFieldKey === "Reqms" || oFieldKey === "Reqmg"){
+        if(oFieldKey === "Matnr" || oFieldKey === "Reqms" || oFieldKey === "Reqmg" || oFieldKey === "Blmng" || oFieldKey === "Blmng1" ){
           this._calculateUnitConversion(oTable, oRow, iRowIndex);
         }
       
@@ -3657,6 +3677,30 @@
               }
           });
         }
+      },
+
+      onFieldChange: async function (oEvent) {
+        const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+
+        if (this._ofcMode === 'parallel') {
+          //즉시 실행 (유효성 동시 처리)
+          return this._onFieldChangeInternal(oEvent);
+        }
+
+        // 'serial' 또는 'serial+delay' → 큐에 직렬로 연결
+        this._ofcQueue = this._ofcQueue.then(async () => {
+          if (this._ofcMode === 'serial+delay') {
+            await sleep(this._ofcDelayMs); // 호출 사이에 고정 대기
+          }
+          // 앞의 처리(이전 호출)가 끝난 다음에만 실행
+          return this._onFieldChangeInternal(oEvent);
+        }).catch((e) => {
+          // 에러가 체인을 끊지 않도록 처리
+          console.error('onFieldChange error:', e);
+        });
+
+        // 호출부엔 즉시 반환 (직렬 큐가 내부에서 처리)
+        return;
      
       },
 
@@ -3669,24 +3713,42 @@
           return;
         }
         
+
+        //수입계약 대체단위 계산
+        var urlParameters = {};
+
+        if(sDetalView.indexOf("IM") >= 0){
+          urlParameters.Matnr = rowData.Matnr;
+          urlParameters.Reqms1 = rowData.Reqms1 || "";
+          urlParameters.Reqmg = rowData.Reqmg || 0;
+          urlParameters.Reqms = rowData.Reqms || "";  
+        } else if(sDetalView.indexOf("BL") >= 0){
+          urlParameters.Matnr = rowData.Matnr;
+          urlParameters.Reqms1 = rowData.Blmns1 || "";
+          urlParameters.Reqmg = rowData.Blmng || 0;
+          urlParameters.Reqms = rowData.Blmns || "";  
+        }
         oTable.setBusy(true);
         
         // Function Import 호출
         oModel.callFunction("/calculateUnitConversion", {
           method: "POST",
-          urlParameters: {
-            Matnr: rowData.Matnr,
-            Reqms1: rowData.Reqms1 || "",
-            Reqmg: rowData.Reqmg || 0,
-            Reqms: rowData.Reqms || ""
-          },
+          urlParameters: urlParameters,
           success: function(oData) {
             // 결과 적용
             const oResult = oData.calculateUnitConversion;
-            rowData.Reqmg = oResult.Reqmg;
-            rowData.Reqms = oResult.Reqms;
-            rowData.Reqms1 = oResult.Reqms1;
-            rowData.Reqmg1 = oResult.Reqmg1;
+
+            if(sDetalView.indexOf("IM") >= 0){  //수입계약
+              rowData.Reqmg = oResult.Reqmg;
+              rowData.Reqms = oResult.Reqms;
+              rowData.Reqms1 = oResult.Reqms1;
+              rowData.Reqmg1 = oResult.Reqmg1;
+            } else if(sDetalView.indexOf("BL") >= 0){ //B/L
+              rowData.Blmng = oResult.Reqmg;
+              rowData.Blmns = oResult.Reqms;
+              rowData.Blmns1 = oResult.Reqms1;
+              rowData.Blmng1 = oResult.Reqmg1;
+            }
             
             oItemModel.refresh();
             oTable.setBusy(false);
@@ -4291,7 +4353,7 @@
       }else if(sDetalView.indexOf("BL") >= 0){//30 BL
         sTable = ["__metadata","Uuid","Bliyr","BlinoA","Reqyr","Reqno","Reqmu","Ebeln","Bukrs","Ekorg","Ekgrp","Lifnr","Loekz","Bleno","Bldat","Bleta","Bletd","Rqetd","Rqeta","Bld1t","Bledt","Bldat2","Blgrd","Brgew","Negew","Gewei","Lgnum","Cntno","Mosno", "Kursf", "Blamt","Waers","Blitx","Blche","Eccgb","CreatedType"];
       }else if(sDetalView.indexOf("IV") >= 0){//50 IV
-        sTable = ["__metadata","Uuid","Belnr","Gjahr","BudatIv","BelnrFi","Stblg","Stjah","Reqyr","Reqno","Reqmu","Bliyr","Blino","Loekz","Bukrs","Ekorg","Ivlif","Bleno","Decno","Rmwwr","Ivamt","Wmwst1","Ivwae","Kursf","Invno","Iverm","Zlsch","Zfbdt","Zbd1t","Fbedt","Mwskz","Bktxt","Sgtxt","Clgb","Ivgb", "CreatedType"]
+        sTable = ["__metadata","Uuid","Belnr","Gjahr","BudatIv","BelnrFi","Stblg","Stjah","Reqyr","Reqno","Reqmu","Bliyr","Blino","Loekz","Bukrs","Ekorg","Ivlif","Bleno","Decno","Rmwwr","Ivamt","Wmwst1","Ivwae","Kursf","Invno","Iverm","Zlsch","Zfbdt","Zbd1t","Fbedt","Mwskz","Bktxt","Sgtxt","Clgb","Ivgb","Rfche", "CreatedType"]
       }else if(sDetalView.indexOf("CC") >= 0){//70 수입통관
         sTable = ["__metadata","Uuid","Cclno","Cclyr","Reqmu","Reqno","Reqyr","Reqdt","Blino","Bliyr","Eccno","Eccyr","Decno","Loekz","Bukrs","Ekorg","Cclif","Decdt","Ccldt","Ccper","Ccamt","Ccamtk","Ccvat1","Ccvat2","Hwbas","Ccwae","Ccwaek","Ccrsf","Ccdat1","Ccdat2","Cclog","Ccmos","Cclgort","Ccltx", "Kzbzg", "CreatedType"]
       }else if(sDetalView === "IG01"){//90 입고
@@ -4549,70 +4611,142 @@
     onIvPressDiv : async function () {
       var self = this;
       if(sDetalView.indexOf("IV") >= 0){
+        //신라SG 입고 환급인경우
+        if(sBindModel_rDs === "asim05Service"){
+ 
+          var sIvAmt = sap.ui.getCore().byId("IVIF--Ivamt").getValue(); // 
+          var totalInvoiceAmount = Number(String(sIvAmt).replace(/[^0-9.-]/g, "")) || 0;
+
+        
+          var items = oIvItem.results || [];
+
+          if (!items.length || totalInvoiceAmount <= 0) {
+            sap.m.MessageToast.show("배분할 금액 또는 품목이 없습니다.");
+            return;
+          }
+
+          // 3) 분모(Σ) 계산: sum( Ivmng * UnitPrice / per )
+          //    per(Blpnh)가 0/빈값이면 1로 간주 (0 나누기 방지)
+          var factors = items.map(function (row) {
+            var qty  = Number(row.Ivmng) || 0;         // I/V 수량
+            var unit = Number(row.UnitPrice) || 0;     // B/L 단가
+            var per  = Number(row.Blpnh);              // per
+            if (!per || per === 0) { per = 1; }        // 0 or null 보호
+            return qty * unit / per;
+          });
+
+          var denom = factors.reduce(function (s, v) { return s + v; }, 0);
+
+          if (denom <= 0) {
+            // 모든 항목이 0이라면 동일분배도 가능하지만 보통은 에러 처리
+            sap.m.MessageToast.show("배분 기준(Σ)이 0입니다. 수량/단가/per 값을 확인해주세요.");
+            return;
+          }
+
+          // 4) 각 품목 배분액 계산(소수점 2자리 반올림), 차액 누적
+          var allocatedSum = 0;
+          items.forEach(function (row, idx) {
+            var qty  = Number(row.Ivmng) || 0;
+            var unit = Number(row.UnitPrice) || 0;
+            var per  = Number(row.Blpnh);
+            if (!per || per === 0) { per = 1; }
+
+            var factor = qty * unit / per;                // 해당 품목 기준값
+            var ratio  = factor / denom;                  // 비율
+            var alloc  = totalInvoiceAmount * ratio;      // 배분액(원시)
+
+            // 통화 2자리 반올림
+            var allocRounded = Math.round(alloc * 100) / 100;
+
+            // 결과를 어디에 쓸지: 기존 Ivwra 덮어쓰거나 별도 필드에
+            // 예) row.Ivwra (I/V 금액)로 저장
+            row.Ivwra = allocRounded;
+
+            allocatedSum += allocRounded;
+          });
+
+          // 5) 반올림에 의한 차액 보정: 1번(첫 valid) 품목에 더하기
+          var diff = Math.round((totalInvoiceAmount - allocatedSum) * 100) / 100; // -0.01 ~ +0.01 등
+          if (diff !== 0) {
+            // 첫 번째 유효 항목을 찾아 보정
+            for (var i = 0; i < items.length; i++) {
+              if (typeof items[i].Ivwra === "number") {
+                items[i].Ivwra = Math.round((items[i].Ivwra + diff) * 100) / 100;
+                break;
+              }
+            }
+          }
+
          
-      var nIvamt = sap.ui.getCore().byId("IVIF--Ivamt").getValue();//총송장금액
-      var nRmwwr = sap.ui.getCore().byId("IVIF--Rmwwr").getValue().replace(/[^0-9.]/g, '');//공급가액
-      var nWmwst1 = sap.ui.getCore().byId("IVIF--Wmwst1").getValue().replace(/[^0-9.]/g, '');//세액
-      if(nIvamt === "" || nIvamt === "0" || nIvamt === null){
-        MessageBox.error("송장금액이 없습니다.");
-        return;
-      }
-      if(nRmwwr === "" || nRmwwr === "0" || nRmwwr === null){
-        MessageBox.error("공급가액이 없습니다.");
-        return;
-      }
 
-      var vTotalAmount = 0;
+        } else {
 
-      //전체 row의 수량*단가 의 합을 구한다.
-      oIvItem.results.forEach((item, idx) => {
-        var vIvmng = item.Ivmng;
-        var vUnitPrice = item.UnitPrice;
-        vTotalAmount = Number(vTotalAmount)+(Number(vIvmng)*Number(vUnitPrice));
-      });
-
-      var vTotalToAmount = 0;
-      var vTotalToAmountTax = 0;
-      var vTableModel = sap.ui.getCore().byId("IMIT--smartTable_edit").getTable().getRows()[0].getBindingContext("to_Item").getModel();
-
-      oIvItem.results.forEach((item, idx) => {
-
-        var vIvmng = vTableModel.getData()[idx].Ivmng;
-        var vUnitPrice = vTableModel.getData()[idx].UnitPrice;
-
-        var vAmount = Number(vIvmng)*Number(vUnitPrice);
-        
-        const vToAmount = Number(vAmount)/Number(vTotalAmount)*Number(nRmwwr);
-        var roundVal = Math.round(vToAmount * 100) / 100;
-        vTotalToAmount = Number(vTotalToAmount)+Number(roundVal);
-        vTableModel.getData()[idx].Ivwra = roundVal.toString();
-        
-        const vToAmountTax = Number(vAmount)/Number(vTotalAmount)*Number(nWmwst1);
-        var roundValTax = Math.round(vToAmountTax * 100) / 100;
-        vTotalToAmountTax = Number(vTotalToAmountTax)+Number(roundValTax);
-        vTableModel.getData()[idx].Ivwmw = roundValTax.toString();
-
-        vTableModel.refresh();
-        
-      });
-      
-      if(Number(nRmwwr) !== vTotalToAmount){
-        var vDif = Number(nRmwwr)-Number(vTotalToAmount);
-        var vIvwra = vTableModel.getData()[idx].Ivwra;
-        vIvwra = Number(vIvwra)+Number(vDif);
-        
-        vTableModel.getData()[idx].Ivwra = vIvwra.toString();
-        vTableModel.refresh();
-      }
-      
-      if(Number(nWmwst1) !== vTotalToAmountTax){
-        var vDif = Number(nWmwst1)-Number(vTotalToAmountTax);
-        var vIvwmw = vTableModel.getData()[idx].Ivwmw;
-        vIvwmw = Number(vIvwmw)+Number(vDif);
-        
-        vTableModel.getData()[idx].Ivwra = vIvwmw.toString();
-        vTableModel.refresh();
-      }
+          var nIvamt = sap.ui.getCore().byId("IVIF--Ivamt").getValue();//총송장금액
+          var nRmwwr = sap.ui.getCore().byId("IVIF--Rmwwr").getValue().replace(/[^0-9.]/g, '');//공급가액
+          var nWmwst1 = sap.ui.getCore().byId("IVIF--Wmwst1").getValue().replace(/[^0-9.]/g, '');//세액
+          if(nIvamt === "" || nIvamt === "0" || nIvamt === null){
+            MessageBox.error("송장금액이 없습니다.");
+            return;
+          }
+          if(nRmwwr === "" || nRmwwr === "0" || nRmwwr === null){
+            MessageBox.error("공급가액이 없습니다.");
+            return;
+          }
+    
+          var vTotalAmount = 0;
+    
+          //전체 row의 수량*단가 의 합을 구한다.
+          oIvItem.results.forEach((item, idx) => {
+            var vIvmng = item.Ivmng;
+            var vUnitPrice = item.UnitPrice;
+            vTotalAmount = Number(vTotalAmount)+(Number(vIvmng)*Number(vUnitPrice));
+          });
+    
+          var vTotalToAmount = 0;
+          var vTotalToAmountTax = 0;
+          var vTableModel = sap.ui.getCore().byId("IMIT--smartTable_edit").getTable().getRows()[0].getBindingContext("to_Item").getModel();
+    
+          oIvItem.results.forEach((item, idx) => {
+    
+            var vIvmng = vTableModel.getData()[idx].Ivmng;
+            var vUnitPrice = vTableModel.getData()[idx].UnitPrice;
+    
+            var vAmount = Number(vIvmng)*Number(vUnitPrice);
+            
+            const vToAmount = Number(vAmount)/Number(vTotalAmount)*Number(nRmwwr);
+            var roundVal = Math.round(vToAmount * 100) / 100;
+            vTotalToAmount = Number(vTotalToAmount)+Number(roundVal);
+            vTableModel.getData()[idx].Ivwra = roundVal.toString();
+            
+            const vToAmountTax = Number(vAmount)/Number(vTotalAmount)*Number(nWmwst1);
+            var roundValTax = Math.round(vToAmountTax * 100) / 100;
+            vTotalToAmountTax = Number(vTotalToAmountTax)+Number(roundValTax);
+            vTableModel.getData()[idx].Ivwmw = roundValTax.toString();
+    
+            vTableModel.refresh();
+            
+          });
+          
+          if(Number(nRmwwr) !== vTotalToAmount){
+            var vDif = Number(nRmwwr)-Number(vTotalToAmount);
+            var vIvwra = vTableModel.getData()[idx].Ivwra;
+            vIvwra = Number(vIvwra)+Number(vDif);
+            
+            vTableModel.getData()[idx].Ivwra = vIvwra.toString();
+            vTableModel.refresh();
+          }
+          
+          if(Number(nWmwst1) !== vTotalToAmountTax){
+            var vDif = Number(nWmwst1)-Number(vTotalToAmountTax);
+            var vIvwmw = vTableModel.getData()[idx].Ivwmw;
+            vIvwmw = Number(vIvwmw)+Number(vDif);
+            
+            vTableModel.getData()[idx].Ivwra = vIvwmw.toString();
+            vTableModel.refresh();
+          }
+          
+        }
+         
     } 
 
     if(sDetalView.indexOf("EX") >= 0){
@@ -5214,7 +5348,7 @@
       oModel.setData(aUploadData);
       var oFileUploader = sap.ui.getCore().byId("IMIT--iFileUploader");
       oFileUploader.setValue("");
-      this.excelImport();  // 추가 처리
+      // this.excelImport();  // 추가 처리
       if (!_vFlg) {
           return MessageToast.show(errText);
       }

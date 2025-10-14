@@ -57,8 +57,6 @@
 			<GroupElement>
 				<!-- 만기기준일 -->
 				<s:SmartField id="Zfbdt"  value="{Zfbdt}" mandatory="true" change="onIvFbedt('Zfbdt')"/>
-			</GroupElement>
-			<GroupElement>
 				<!-- 만기일 -->
 				<s:SmartField id="Fbedt" value="{Fbedt}"/>
 			</GroupElement>
@@ -75,13 +73,13 @@
 				<!-- 통화 -->
 				<s:SmartField id="Bbwrs"  value="{Bbwrs}" visible="false"/>
 			</GroupElement>
-          
-        </Group>
-		<Group>
 			<GroupElement>
 				<!-- 세금코드 -->
 				<s:SmartField id="Mwskz"  value="{Mwskz}" mandatory="true" change="onIvTaxRate($event,'Mwskz')"/>
 			</GroupElement>
+          
+        </Group>
+		<Group>
 			<GroupElement>
 				<!-- 세금비율 -->
 				<s:SmartField id="TaxRate"  value="{TaxRate}" visible="false"/>
@@ -97,6 +95,10 @@
 			<GroupElement>
 				<!-- 총송장금액 -->
 				<s:SmartField id="Ivamt"  value="{Ivamt}" uomEnabled="false" />
+			</GroupElement>
+			<GroupElement>
+				<!-- 환급여부 -->
+				<s:SmartField id="Rfche"  value="{Rfche}" visible="true" />
 			</GroupElement>
         </Group>
         <Group >

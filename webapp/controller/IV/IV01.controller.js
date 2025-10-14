@@ -113,6 +113,29 @@ sap.ui.define([
 			sBindModel_rDs = "IV"+pram+"PopupService";
 			console.log("참조생성 모델 ===",sBindModel_rDs)
 		},
+		onPressRefund: function () {
+			this.selectedRefundPaths = "";
+			this.createAndOpenDialog("asim.view.IG.Fragments.IG01RefundPopup", "asim05Service");
+		},
+
+		onRefundTableSelectionChange: function (oEvent) {
+			var oSmartTable = this.byId("IG01RefundST"),
+				oButton = this.getView().byId("IG01RefundBtn");
+
+			if (!oSmartTable) {
+				return;
+			}
+
+			var oTable = oSmartTable.getTable(),
+				aSelectedItems = oTable && oTable.getSelectedItems ? oTable.getSelectedItems() : [];
+
+			this.selectedRefundPaths = aSelectedItems.length ? aSelectedItems[0].getBindingContext().getPath() : "";
+
+			if (oButton) {
+				oButton.setEnabled(!!this.selectedRefundPaths);
+			}
+		},
+		
 		onCreate: function (oEvent, oParam) {
 			//참조 생성을 통해서 넘어온 경우 === 파라미터 값을 통해 구분 / IV는 참조생성의 경우가 여러건
 			if (oParam === "IV01") { //B/L 참조
@@ -129,6 +152,18 @@ sap.ui.define([
 				var sPathString = JSON.stringify(sPath);
 				sPathString = encodeURIComponent(sPathString);
 				this.onPressDetail(sPathString, sPreView, sDetalView, sBindModel_hDs, sBindModel_iDs, sBindModel_hEn, sBindModel_iEn, sEditMode, sBindModel_rDs);
+				return;
+			} else if (oParam === "IV03") { //환급
+				var sRefundPath = this.selectedRefundPaths;
+				sBindModel_hEn = "YI_ASIM0050N|YI_ASIM0061N"
+				if (!sRefundPath) {
+					MessageBox.warning("환급 참조 인보이스를 선택해 주세요.");
+					return;
+				}
+				sEditMode = "create";
+				var sRefundPathString = JSON.stringify(sRefundPath);
+				sRefundPathString = encodeURIComponent(sRefundPathString);
+				this.onPressDetail(sRefundPathString, sPreView, sDetalView, sBindModel_hDs, sBindModel_iDs, sBindModel_hEn, sBindModel_iEn, sEditMode, "asim05Service");
 				return;
 			}
 		},

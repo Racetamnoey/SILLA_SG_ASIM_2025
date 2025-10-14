@@ -90,18 +90,6 @@
 				sPathString = encodeURIComponent(sPathString);
 				this.onPressDetail(sPathString, sPreView, sDetalView, sBindModel_hDs, sBindModel_iDs, sBindModel_hEn, sBindModel_iEn, sEditMode, sBindModel_rDs);
 				return;
-			} else if (oParam === "IG01RefundPopup") {
-				var sRefundPath = this.selectedRefundPaths;
-				sBindModel_hEn = "YI_ASIM0090N|YI_ASIM0101N"
-				if (!sRefundPath) {
-					MessageBox.warning("환급 참조 인보이스를 선택해 주세요.");
-					return;
-				}
-				sEditMode = "create";
-				var sRefundPathString = JSON.stringify(sRefundPath);
-				sRefundPathString = encodeURIComponent(sRefundPathString);
-				this.onPressDetail(sRefundPathString, sPreView, sDetalView, sBindModel_hDs, sBindModel_iDs, sBindModel_hEn, sBindModel_iEn, sEditMode, "asim09Service");
-				return;
 			}
 		},
 		onDialogClose: function (oEvent) {
@@ -163,23 +151,7 @@
 			}
 		},
 
-		onRefundTableSelectionChange: function (oEvent) {
-			var oSmartTable = this.byId("IG01RefundST"),
-				oButton = this.getView().byId("IG01RefundBtn");
-
-			if (!oSmartTable) {
-				return;
-			}
-
-			var oTable = oSmartTable.getTable(),
-				aSelectedItems = oTable && oTable.getSelectedItems ? oTable.getSelectedItems() : [];
-
-			this.selectedRefundPaths = aSelectedItems.length ? aSelectedItems[0].getBindingContext().getPath() : "";
-
-			if (oButton) {
-				oButton.setEnabled(!!this.selectedRefundPaths);
-			}
-		},
+		
 
 		onPressEX : function () {
 			var self = this,

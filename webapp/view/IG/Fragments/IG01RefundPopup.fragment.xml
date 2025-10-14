@@ -20,23 +20,21 @@
     <smartFilter:SmartFilterBar
       id="IG01RefundSF"
       search="onSearch($event,'IG01RefundST')"
-      entitySet="YI_ASIM0090N">
+      entitySet="YI_ASIM0050N">
       <smartFilter:controlConfiguration>
         <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" />
-        <smartFilter:ControlConfiguration key="Mblnr" visibleInAdvancedArea="true" />
-        <smartFilter:ControlConfiguration key="BelnrGr" visibleInAdvancedArea="true" />
+        <smartFilter:ControlConfiguration key="Belnr" visibleInAdvancedArea="true" />
+        <smartFilter:ControlConfiguration key="Gjahr" visibleInAdvancedArea="true" />
+        <smartFilter:ControlConfiguration key="BudatIv" visibleInAdvancedArea="true" />
         <smartFilter:ControlConfiguration key="Blino" visibleInAdvancedArea="true" />
         <smartFilter:ControlConfiguration key="Reqno" visibleInAdvancedArea="true" />
-        <smartFilter:ControlConfiguration key="Cclno" visibleInAdvancedArea="true" />
         <smartFilter:ControlConfiguration key="Lifnr" visibleInAdvancedArea="true" />
-        <smartFilter:ControlConfiguration key="BudatGr" visibleInAdvancedArea="true" />
-        <smartFilter:ControlConfiguration key="Grche" visibleInAdvancedArea="true" />
       </smartFilter:controlConfiguration>
     </smartFilter:SmartFilterBar>
 
     <smartTable:SmartTable
       id="IG01RefundST"
-      entitySet="YI_ASIM0090N"
+      entitySet="YI_ASIM0050N"
       tableType="ResponsiveTable"
       smartFilterId="application-IM-MAIN-component---IG01--IG01RefundSF"
       showRowCount="true"
@@ -44,7 +42,7 @@
       alignItems="Stretch"
       enableAutoColumnWidth="true"
       enableAutoBinding="true"
-      initiallyVisibleFields="Reqmu,Mblnr,BelnrGr,Blino,Reqno,Cclno,Lifnr,BudatGr,Grche"
+      initiallyVisibleFields="Reqmu,Belnr,Gjahr,BudatIv,BelnrFi,Lifnr"
       header="환급 인보이스 목록">
       <smartTable:customToolbar>
         <Toolbar>
@@ -69,7 +67,7 @@
         text="생성"
         type="Emphasized"
         enabled="false"
-        press="onCreate($event, 'IG01RefundPopup')" />
+        press="onCreate($event, 'IV03')" />
     </beginButton>
     <endButton>
       <Button text="닫기" press="onDialogClose" />
