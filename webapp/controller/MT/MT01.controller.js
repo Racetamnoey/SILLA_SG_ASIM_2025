@@ -1,4 +1,4 @@
-sap.ui.define([
+﻿sap.ui.define([
     "asim/controller/BaseController",
     "sap/ui/model/json/JSONModel",
     "sap/m/MessageBox",
@@ -20,11 +20,102 @@ sap.ui.define([
 
     const MAX_FILE_SIZE_MB = 10;
     const SERVICE_NAME = "asim01Service";
+    const ITEM_SERVICE_NAME = "asim02Service";
     const CONTRACT_ENTITY = "/YI_ASIM0010N";
+    const ITEM_ENTITY = "/YI_ASIM0020N";
+
+    const HEADER_FIELDS = Object.freeze([
+        "Reqyr", "Reqno", "Reqmu", "Reqdt", "Bukrs", "Bukrst", "Ekorg", "Ekorgt", "Ekgrp", "Ekgrpt",
+        "Lifnr", "Lifnrt", "Loekz", "Lifre", "Lifret", "Inco1", "Inco1t", "Inco2", "Zterm", "Ztermt",
+        "Zcdno1", "Zcdno1t", "Zcdno2", "Zcdno2t", "Zcdno3", "Zcdno3t", "Zcdno4", "Zcdno4t", "Netwr",
+        "Waers", "Waers2", "Opdat", "Opbnk", "Opbnkt", "Opnum", "Opamt", "Opwrs", "Pterm", "Ptermt",
+        "Zbd1t", "Pedat", "Pdate", "Oedat", "Oplif", "Oplift", "Sdate", "Edate", "Colif", "Colift",
+        "Filif", "Filift", "Cont1", "Cont2", "Acdat", "Bokno", "Conrt", "Conrtt", "Trdat", "Trbln",
+        "Rqrsf", "Bbrsf", "Bbamt", "Bbwrs", "Bbdat", "Bbgb", "Bbgbt", "Rqche", "Isdat", "Rqweek",
+        "Bbno", "Bblif", "Bblift", "Bbrate", "Remak", "CreatedType", "Feegb", "Feegbt", "Gbno",
+        "Ebeln", "ChkEbeln", "ChkVbeln", "ChkFollow", "Rqche"
+    ]);
+
+    const ITEM_FIELDS = Object.freeze([
+        "ParentUUID", "Reqyr", "Reqno", "Itmno", "Loekz", "Ebeln", "Ebelp", "Werks", "Werkst",
+        "Matnr", "Maktx", "Lgort", "Lgortt", "Reqmg", "Reqms", "Reqnr", "Reqwr", "Waers", "Peinh",
+        "Reqmg1", "Reqms1", "Vbeln", "Zebeln", "Zebelp", "Remak", "Knttp", "Sakto", "Anln1", "Kostl",
+        "Zdc1_p", "Zdc2_p", "Eindt", "Chk", "Modmg", "Blmns", "Chk_iv", "Modmg_iv", "Blmns_iv",
+        "Modpr", "excmng", "excgb", "ItemIndex"
+    ]);
+
+    const HEADER_FIELD_MAP = HEADER_FIELDS.reduce(function (acc, field) {
+        acc[field.toUpperCase()] = field;
+        return acc;
+    }, Object.create(null));
+
+    const ITEM_FIELD_MAP = ITEM_FIELDS.reduce(function (acc, field) {
+        acc[field.toUpperCase()] = field;
+        return acc;
+    }, Object.create(null));
+
+    const HEADER_READ_ONLY = new Set([
+        "Uuid", "Delete_mc", "delete_contract_ac", "Update_mc", "to_Item",
+        "CreatedBy", "CreatedAt", "LastChangedBy", "LastChangedAt", "LocalLastChangedAt"
+    ]);
+
+    const ITEM_READ_ONLY = new Set([
+        "Uuid", "Delete_mc", "Update_mc"
+    ]);
+
+    const HEADER_FORCE_STRING = new Set([
+        "Reqyr", "Reqno", "Reqmu", "Opnum", "Cont1", "Cont2", "Bokno", "Trbln", "Bbno",
+        "Gbno", "Ebeln", "Lifnr", "Lifre", "Opbnk", "Oplif", "Colif", "Filif", "Zbd1t"
+    ]);
+
+    const ITEM_FORCE_STRING = new Set([
+        "Reqyr", "Reqno", "Itmno", "Ebeln", "Ebelp", "Werks", "Matnr", "Lgort", "Vbeln",
+        "Zebeln", "Zebelp", "Knttp", "Sakto", "Anln1", "Kostl"
+    ]);
+
+    const HEADER_NUMERIC_FIELDS = new Set([
+        "Netwr", "Opamt", "Rqrsf", "Bbrsf", "Bbamt", "Bbrate"
+    ]);
+
+    const ITEM_NUMERIC_FIELDS = new Set([
+        "Reqmg", "Reqnr", "Reqwr", "Peinh", "Reqmg1", "Zdc1_p", "Zdc2_p",
+        "Modmg", "Modmg_iv", "Modpr", "excmng"
+    ]);
+
+    const NUMERIC_DECIMAL_PLACES = Object.freeze({
+        Reqwr: 2,
+        Reqnr: 2,
+        Reqmg: 3,
+        Reqmg1: 3,
+        Zdc1_p: 9,
+        Zdc2_p: 9,
+        Modpr: 2,
+        Modmg: 3,
+        Modmg_iv: 3,
+        excmng: 3,
+        Netwr: 3,
+        Opamt: 3,
+        Bbamt: 3,
+        Rqrsf: 5,
+        Bbrsf: 5,
+        Bbrate: 5
+    });
+
+    const HEADER_DATE_FIELDS = new Set([
+        "Reqdt", "Opdat", "Pedat", "Pdate", "Oedat", "Sdate", "Edate", "Acdat",
+        "Trdat", "Bbdat", "Isdat"
+    ]);
+
+    const ITEM_DATE_FIELDS = new Set([
+        "Eindt"
+    ]);
 
     return BaseController.extend("asim.controller.MT.MT01", {
         onInit: function () {
             this._oBundle = this.getResourceBundle();
+            this._requiredHeaderFields = new Set();
+            this._requiredItemFields = new Set();
+            this._fieldLabels = {};
             this._oTable = this.byId("mtPreviewTable");
             this._oUploader = this.byId("mtExcelUploader");
 
@@ -184,11 +275,40 @@ sap.ui.define([
                                 });
                             });
 
+                        const aLabelRow = aRows[3] || [];
+                        const aRequiredHeader = [];
+                        const aRequiredItem = [];
+                        const oLabels = {};
+
+                        aEffectiveHeaders.forEach(function (oHeader) {
+                            const sUpper = (oHeader.key || "").toUpperCase();
+                            const sRawLabel = (aLabelRow[oHeader.index] || "").toString().trim();
+                            const bRequired = /\*+$/.test(sRawLabel);
+                            const sCleanLabel = sRawLabel.replace(/\*+$/, "").trim() || oHeader.key;
+
+                            if (HEADER_FIELD_MAP[sUpper]) {
+                                const sField = HEADER_FIELD_MAP[sUpper];
+                                oLabels[sField] = sCleanLabel;
+                                if (bRequired) {
+                                    aRequiredHeader.push(sField);
+                                }
+                            } else if (ITEM_FIELD_MAP[sUpper]) {
+                                const sField = ITEM_FIELD_MAP[sUpper];
+                                oLabels[sField] = sCleanLabel;
+                                if (bRequired) {
+                                    aRequiredItem.push(sField);
+                                }
+                            }
+                        });
+
                         resolve({
                             headers: aEffectiveHeaders.map(function (oHeader) {
                                 return oHeader.key;
                             }),
-                            rows: aParsedRows
+                            rows: aParsedRows,
+                            requiredHeader: aRequiredHeader,
+                            requiredItem: aRequiredItem,
+                            labels: oLabels
                         });
                     } catch (oParseError) {
                         reject(oParseError);
@@ -206,6 +326,10 @@ sap.ui.define([
         _onExcelParsed: function (oResult) {
             const oModel = this.getView().getModel("mtView");
             const iRowCount = oResult.rows.length;
+
+            this._requiredHeaderFields = new Set(oResult.requiredHeader || []);
+            this._requiredItemFields = new Set(oResult.requiredItem || []);
+            this._fieldLabels = oResult.labels || {};
 
             oModel.setProperty("/rows", oResult.rows);
             oModel.setProperty("/upload/rowCount", iRowCount);
@@ -250,6 +374,295 @@ sap.ui.define([
 
             MessageBox.error(this._oBundle.getText(sMessageKey));
             this._resetUploadState();
+        },
+
+        _normalizeRows: function (aRows) {
+            const that = this;
+            return aRows.map(function (oRow, index) {
+                const oHeader = {};
+                const oItem = {};
+
+                Object.keys(oRow || {}).forEach(function (sKey) {
+                    const sUpper = (sKey || "").toUpperCase();
+                    const vValue = oRow[sKey];
+
+                    if (HEADER_FIELD_MAP[sUpper]) {
+                        oHeader[HEADER_FIELD_MAP[sUpper]] = vValue;
+                    } else if (ITEM_FIELD_MAP[sUpper]) {
+                        oItem[ITEM_FIELD_MAP[sUpper]] = vValue;
+                    }
+                });
+
+                const sGroupKey = that._toGroupKey(oHeader, index);
+                const oKeyFields = {
+                    Reqyr: that._asString(oHeader.Reqyr),
+                    Reqno: that._asString(oHeader.Reqno),
+                    Reqmu: that._asString(oHeader.Reqmu)
+                };
+
+                return {
+                    index: index,
+                    groupKey: sGroupKey,
+                    header: oHeader,
+                    item: oItem,
+                    keyFields: oKeyFields,
+                    original: oRow
+                };
+            });
+        },
+
+        _toGroupKey: function (oHeader, index) {
+            const sCont1 = this._asString(oHeader && oHeader.Cont1);
+            if (sCont1) {
+                return sCont1;
+            }
+
+            const sReqyr = this._asString(oHeader && oHeader.Reqyr);
+            const sReqno = this._asString(oHeader && oHeader.Reqno);
+            const sReqmu = this._asString(oHeader && oHeader.Reqmu);
+
+            const aKeys = [sReqyr, sReqno, sReqmu].filter(Boolean);
+            if (aKeys.length) {
+                return aKeys.join("|");
+            }
+
+            const sSignature = this._buildHeaderSignature(oHeader);
+            if (sSignature) {
+                return sSignature;
+            }
+
+            return "ROW_" + index;
+        },
+
+        _preparePayloadGroups: function (aNormalizedRows) {
+            const mGroups = new Map();
+
+            aNormalizedRows.forEach(function (oRowData) {
+                if (!mGroups.has(oRowData.groupKey)) {
+                    mGroups.set(oRowData.groupKey, {
+                        key: oRowData.groupKey,
+                        header: Object.assign({}, oRowData.header),
+                        items: [],
+                        keyFields: oRowData.keyFields,
+                        sourceRows: []
+                    });
+                }
+
+                const oGroup = mGroups.get(oRowData.groupKey);
+                Object.keys(oRowData.header || {}).forEach(function (sProp) {
+                    if (oGroup.header[sProp] === undefined || oGroup.header[sProp] === "") {
+                        oGroup.header[sProp] = oRowData.header[sProp];
+                    }
+                });
+
+                if (Object.keys(oRowData.item || {}).length) {
+                    oGroup.items.push(oRowData.item);
+                }
+
+                oGroup.sourceRows.push(oRowData);
+            });
+
+            return Array.from(mGroups.values());
+        },
+
+        _buildHeaderPayload: function (oHeaderSource) {
+            const that = this;
+            const oPayload = {};
+            const aMissing = [];
+            const oLabels = this._fieldLabels || {};
+            const oSource = oHeaderSource || {};
+            const aHandled = new Set();
+            const oRequired = this._requiredHeaderFields || new Set();
+
+            oRequired.forEach(function (sField) {
+                const vValue = that._coerceHeaderField(sField, oSource[sField]);
+                if (vValue !== undefined && vValue !== null && vValue !== "") {
+                    oPayload[sField] = vValue;
+                    aHandled.add(sField);
+                } else {
+                    aMissing.push(oLabels[sField] || sField);
+                }
+            });
+
+            Object.keys(oSource).forEach(function (sProp) {
+                if (HEADER_READ_ONLY.has(sProp) || aHandled.has(sProp)) {
+                    return;
+                }
+                const vRaw = oSource[sProp];
+                const vValue = that._coerceHeaderField(sProp, vRaw);
+                if (vValue !== undefined && vValue !== null && vValue !== "") {
+                    oPayload[sProp] = vValue;
+                }
+            });
+
+            return { payload: oPayload, missing: aMissing };
+        },
+
+        _buildItemPayload: function (oItemSource, oHeaderPayload, sParentUuid, iIndex, sHeaderCurrency) {
+            const that = this;
+            if (!oItemSource) {
+                return { payload: null, missing: [] };
+            }
+            const oPayload = {};
+            const aMissing = [];
+            const oLabels = this._fieldLabels || {};
+            const oSource = oItemSource || {};
+            const aHandled = new Set();
+            const oRequired = this._requiredItemFields || new Set();
+
+            oRequired.forEach(function (sField) {
+                const vValue = that._coerceItemField(sField, oSource[sField]);
+                if (vValue !== undefined && vValue !== null && vValue !== "") {
+                    oPayload[sField] = vValue;
+                    aHandled.add(sField);
+                } else {
+                    aMissing.push(oLabels[sField] || sField);
+                }
+            });
+
+            Object.keys(oSource).forEach(function (sProp) {
+                if (ITEM_READ_ONLY.has(sProp) || aHandled.has(sProp)) {
+                    return;
+                }
+                const vValue = that._coerceItemField(sProp, oSource[sProp]);
+                if (vValue !== undefined && vValue !== null && vValue !== "") {
+                    oPayload[sProp] = vValue;
+                }
+            });
+
+            if (oHeaderPayload.Reqyr && oPayload.Reqyr === undefined) {
+                oPayload.Reqyr = oHeaderPayload.Reqyr;
+            }
+            if (oHeaderPayload.Reqno && oPayload.Reqno === undefined) {
+                oPayload.Reqno = oHeaderPayload.Reqno;
+            }
+            if (sHeaderCurrency && (oPayload.Waers === undefined || oPayload.Waers === "")) {
+                oPayload.Waers = sHeaderCurrency;
+            }
+            if (sParentUuid) {
+                oPayload.ParentUUID = sParentUuid;
+            }
+            if (oPayload.Itmno === undefined && iIndex !== undefined) {
+                oPayload.Itmno = (iIndex + 1).toString();
+            }
+
+            return { payload: Object.keys(oPayload).length ? oPayload : null, missing: aMissing };
+        },
+
+        _coerceHeaderField: function (sField, vValue) {
+            return this._coerceValue(sField, vValue, HEADER_FORCE_STRING, HEADER_NUMERIC_FIELDS, HEADER_DATE_FIELDS);
+        },
+
+        _coerceItemField: function (sField, vValue) {
+            return this._coerceValue(sField, vValue, ITEM_FORCE_STRING, ITEM_NUMERIC_FIELDS, ITEM_DATE_FIELDS);
+        },
+
+        _coerceValue: function (sField, vValue, oForceStringSet, oNumericSet, oDateSet) {
+            if (vValue === null || vValue === undefined || vValue === "") {
+                return undefined;
+            }
+
+            if (oForceStringSet.has(sField)) {
+                return this._asString(vValue);
+            }
+
+            if (oDateSet.has(sField)) {
+                return this._coerceDate(vValue);
+            }
+
+            if (typeof vValue === "number") {
+                if (oNumericSet.has(sField)) {
+                    return this._roundNumericValue(sField, vValue);
+                }
+                return this._asString(vValue);
+            }
+
+            if (vValue instanceof Date) {
+                return vValue;
+            }
+
+            if (typeof vValue === "boolean") {
+                return vValue;
+            }
+
+            if (typeof vValue === "string") {
+                const sTrimmed = vValue.trim();
+                if (sTrimmed === "") {
+                    return undefined;
+                }
+                if (oNumericSet.has(sField)) {
+                    const sNormalizedNumber = sTrimmed.replace(/,/g, "");
+                    if (!isNaN(sNormalizedNumber)) {
+                        const nValue = Number(sNormalizedNumber);
+                        return this._roundNumericValue(sField, nValue);
+                    }
+                }
+                if (oDateSet.has(sField)) {
+                    return this._coerceDate(sTrimmed);
+                }
+                return sTrimmed;
+            }
+
+            return vValue;
+        },
+
+        _roundNumericValue: function (sField, nValue) {
+            if (!Number.isFinite(nValue)) {
+                return undefined;
+            }
+
+            const iDecimals = NUMERIC_DECIMAL_PLACES[sField];
+            if (iDecimals !== undefined) {
+                return nValue.toFixed(iDecimals);
+            }
+
+            return nValue.toString();
+        },
+
+        _formatMissingFieldsMessage: function (aFields, sScope) {
+            if (!aFields || !aFields.length) {
+                return "";
+            }
+            const sList = aFields.join(", ");
+            if (sScope === "item") {
+                return this._oBundle.getText("mt01MissingItemFields", [sList]);
+            }
+            return this._oBundle.getText("mt01MissingHeaderFields", [sList]);
+        },
+
+        _coerceDate: function (vValue) {
+            if (vValue instanceof Date) {
+                return vValue;
+            }
+            if (typeof vValue === "number") {
+                const oDate = new Date(Math.round((vValue - 25569) * 86400 * 1000));
+                return isNaN(oDate.getTime()) ? undefined : oDate;
+            }
+            if (typeof vValue === "string") {
+                const sTrimmed = vValue.trim();
+                if (!sTrimmed) {
+                    return undefined;
+                }
+                const oDate = new Date(sTrimmed);
+                return isNaN(oDate.getTime()) ? undefined : oDate;
+            }
+            return undefined;
+        },
+
+        _asString: function (vValue) {
+            if (vValue === null || vValue === undefined) {
+                return "";
+            }
+            if (typeof vValue === "string") {
+                return vValue.trim();
+            }
+            if (typeof vValue === "number") {
+                return String(vValue);
+            }
+            if (vValue instanceof Date) {
+                return vValue.toISOString();
+            }
+            return String(vValue);
         },
 
         _rebuildPreviewTable: function (aHeaders) {
@@ -307,12 +720,22 @@ sap.ui.define([
         _executeContractCreation: async function () {
             const oViewModel = this.getView().getModel("mtView");
             const aRows = oViewModel.getProperty("/rows") || [];
-            const iTotal = aRows.length;
-            const oODataModel = this.getOwnerComponent().getModel(SERVICE_NAME);
+            const aNormalizedRows = this._normalizeRows(aRows);
+            const aGroups = this._preparePayloadGroups(aNormalizedRows);
 
-            if (!iTotal) {
+            if (!aGroups.length) {
+                MessageBox.information(this._oBundle.getText("mt01ReqNoData"));
                 return;
             }
+
+            const iTotalUnits = aGroups.reduce(function (acc, group) {
+                return acc + 1 + (group.items ? group.items.length : 0);
+            }, 0) || 1;
+            let iProcessedUnits = 0;
+
+            const oHeaderModel = this.getOwnerComponent().getModel(SERVICE_NAME);
+            const oItemModel = this.getOwnerComponent().getModel(ITEM_SERVICE_NAME);
+            const bItemModelAvailable = !!oItemModel;
 
             this._resetProgressState();
             this._updateStepStatus("REQ", {
@@ -322,40 +745,111 @@ sap.ui.define([
                 detailText: this._oBundle.getText("mt01Processing")
             });
 
-            let iSuccess = 0;
-            let iFail = 0;
+            let iHeaderSuccess = 0;
+            let iHeaderFail = 0;
+            let iHeaderPartial = 0;
             const aActivities = [];
 
-            for (let i = 0; i < iTotal; i += 1) {
-                const oPayload = this._sanitizePayload(aRows[i]);
-                const sReqno = oPayload.Reqno || oPayload.REQNO || "";
+            const fnUpdateProgress = function (sState) {
+                iProcessedUnits += 1;
+                const iPercent = Math.min(100, Math.round((iProcessedUnits / iTotalUnits) * 100));
+                this._setProgress(iPercent, sState);
+            }.bind(this);
+
+            for (let i = 0; i < aGroups.length; i += 1) {
+                const oGroup = aGroups[i];
+                const oHeaderBuild = this._buildHeaderPayload(oGroup.header);
+                if (oHeaderBuild.missing && oHeaderBuild.missing.length) {
+                    throw new Error(this._formatMissingFieldsMessage(oHeaderBuild.missing, "header"));
+                }
+                const oHeaderPayload = oHeaderBuild.payload;
+                const sReqno = oHeaderPayload.Reqno || "";
+                const sActivityTitle = this._oBundle.getText("mt01ReqStepTitle") + (sReqno ? " - " + sReqno : "");
+                let bHeaderSucceeded = false;
+
                 try {
-                    await this._createODataEntry(oODataModel, oPayload);
-                    iSuccess += 1;
-                    aActivities.unshift({
-                        title: this._oBundle.getText("mt01ReqStepTitle") + (sReqno ? " - " + sReqno : ""),
-                        description: JSON.stringify(oPayload),
-                        status: this._oBundle.getText("mt01ActivitySuccess"),
-                        state: "Success"
-                    });
+                    const aHeaderMandatory = [];
+                    if (!oHeaderPayload.Reqyr) {
+                        aHeaderMandatory.push(this._fieldLabels.Reqyr || "Reqyr");
+                    }
+                    // if (!oHeaderPayload.Reqno) {
+                    //     aHeaderMandatory.push(this._fieldLabels.Reqno || "Reqno");
+                    // }
+                    if (aHeaderMandatory.length) {
+                        throw new Error(this._formatMissingFieldsMessage(aHeaderMandatory, "header"));
+                    }
+
+                    const oHeaderCreated = await this._createEntity(oHeaderModel, CONTRACT_ENTITY, oHeaderPayload);
+                    bHeaderSucceeded = true;
+                    fnUpdateProgress("Success");
+
+                    const sParentUuid = oHeaderCreated && oHeaderCreated.Uuid;
+                    let oItemResult = { success: 0, failed: 0 };
+                    if (Array.isArray(oGroup.items) && oGroup.items.length) {
+                        if (bItemModelAvailable) {
+                            oItemResult = await this._createContractItems(
+                                oItemModel,
+                                sParentUuid,
+                                oHeaderPayload,
+                                oGroup.items,
+                                fnUpdateProgress,
+                                aActivities,
+                                sReqno
+                            );
+                        } else {
+                            // mark units as processed even though items were skipped
+                            oGroup.items.forEach(function () {
+                                fnUpdateProgress("Warning");
+                            });
+                            oItemResult = { success: 0, failed: oGroup.items.length };
+                            aActivities.unshift({
+                                title: sActivityTitle,
+                                description: "Item service model (asim02Service) is not configured. Item creation skipped.",
+                                status: this._oBundle.getText("mt01ActivityFailure"),
+                                state: "Warning"
+                            });
+                        }
+                    }
+
+                    if (oItemResult.failed > 0) {
+                        iHeaderPartial += 1;
+                        aActivities.unshift({
+                            title: sActivityTitle,
+                            description: this._oBundle.getText("mt01ProcessPartial", [oItemResult.success, oItemResult.failed]),
+                            status: this._oBundle.getText("mt01ActivityFailure"),
+                            state: "Warning"
+                        });
+                    } else {
+                        iHeaderSuccess += 1;
+                        aActivities.unshift({
+                            title: sActivityTitle,
+                            description: this._oBundle.getText("mt01ProcessCompleted", [1, 0]),
+                            status: this._oBundle.getText("mt01ActivitySuccess"),
+                            state: "Success"
+                        });
+                    }
                 } catch (oError) {
-                    iFail += 1;
                     const sError = this._extractODataError(oError);
+                    iHeaderFail += bHeaderSucceeded ? 0 : 1;
                     aActivities.unshift({
-                        title: this._oBundle.getText("mt01ReqStepTitle") + (sReqno ? " - " + sReqno : ""),
+                        title: sActivityTitle,
                         description: sError,
                         status: this._oBundle.getText("mt01ActivityFailure"),
-                        state: "Error"
+                        state: bHeaderSucceeded ? "Warning" : "Error"
                     });
+                    fnUpdateProgress(bHeaderSucceeded ? "Warning" : "Error");
+                    if (!bHeaderSucceeded && Array.isArray(oGroup.items) && oGroup.items.length) {
+                        oGroup.items.forEach(function () {
+                            fnUpdateProgress("Error");
+                        });
+                    }
                 }
 
-                const iProgress = Math.round(((i + 1) / iTotal) * 100);
-                this._setProgress(iProgress, iFail ? "Warning" : "Success");
-                oViewModel.setProperty("/activity", aActivities);
+                oViewModel.setProperty("/activity", aActivities.slice());
             }
 
-            const bAllSuccess = iSuccess === iTotal;
-            const bAllFail = iFail === iTotal;
+            const bAllSuccess = iHeaderSuccess === aGroups.length && iHeaderPartial === 0 && iHeaderFail === 0;
+            const bAllFail = iHeaderFail === aGroups.length;
 
             if (bAllSuccess) {
                 this._setProgress(100, "Success");
@@ -363,9 +857,9 @@ sap.ui.define([
                     statusKey: "success",
                     statusText: this._oBundle.getText("mt01StepSuccess"),
                     statusState: "Success",
-                    detailText: this._oBundle.getText("mt01ProcessCompleted", [iSuccess, iFail])
+                    detailText: this._oBundle.getText("mt01ProcessCompleted", [iHeaderSuccess, 0])
                 });
-                MessageToast.show(this._oBundle.getText("mt01ProcessCompleted", [iSuccess, iFail]));
+                MessageToast.show(this._oBundle.getText("mt01ProcessCompleted", [iHeaderSuccess, 0]));
             } else if (bAllFail) {
                 this._setProgress(100, "Error");
                 this._updateStepStatus("REQ", {
@@ -381,29 +875,57 @@ sap.ui.define([
                     statusKey: "warning",
                     statusText: this._oBundle.getText("mt01StepSuccess"),
                     statusState: "Warning",
-                    detailText: this._oBundle.getText("mt01ProcessPartial", [iSuccess, iFail])
+                    detailText: this._oBundle.getText("mt01ProcessPartial", [iHeaderSuccess, iHeaderFail + iHeaderPartial])
                 });
-                MessageBox.warning(this._oBundle.getText("mt01ProcessPartial", [iSuccess, iFail]));
+                MessageBox.warning(this._oBundle.getText("mt01ProcessPartial", [iHeaderSuccess, iHeaderFail + iHeaderPartial]));
             }
         },
 
-        _sanitizePayload: function (oEntry) {
-            const oPayload = {};
+        _createContractItems: async function (oItemModel, sParentUuid, oHeaderPayload, aItems, fnProgress, aActivities, sReqno) {
+            if (!Array.isArray(aItems) || !aItems.length) {
+                return { success: 0, failed: 0 };
+            }
 
-            Object.keys(oEntry || {}).forEach(function (sKey) {
-                const vValue = oEntry[sKey];
-                if (vValue !== "" && vValue !== null && vValue !== undefined) {
-                    oPayload[sKey] = vValue;
+            let iSuccess = 0;
+            let iFailed = 0;
+
+            for (let i = 0; i < aItems.length; i += 1) {
+                const oItemBuild = this._buildItemPayload(aItems[i], oHeaderPayload, sParentUuid, i, oHeaderPayload.Waers);
+                if (oItemBuild.missing && oItemBuild.missing.length) {
+                    throw new Error(this._formatMissingFieldsMessage(oItemBuild.missing, "item"));
                 }
-            });
 
-            return oPayload;
+                const oPayload = oItemBuild.payload;
+                if (!oPayload) {
+                    fnProgress("Warning");
+                    continue;
+                }
+
+                try {
+                    await this._createEntity(oItemModel, ITEM_ENTITY, oPayload);
+                    iSuccess += 1;
+                    fnProgress("Success");
+                } catch (oError) {
+                    iFailed += 1;
+                    fnProgress("Warning");
+                    aActivities.unshift({
+                        title: this._oBundle.getText("mt01ReqStepTitle") + (sReqno ? " - " + sReqno : "") + " / Item",
+                        description: this._extractODataError(oError),
+                        status: this._oBundle.getText("mt01ActivityFailure"),
+                        state: "Warning"
+                    });
+                }
+            }
+
+            return { success: iSuccess, failed: iFailed };
         },
 
-        _createODataEntry: function (oModel, oPayload) {
+        _createEntity: function (oModel, sEntitySet, oPayload) {
             return new Promise(function (resolve, reject) {
-                oModel.create(CONTRACT_ENTITY, oPayload, {
-                    success: resolve,
+                oModel.create(sEntitySet, oPayload, {
+                    success: function (oData) {
+                        resolve(oData || {});
+                    },
                     error: reject
                 });
             });
@@ -469,6 +991,9 @@ sap.ui.define([
             this._initializeSteps();
             this._resetProgressState();
             this._clearPreviewTable();
+            this._requiredHeaderFields = new Set();
+            this._requiredItemFields = new Set();
+            this._fieldLabels = {};
 
             if (this._oUploader) {
                 this._oUploader.setValue("");
@@ -497,6 +1022,9 @@ sap.ui.define([
             this._initializeSteps();
             this._resetProgressState();
             this._clearPreviewTable();
+            this._requiredHeaderFields = new Set();
+            this._requiredItemFields = new Set();
+            this._fieldLabels = {};
         },
 
         onDownloadTemplate: function () {
@@ -504,3 +1032,8 @@ sap.ui.define([
         }
     });
 });
+
+
+
+
+
