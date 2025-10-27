@@ -2375,14 +2375,25 @@
         if(sEditMode === "create"){
           //신규 생성 진행전 참조 생성을 고려하여 관리번호와 계약번호 초기화
           var oObject = this.getView().getBindingContext().getPath().substring(1);
+          var oChangedEntity = oModel.mChangedEntities[oObject];
+
+          if (!oChangedEntity) {
+            return;
+          }
 
           //생성 구분 필드 
-          oModel.mChangedEntities[oObject].CreatedType = sDetalView;
+          if (!Object.prototype.hasOwnProperty.call(oChangedEntity, "CreatedType")) {
+            Object.defineProperty(oChangedEntity, "CreatedType", {
+              value: sDetalView
+            });
+          } else {
+            oChangedEntity.CreatedType = sDetalView;
+          }
 
           //수입 계약인경우
           if(sDetalView.indexOf("IM") >= 0){
-            oModel.mChangedEntities[oObject].Reqno = '';
-            oModel.mChangedEntities[oObject].Reqmu = '';
+            oChangedEntity.Reqno = '';
+            oChangedEntity.Reqmu = '';
           } 
          
         }
@@ -3549,7 +3560,7 @@
         }
       }
 
-        if(oFieldKey === "Matnr" || oFieldKey === "Reqms" || oFieldKey === "Reqmg" || oFieldKey === "Blmng" || oFieldKey === "Blmng1" ){
+        if(oFieldKey === "Matnr" || oFieldKey === "Reqms" || oFieldKey === "Reqmg" || oFieldKey === "Blmng" || oFieldKey === "Ivmng" || oFieldKey === "Cclmng" || oFieldKey === "Eccmng" ){
           this._calculateUnitConversion(oTable, oRow, iRowIndex);
         }
       
@@ -3727,7 +3738,23 @@
           urlParameters.Reqms1 = rowData.Blmns1 || "";
           urlParameters.Reqmg = rowData.Blmng || 0;
           urlParameters.Reqms = rowData.Blmns || "";  
+        } else if(sDetalView.indexOf("IV") >= 0){
+          urlParameters.Matnr = rowData.Matnr;
+          urlParameters.Reqms1 = rowData.Meins1 || 0;
+          urlParameters.Reqmg = rowData.Ivmng || 0;
+          urlParameters.Reqms = rowData.Meins || 0;
+        } else if(sDetalView.indexOf("CC") >= 0){
+          urlParameters.Matnr = rowData.Matnr;
+          urlParameters.Reqms1 = rowData.Cclmns1 || 0;
+          urlParameters.Reqmg = rowData.Cclmng || 0;
+          urlParameters.Reqms = rowData.Cclmns || 0;
+        } else if(sDetalView.indexOf("EC") >= 0){
+          urlParameters.Matnr = rowData.Matnr;
+          urlParameters.Reqms1 = rowData.Eccmns1 || 0;
+          urlParameters.Reqmg = rowData.Eccmng || 0;
+          urlParameters.Reqms = rowData.Eccmns || 0;
         }
+
         oTable.setBusy(true);
         
         // Function Import 호출
@@ -3748,6 +3775,21 @@
               rowData.Blmns = oResult.Reqms;
               rowData.Blmns1 = oResult.Reqms1;
               rowData.Blmng1 = oResult.Reqmg1;
+            } else if(sDetalView.indexOf("IV") >= 0){ //자재유형
+              rowData.Ivmng = oResult.Reqmg;
+              rowData.Meins = oResult.Reqms;
+              rowData.Meins1 = oResult.Reqms1;
+              rowData.Ivmng1 = oResult.Reqmg1;
+            } else if(sDetalView.indexOf("CC") >= 0){ //통관문서
+              rowData.Cclmng = oResult.Reqmg;
+              rowData.Cclmns = oResult.Reqms;
+              rowData.Cclmns1 = oResult.Reqms1;
+              rowData.Cclmng1 = oResult.Reqmg1;
+            } else if(sDetalView.indexOf("EC") >= 0){ //통관예정
+              rowData.Eccmng = oResult.Reqmg;
+              rowData.Eccmns = oResult.Reqms;
+              rowData.Eccmns1 = oResult.Reqms1;
+              rowData.Eccmng1 = oResult.Reqmg1;
             }
             
             oItemModel.refresh();

@@ -19,7 +19,6 @@
 
     <smartFilter:SmartFilterBar
       id="IG01RefundSF"
-      search="onSearch($event,'IG01RefundST')"
       entitySet="YI_ASIM0050N">
       <smartFilter:controlConfiguration>
         <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" />
@@ -36,7 +35,7 @@
       id="IG01RefundST"
       entitySet="YI_ASIM0050N"
       tableType="ResponsiveTable"
-      smartFilterId="application-IM-MAIN-component---IG01--IG01RefundSF"
+      smartFilterId="application-IM-MAIN-component---IV01--IG01RefundSF"
       showRowCount="true"
       class="sapUiResponsiveContentPadding"
       alignItems="Stretch"

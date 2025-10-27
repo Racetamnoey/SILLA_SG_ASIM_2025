@@ -4,7 +4,6 @@
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
     xmlns:unified="sap.ui.unified"
-    xmlns:layout="sap.ui.layout"
     xmlns:table="sap.ui.table">
     <Page id="mtPage" title="{i18n>mt01Title}" enableScrolling="true">
         <customHeader>
@@ -46,13 +45,7 @@
                                         style="Emphasized" />
                                     <ToolbarSeparator visible="false" />
                                 </FlexBox>
-                                <HBox alignItems="Center" renderType="Bare">
-                                    <Button
-                                        id="mtProcessButton"
-                                        text="{i18n>mt01ProcessBtn}"
-                                        type="Emphasized"
-                                        icon="sap-icon://play"
-                                        press="onProcessContracts" />
+                                <HBox alignItems="Center" renderType="Bare" class="sapUiSmallMarginBottom">
                                     <Button
                                         text="{i18n>mt01ResetBtn}"
                                         type="Transparent"
@@ -84,20 +77,35 @@
                             items="{
                                 path: 'mtView>/steps'
                             }">
-                            <ObjectListItem
-                                title="{mtView>title}"
-                                number="{mtView>statusText}"
-                                numberState="{mtView>statusState}"
-                                intro="{mtView>caption}"
-                                type="Inactive"
-                                icon="{mtView>icon}"
-                                showMarkers="true">
-                                <firstStatus>
-                                    <ObjectStatus
-                                        text="{mtView>detailText}"
-                                        state="{mtView>statusState}" />
-                                </firstStatus>
-                            </ObjectListItem>
+                            <CustomListItem type="Inactive">
+                                <VBox class="sapUiSmallMargin sapUiSmallPaddingEnd">
+                                    <HBox alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
+                                        <HBox alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+                                            <core:Icon src="{mtView>icon}" size="1.5rem" class="sapUiTinyMarginEnd" />
+                                            <VBox>
+                                                <Title text="{mtView>title}" level="H5" />
+                                                <Text text="{mtView>caption}" wrapping="true" />
+                                            </VBox>
+                                        </HBox>
+                                        <VBox class="sapUiTinyMarginBegin">
+                                            <ObjectStatus
+                                                text="{mtView>statusText}"
+                                                state="{mtView>statusState}" />
+                                            <Button
+                                                text="{mtView>actionLabel}"
+                                                type="Emphasized"
+                                                icon="sap-icon://play"
+                                                enabled="{mtView>actionEnabled}"
+                                                press="onProcessDocument">
+                                                <customData>
+                                                    <core:CustomData key="docKey" value="{mtView>key}" writeToDom="false" />
+                                                </customData>
+                                            </Button>
+                                        </VBox>
+                                    </HBox>
+                                    <Text text="{mtView>detailText}" wrapping="true" class="sapUiTinyMarginTop" />
+                                </VBox>
+                            </CustomListItem>
                         </List>
                     </content>
                 </Panel>
@@ -106,20 +114,34 @@
                     headerText="{i18n>mt01PreviewSection}"
                     class="sapUiContentPadding"
                     expandable="true"
-                    expanded="{= !!${mtView>/rows}.length }">
+                    expanded="{= !!${mtView>/preview/rows}.length }">
                     <content>
                         <VBox class="sapUiSmallMargin">
                             <Toolbar design="Transparent">
                                 <Title text="{i18n>mt01PreviewTitle}" level="H3" />
+                                <SegmentedButton
+                                    selectedKey="{mtView>/preview/docKey}"
+                                    mode="Auto"
+                                    select="onPreviewDocSelect"
+                                    items="{
+                                        path: 'mtView>/steps'
+                                    }">
+                                    <items>
+                                        <SegmentedButtonItem
+                                            key="{mtView>key}"
+                                            text="{mtView>title}"
+                                            enabled="{mtView>hasData}" />
+                                    </items>
+                                </SegmentedButton>
                                 <ToolbarSpacer />
                                 <ObjectStatus
-                                    text="{= ${mtView>/rows}.length ? ${mtView>/rows}.length + ' ' + ${i18n>mt01PreviewCounterSuffix} : ${i18n>mt01NoData} }"
-                                    state="{= ${mtView>/rows}.length ? 'Success' : 'None' }" />
+                                    text="{= ${mtView>/preview/rows}.length ? ${mtView>/preview/rows}.length + ' ' + ${i18n>mt01PreviewCounterSuffix} : ${i18n>mt01NoData} }"
+                                    state="{= ${mtView>/preview/rows}.length ? 'Success' : 'None' }" />
                             </Toolbar>
                             <table:Table
                                 id="mtPreviewTable"
-                                rows="{mtView>/rows}"
-                                visible="{= !!${mtView>/rows}.length }"
+                                rows="{mtView>/preview/rows}"
+                                visible="{= !!${mtView>/preview/rows}.length }"
                                 visibleRowCountMode="Auto"
                                 minAutoRowCount="5"
                                 selectionMode="MultiToggle"

@@ -664,7 +664,9 @@ sap.ui.define([
 					// console.log(oResults, oData);
 					sPath = encodeURIComponent(sPath);
 					sEditMode = "update";
-					sDetalView = oResults.CreatedType;
+					if (oResults.CreatedType && oResults.CreatedType.trim() !== "") {
+						sDetalView = oResults.CreatedType;    // 값이 있을 때만 덮어쓰기
+					} 
 					this.onPressDetail(sPath,sPreView,sDetalView,sBindModel_hDs,sBindModel_iDs,sBindModel_hEn,sBindModel_iEn,sEditMode,sBindModel_rDs);
 				}.bind(this), function(oError) {
 					console.error(oError);

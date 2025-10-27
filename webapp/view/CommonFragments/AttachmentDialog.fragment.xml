@@ -11,7 +11,7 @@
     
     <Dialog
         id="attachmentDialog"
-        title="{i18n>AttachmentManagement} - {= '관리번호: ' + ${/reqmu}}"
+        title="첨부파일 관리 - {attachmentState>/reqmu}"
         contentWidth="70%"
         contentHeight="800px"
         resizable="true"
@@ -33,7 +33,10 @@
                     growingThreshold="20"
                     items="{
                         path: 'attachment>/YC_ASIM_ATTACH',
-                        filters: [{path: 'ReqManageNo', operator: 'EQ', value1: '{/reqmu}'}],
+                        filters: [{path: 'ReqManageNo', operator: 'EQ', value1: '{attachmentState>/reqmu}'}],
+                        parameters: {
+                            $select: 'AttachmentId,ReqManageNo,AttachmentCategory,FileName,MimeType,FileType,UploadDate,UploadedBy,CreatedBy'
+                        },
                         templateShareable: false
                     }">
                     
@@ -46,14 +49,14 @@
                             <ToolbarSpacer/>
                             
                             <!-- 검색 필드 -->
-                            <SearchField
+                            <!-- <SearchField
                                 width="20%"
                                 liveChange="onSearchAttachments"
                                 placeholder="{i18n>SearchFiles}">
                                 <layoutData>
                                     <OverflowToolbarLayoutData priority="NeverOverflow"/>
                                 </layoutData>
-                            </SearchField>
+                            </SearchField> -->
                             
                             <ToolbarSeparator/>
                             
@@ -65,63 +68,43 @@
                             <!-- 카테고리 선택 -->
                             <Label text="{i18n>Category}:"/>
                             <Select id="categorySelect" selectedKey="GEN" width="120px">
-                                <core:Item key="GEN" text="일반"/>
-                                <core:Item key="CON" text="계약서"/>
-                                <core:Item key="QUO" text="견적서"/>
-                                <core:Item key="INV" text="송장"/>
-                                <core:Item key="TEC" text="기술문서"/>
-                                <core:Item key="OTH" text="기타"/>
+                                <core:Item key="일반" text="일반"/>
+                                <core:Item key="계약서" text="계약서"/>
+                                <core:Item key="견적서" text="견적서"/>
+                                <core:Item key="송장" text="송장"/>
+                                <core:Item key="기술문서" text="기술문서"/>
+                                <core:Item key="기타" text="기타"/>
                             </Select>
                             
                             <!-- 다운로드 버튼 -->
                             <Button
                                 id="downloadSelectedButton"
-                                text="{i18n>Download}"
+                                text="다운로드"
                                 icon="sap-icon://download"
-                                enabled="{= ${/selectedItems}.length > 0}"
+                                enabled="{= ${attachmentState>/selectedItems}.length > 0}"
                                 press="onDownloadSelected"/>
                             
-                            <!-- 추가 액션들 -->
-                            <MenuButton text="{i18n>Add}">
-                                <menu>
-                                    <Menu>
-                                        <MenuItem
-                                            text="{i18n>AddURL}"
-                                            icon="sap-icon://link"
-                                            press="onAddURL"/>
-                                    </Menu>
-                                </menu>
-                                <layoutData>
-                                    <OverflowToolbarLayoutData priority="AlwaysOverflow"/>
-                                </layoutData>
-                            </MenuButton>
-                            
+                           <!-- 다운로드 URL 복사 버튼  -->
+                            <Button
+                                id="copyDownloadURLButton"
+                                text="링크 복사"
+                                icon="sap-icon://copy"
+                                press="onCopyDownloadURL"/>
+
                             <!-- 삭제 버튼 -->
                             <Button
                                 id="removeDocumentButton"
-                                text="{i18n>Remove}"
+                                text="삭제"
                                 icon="sap-icon://delete"
                                 press="onDeleteSelected"
-                                enabled="{= ${/selectedItems}.length > 0}">
-                                <layoutData>
-                                    <OverflowToolbarLayoutData priority="AlwaysOverflow"/>
-                                </layoutData>
-                            </Button>
-                            
-                            <!-- 이름 변경 버튼 -->
-                            <Button
-                                id="renameButton"
-                                text="{i18n>Rename}"
-                                icon="sap-icon://edit"
-                                enabled="{= ${/selectedItems}.length === 1}"
-                                press="onRenameDocument">
+                                enabled="{= ${attachmentState>/selectedItems}.length > 0}">
                                 <layoutData>
                                     <OverflowToolbarLayoutData priority="AlwaysOverflow"/>
                                 </layoutData>
                             </Button>
                             
                             <!-- 새로고침 버튼 -->
-                            <Button
+                            <!-- <Button
                                 icon="sap-icon://refresh"
                                 type="Transparent"
                                 press="onRefreshAttachments"
@@ -129,7 +112,7 @@
                                 <layoutData>
                                     <OverflowToolbarLayoutData priority="AlwaysOverflow"/>
                                 </layoutData>
-                            </Button>
+                            </Button> -->
                         </OverflowToolbar>
                     </headerToolbar>
                     
@@ -149,7 +132,6 @@
                                     mediaTypePath="FileType"
                                     urlPath="FileUrl"
                                     previewablePath="Previewable"
-                                    fileSizePath="FileSize"
                                     isTrustedSourcePath="TrustedSource"/>
                             </rowConfiguration>
                         </plugins.UploadSetwithTable>
@@ -159,22 +141,17 @@
                     <columns>
                         <Column id="fileNameCol">
                             <header>
-                                <Label text="{i18n>FileName}"/>
+                                <Label text="{i18n>파일명}"/>
                             </header>
                         </Column>
                         <Column id="categoryCol">
                             <header>
-                                <Label text="{i18n>Category}"/>
+                                <Label text="{i18n>카테고리}"/>
                             </header>
                         </Column>
                         <Column id="fileTypeCol">
                             <header>
-                                <Label text="{i18n>FileType}"/>
-                            </header>
-                        </Column>
-                        <Column id="fileSizeCol">
-                            <header>
-                                <Label text="{i18n>FileSize}"/>
+                                <Label text="{i18n>파일유형}"/>
                             </header>
                         </Column>
                         <Column id="uploadDateCol">
@@ -192,18 +169,17 @@
                     <items>
                         <ColumnListItem>
                             <cells>
-                                <Text text="{attachment>ReqManageNo}"/>
+                                <Text text="{attachment>FileType}"/>
                                 <Text text="{attachment>AttachmentCategory}"/>
-                                <Text text="{attachment>FileName}"/>
-                                <Text text="{attachment>FileContent}"/>
+                                <Text text="{= ${attachment>FileType} || ${attachment>MimeType} || '' }"/>
                                 <Text text="{
-                                    path: 'attachment>UploadDate',
+                                    path: 'attachment>CreatedAt',
                                     type: 'sap.ui.model.type.Date',
                                     formatOptions: {
                                         pattern: 'yyyy-MM-dd'
                                     }
                                 }"/>
-                                <Text text="{attachment>UploadedBy}"/>
+                                <Text text="{= ${attachment>UploadedBy} || ${attachment>CreatedBy} || '' }"/>
                             </cells>
                         </ColumnListItem>
                     </items>
@@ -211,16 +187,16 @@
                 
                 <!-- 업로드 진행상황 표시 -->
                 <Panel 
-                    visible="{= ${/uploading} === true}" 
+                    visible="{= ${attachmentState>/uploading} === true}" 
                     class="sapUiSmallMarginTop"
                     headerText="{i18n>UploadProgress}">
                     <content>
                         <ProgressIndicator
-                            percentValue="{/uploadProgress}"
-                            displayValue="{/uploadProgressText}"
+                            percentValue="{attachmentState>/uploadProgress}"
+                            displayValue="{attachmentState>/uploadProgressText}"
                             showValue="true"/>
                         <Text 
-                            text="{/uploadDetails}"
+                            text="{attachmentState>/uploadDetails}"
                             class="sapUiSmallMarginTop"/>
                     </content>
                 </Panel>
@@ -234,3 +210,4 @@
         </buttons>
     </Dialog>
 </core:FragmentDefinition>
+

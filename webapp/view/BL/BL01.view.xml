@@ -55,7 +55,7 @@
                             <m:Button text="부대비생성" id="createExBtn" press="onPressEX($event, 'EX02')" enabled="{listView>/createButton}"/>
                             <m:ToolbarSeparator />
                             <m:Button text="선급전환생성" id="createPreBtn" press="onPressPreConv" enabled="{listView>/createButton}"/>
-                            <!-- <m:Button text="삭제" press="onDelete"/> -->
+                            <m:Button text="삭제" press="onDelete"/>
                             <m:ToolbarSeparator />
                         </m:content>
                     </m:Toolbar>
