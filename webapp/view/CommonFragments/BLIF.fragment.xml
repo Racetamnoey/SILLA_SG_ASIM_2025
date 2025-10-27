@@ -40,7 +40,7 @@
 			</GroupElement>
 			<GroupElement>
 				<!-- B/L발행일 -->
-				<s:SmartField id="Bldat" value="{Bldat}"/>
+				<s:SmartField id="Bldat" mandatory="true" value="{Bldat}"/>
 			</GroupElement>
 			<GroupElement>
 				<!-- ETA -->
