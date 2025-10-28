@@ -1350,7 +1350,74 @@ sap.ui.define([
                     oModel.submitChanges({
                         groupId: sGroupId,
                         success: function (oData) {
-                            resolve(oData || {});
+                            const oResult = oData || {};
+                            const aBatchResponses = Array.isArray(oResult.__batchResponses) ? oResult.__batchResponses : null;
+
+                            function parseStatus(vStatus) {
+                                const nParsed = Number(vStatus);
+                                return Number.isFinite(nParsed) ? nParsed : NaN;
+                            }
+
+                            let oErrorInfo = null;
+
+                            if (aBatchResponses && aBatchResponses.length) {
+                                aBatchResponses.some(function (oBatchResponse) {
+                                    if (!oBatchResponse) {
+                                        return false;
+                                    }
+
+                                    const fnRecordError = function (oSource, oFallbackMessage) {
+                                        if (!oSource) {
+                                            return false;
+                                        }
+                                        const nStatus = parseStatus(oSource.statusCode || oSource.status);
+                                        if (Number.isFinite(nStatus) && nStatus >= 400) {
+                                            const sMessage = oSource.message || oFallbackMessage || oSource.statusText || "Batch request failed";
+                                            const sBody = oSource.responseText || (oSource.response && oSource.response.body) || oSource.body;
+                                            oErrorInfo = {
+                                                message: sMessage,
+                                                responseText: sBody,
+                                                statusCode: nStatus
+                                            };
+                                            return true;
+                                        }
+                                        return false;
+                                    };
+
+                                    if (fnRecordError(oBatchResponse.response, oBatchResponse.message)) {
+                                        return true;
+                                    }
+
+                                    if (Array.isArray(oBatchResponse.__changeResponses)) {
+                                        const bChangeError = oBatchResponse.__changeResponses.some(function (oChangeResponse) {
+                                            return fnRecordError(oChangeResponse, oChangeResponse && oChangeResponse.statusText);
+                                        });
+                                        if (bChangeError) {
+                                            return true;
+                                        }
+                                    }
+
+                                    if (fnRecordError(oBatchResponse, oBatchResponse.message)) {
+                                        return true;
+                                    }
+
+                                    return false;
+                                });
+                            }
+
+                            if (oErrorInfo) {
+                                const oBatchError = new Error(oErrorInfo.message || "Batch request failed");
+                                if (oErrorInfo.responseText !== undefined) {
+                                    oBatchError.responseText = oErrorInfo.responseText;
+                                }
+                                if (oErrorInfo.statusCode !== undefined) {
+                                    oBatchError.statusCode = oErrorInfo.statusCode;
+                                }
+                                reject(oBatchError);
+                                return;
+                            }
+
+                            resolve(oResult);
                         },
                         error: function (oError) {
                             reject(oError);
