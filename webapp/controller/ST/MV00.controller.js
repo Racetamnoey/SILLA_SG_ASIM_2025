@@ -3450,10 +3450,10 @@
         }
 
         if(sDetalView.indexOf("IG") >= 0){
-          fieldMapping.charc02 = [{ vhField: 'CharcValue', outputField: 'charc02d' }];
-          fieldMapping.charc03 = [{ vhField: 'CharcValue', outputField: 'charc03d' }];
-          fieldMapping.charc04 = [{ vhField: 'CharcValue', outputField: 'charc04d' }];
-          fieldMapping.charc05 = [{ vhField: 'CharcValue', outputField: 'charc05d' }];
+          fieldMapping.charc02 = [{ vhField: 'CharcValueDescription', outputField: 'charc02d' }];
+          fieldMapping.charc03 = [{ vhField: 'CharcValueDescription', outputField: 'charc03d' }];
+          fieldMapping.charc04 = [{ vhField: 'CharcValueDescription', outputField: 'charc04d' }];
+          fieldMapping.charc05 = [{ vhField: 'CharcValueDescription', outputField: 'charc05d' }];
         }
 
 
@@ -3761,11 +3761,16 @@
             urlParameters.Reqms1 = rowData.Eccmns1 || 0;
             urlParameters.Reqmg = rowData.Eccmng || 0;
             urlParameters.Reqms = rowData.Eccmns || 0;
-          } else if(oFieldKey === "Failmng" || oFieldKey === "Failmng1"){
+          } else if(oFieldKey === "Failmng" ){
             urlParameters.Reqms1 = rowData.Eccmns1 || 0;
             urlParameters.Reqmg = rowData.Failmng || 0;
             urlParameters.Reqms = rowData.Eccmns || 0;
-          } else if(oFieldKey === "Sampmng"){
+          } else if(oFieldKey === "Failmng1"){
+            urlParameters.Reqms1 = rowData.Eccmns || 0;
+            urlParameters.Reqmg = rowData.Failmng1 || 0;
+            urlParameters.Reqms = rowData.Eccmns1 || 0;
+          }
+           else if(oFieldKey === "Sampmng"){
             urlParameters.Reqms1 = rowData.Eccmns1 || 0;
             urlParameters.Reqmg = rowData.Sampmng || 0;
             urlParameters.Reqms = rowData.Eccmns || 0;
@@ -3808,9 +3813,12 @@
                 rowData.Eccmns = oResult.Reqms;
                 rowData.Eccmns1 = oResult.Reqms1;
                 rowData.Eccmng1 = oResult.Reqmg1;
-              } else if(oFieldKey === "Failmng" || oFieldKey === "Failmng1"){
+              } else if(oFieldKey === "Failmng" ){
                 rowData.Failmng = oResult.Reqmg;
                 rowData.Failmng1 = oResult.Reqmg1;
+              } else if(oFieldKey === "Failmng1"){
+                rowData.Failmng1 = oResult.Reqmg;
+                rowData.Failmng = oResult.Reqmg1;
               } else if(oFieldKey === "Sampmng"){
                 rowData.Sampmng = oResult.Reqmg;
                 rowData.Sampmng1 = oResult.Reqmg1;
