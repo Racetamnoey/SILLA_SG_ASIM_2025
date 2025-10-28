@@ -3449,6 +3449,13 @@
           ];
         }
 
+        if(sDetalView.indexOf("IG") >= 0){
+          fieldMapping.charc02 = [{ vhField: 'CharcValue', outputField: 'charc02d' }];
+          fieldMapping.charc03 = [{ vhField: 'CharcValue', outputField: 'charc03d' }];
+          fieldMapping.charc04 = [{ vhField: 'CharcValue', outputField: 'charc04d' }];
+          fieldMapping.charc05 = [{ vhField: 'CharcValue', outputField: 'charc05d' }];
+        }
+
 
         const sValueHelpValue = oEvent.getParameter('changeEvent').getParameter('value');
         
@@ -3560,7 +3567,7 @@
         }
       }
 
-        if(oFieldKey === "Matnr" || oFieldKey === "Reqms" || oFieldKey === "Reqmg" || oFieldKey === "Blmng" || oFieldKey === "Ivmng" || oFieldKey === "Cclmng" || oFieldKey === "Eccmng" || oFieldKey === "Failmng" || oFieldKey === "Sampmng" ){
+        if(oFieldKey === "Matnr" || oFieldKey === "Reqms" || oFieldKey === "Reqmg" || oFieldKey === "Blmng" || oFieldKey === "Ivmng" || oFieldKey === "Cclmng" || oFieldKey === "Eccmng" || oFieldKey === "Failmng" || oFieldKey === "Failmng1" || oFieldKey === "Sampmng" ){
           this._calculateUnitConversion(oTable, oRow, iRowIndex, oFieldKey);
         }
       
@@ -3754,7 +3761,7 @@
             urlParameters.Reqms1 = rowData.Eccmns1 || 0;
             urlParameters.Reqmg = rowData.Eccmng || 0;
             urlParameters.Reqms = rowData.Eccmns || 0;
-          } else if(oFieldKey === "Failmng"){
+          } else if(oFieldKey === "Failmng" || oFieldKey === "Failmng1"){
             urlParameters.Reqms1 = rowData.Eccmns1 || 0;
             urlParameters.Reqmg = rowData.Failmng || 0;
             urlParameters.Reqms = rowData.Eccmns || 0;
@@ -3762,7 +3769,7 @@
             urlParameters.Reqms1 = rowData.Eccmns1 || 0;
             urlParameters.Reqmg = rowData.Sampmng || 0;
             urlParameters.Reqms = rowData.Eccmns || 0;
-          }
+          } 
         }
 
         oTable.setBusy(true);
@@ -3801,7 +3808,7 @@
                 rowData.Eccmns = oResult.Reqms;
                 rowData.Eccmns1 = oResult.Reqms1;
                 rowData.Eccmng1 = oResult.Reqmg1;
-              } else if(oFieldKey === "Failmng"){
+              } else if(oFieldKey === "Failmng" || oFieldKey === "Failmng1"){
                 rowData.Failmng = oResult.Reqmg;
                 rowData.Failmng1 = oResult.Reqmg1;
               } else if(oFieldKey === "Sampmng"){
