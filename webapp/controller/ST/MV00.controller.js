@@ -3560,8 +3560,8 @@
         }
       }
 
-        if(oFieldKey === "Matnr" || oFieldKey === "Reqms" || oFieldKey === "Reqmg" || oFieldKey === "Blmng" || oFieldKey === "Ivmng" || oFieldKey === "Cclmng" || oFieldKey === "Eccmng" ){
-          this._calculateUnitConversion(oTable, oRow, iRowIndex);
+        if(oFieldKey === "Matnr" || oFieldKey === "Reqms" || oFieldKey === "Reqmg" || oFieldKey === "Blmng" || oFieldKey === "Ivmng" || oFieldKey === "Cclmng" || oFieldKey === "Eccmng" || oFieldKey === "Failmng" || oFieldKey === "Sampmng" ){
+          this._calculateUnitConversion(oTable, oRow, iRowIndex, oFieldKey);
         }
       
         //2025.03.11 구매계약품목필드 추가
@@ -3715,7 +3715,7 @@
      
       },
 
-      _calculateUnitConversion: async function(oTable, oRow, iRowIndex) {
+      _calculateUnitConversion: async function(oTable, oRow, iRowIndex, oFieldKey) {
         const oModel = this.getView().getModel("asim02Service");
         const oItemModel = oRow.getBindingContext("to_Item").getModel();
         const rowData = oItemModel.getData()[iRowIndex];
@@ -3750,9 +3750,19 @@
           urlParameters.Reqms = rowData.Cclmns || 0;
         } else if(sDetalView.indexOf("EC") >= 0){
           urlParameters.Matnr = rowData.Matnr;
-          urlParameters.Reqms1 = rowData.Eccmns1 || 0;
-          urlParameters.Reqmg = rowData.Eccmng || 0;
-          urlParameters.Reqms = rowData.Eccmns || 0;
+          if(oFieldKey === "Eccmng"){
+            urlParameters.Reqms1 = rowData.Eccmns1 || 0;
+            urlParameters.Reqmg = rowData.Eccmng || 0;
+            urlParameters.Reqms = rowData.Eccmns || 0;
+          } else if(oFieldKey === "Failmng"){
+            urlParameters.Reqms1 = rowData.Eccmns1 || 0;
+            urlParameters.Reqmg = rowData.Failmng || 0;
+            urlParameters.Reqms = rowData.Eccmns || 0;
+          } else if(oFieldKey === "Sampmng"){
+            urlParameters.Reqms1 = rowData.Eccmns1 || 0;
+            urlParameters.Reqmg = rowData.Sampmng || 0;
+            urlParameters.Reqms = rowData.Eccmns || 0;
+          }
         }
 
         oTable.setBusy(true);
@@ -3786,10 +3796,18 @@
               rowData.Cclmns1 = oResult.Reqms1;
               rowData.Cclmng1 = oResult.Reqmg1;
             } else if(sDetalView.indexOf("EC") >= 0){ //통관예정
-              rowData.Eccmng = oResult.Reqmg;
-              rowData.Eccmns = oResult.Reqms;
-              rowData.Eccmns1 = oResult.Reqms1;
-              rowData.Eccmng1 = oResult.Reqmg1;
+              if(oFieldKey === "Eccmng"){
+                rowData.Eccmng = oResult.Reqmg;
+                rowData.Eccmns = oResult.Reqms;
+                rowData.Eccmns1 = oResult.Reqms1;
+                rowData.Eccmng1 = oResult.Reqmg1;
+              } else if(oFieldKey === "Failmng"){
+                rowData.Failmng = oResult.Reqmg;
+                rowData.Failmng1 = oResult.Reqmg1;
+              } else if(oFieldKey === "Sampmng"){
+                rowData.Sampmng = oResult.Reqmg;
+                rowData.Sampmng1 = oResult.Reqmg1;
+              }
             }
             
             oItemModel.refresh();
