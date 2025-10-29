@@ -811,6 +811,10 @@ sap.ui.define([
             if (typeof nScale === "number" && nScale >= 0) {
                 return nValue.toFixed(nScale);
             }
+            const nRoundedTwoDigits = Math.round((nValue + Number.EPSILON) * 100) / 100;
+            if (Math.abs(nRoundedTwoDigits - nValue) > 1e-9) {
+                return nRoundedTwoDigits.toFixed(2);
+            }
             return String(nValue);
         },
 
