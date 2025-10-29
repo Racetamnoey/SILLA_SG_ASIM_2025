@@ -1,4 +1,443 @@
 ﻿sap.ui.define(
+);
+onDownloadSelected: async function() {
+  var aSelected = this._attachmentModel.getProperty("/selectedItems") || [];
+  if (!aSelected.length) {
+      sap.m.MessageToast.show("Please select at least one file to download.");
+      return;
+  }
+
+  var oAttachmentModel = this._attachmentDialog.getModel("attachment");
+  var sServiceUrl = oAttachmentModel.sServiceUrl || oAttachmentModel.getServiceUrl();
+
+  for (var i = 0; i < aSelected.length; i++) {
+      var oItem = aSelected[i];
+      try {
+          var sEntityUrl = null;
+
+          if (oItem.path) {
+              var sPath = oItem.path.charAt(0) === "/" ? oItem.path.substring(1) : oItem.path;
+              sEntityUrl = this._resolveUrl(sServiceUrl, sPath);
+          }
+
+          if (!sEntityUrl && oItem.AttachmentId) {
+              sEntityUrl = this._buildAttachmentEntityUrl(oItem.AttachmentId, sServiceUrl);
+          }
+
+          var sDownloadUrl = this._buildFileContentDownloadUrl(sEntityUrl || oItem.path || "");
+
+          if (!sDownloadUrl) {
+              throw new Error("Failed to build download URL.");
+          }
+
+          sDownloadUrl = this._ensureAbsoluteUrl(sDownloadUrl, sServiceUrl);
+
+          var sFileName = oItem.FileName || oItem.OriginalFileName;
+          var sExtension = this._getExtensionFromMime(oItem.MimeType);
+
+          if (!sFileName) {
+              sFileName = oItem.OriginalFileName || "download";
+          }
+
+          if (sExtension && sFileName.indexOf(".") < 0) {
+              sFileName += "." + sExtension;
+          }
+
+          await this._downloadFile(sDownloadUrl, sFileName, oItem.MimeType);
+      } catch (oError) {
+          console.error("File download failed:", oError);
+          sap.m.MessageBox.error("An error occurred while downloading: " + (oItem.FileName || ""));
+      }
+  }
+},
+
+onCopyDownloadURL: async function() {
+  var aSelected = this._attachmentModel.getProperty("/selectedItems") || [];
+  if (!aSelected.length) {
+      sap.m.MessageToast.show("Please select a file to copy its download link.");
+      return;
+  }
+
+  var oAttachmentModel = this._attachmentDialog.getModel("attachment");
+  var sServiceUrl = oAttachmentModel.sServiceUrl || oAttachmentModel.getServiceUrl();
+  var oItem = aSelected[0];
+
+  try {
+      var sEntityUrl = null;
+
+      if (oItem.path) {
+          var sPath = oItem.path.charAt(0) === "/" ? oItem.path.substring(1) : oItem.path;
+          sEntityUrl = this._resolveUrl(sServiceUrl, sPath);
+      }
+
+      if (!sEntityUrl && oItem.AttachmentId) {
+          sEntityUrl = this._buildAttachmentEntityUrl(oItem.AttachmentId, sServiceUrl);
+      }
+
+      var sDownloadUrl = this._buildFileContentDownloadUrl(sEntityUrl || oItem.path || "");
+
+      if (!sDownloadUrl) {
+          throw new Error("Failed to build download URL.");
+      }
+
+      sDownloadUrl = this._ensureAbsoluteUrl(sDownloadUrl, sServiceUrl);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(sDownloadUrl);
+          sap.m.MessageToast.show("Download link copied to clipboard.");
+      } else if (window.clipboardData && window.clipboardData.setData) {
+          window.clipboardData.setData("Text", sDownloadUrl);
+          sap.m.MessageToast.show("Download link copied to clipboard.");
+      } else {
+          throw new Error("Clipboard API not available.");
+      }
+  } catch (oError) {
+      console.error("Copy download URL failed:", oError);
+      sap.m.MessageBox.error("Failed to copy download URL: " + (oError.message || oError));
+  }
+},
+
+_uploadFileContent: function(oItem, vAttachmentRef) {
+  var oAttachmentModel = this._attachmentDialog.getModel("attachment");
+  var oFile = oItem.getFileObject();
+
+  if (!oFile) {
+      return Promise.reject(new Error("업로드할 파일 정보를 찾을 수 없습니다."));
+  }
+
+  var oAttachmentInfo = (typeof vAttachmentRef === "object" && vAttachmentRef !== null) ? vAttachmentRef : {
+      attachmentId: vAttachmentRef
+  };
+
+  var sServiceUrl = oAttachmentModel.sServiceUrl || oAttachmentModel.getServiceUrl();
+  var sEntityUrl = oAttachmentInfo.editUrl ? this._resolveUrl(sServiceUrl, oAttachmentInfo.editUrl) : null;
+  var sAttachmentId = oAttachmentInfo.attachmentId;
+
+  if (!sEntityUrl) {
+      sEntityUrl = this._buildAttachmentEntityUrl(sAttachmentId, sServiceUrl);
+  }
+
+  if (!sEntityUrl) {
+      return Promise.reject(new Error("파일 업로드 URL을 결정하지 못했습니다."));
+  }
+
+  var sUploadUrl = this._buildFileContentUploadUrl(sEntityUrl);
+
+  if (!sUploadUrl) {
+      return Promise.reject(new Error("FileContent 업로드 경로를 결정하지 못했습니다."));
+  }
+
+  var sToken = this._getCSRFTokenSync(oAttachmentModel);
+  var sMimeType = oFile.type || "application/octet-stream";
+
+  return new Promise(function(resolve, reject) {
+      var oReader = new FileReader();
+
+      oReader.onload = function(oEvent) {
+          var oArrayBuffer = oEvent && oEvent.target ? oEvent.target.result : null;
+
+          if (!oArrayBuffer) {
+              reject(new Error("파일 데이터를 읽어올 수 없습니다."));
+              return;
+          }
+
+          var oBlob = new Blob([oArrayBuffer], { type: sMimeType });
+
+          jQuery.ajax({
+              url: sUploadUrl,
+              type: "PUT",
+              data: oBlob,
+              processData: false,
+              cache: false,
+              contentType: sMimeType,
+              headers: {
+                  "X-CSRF-Token": sToken,
+                  "Accept": "application/json"
+              },
+              success: function() {
+                  resolve();
+              },
+              error: function(xhr, textStatus, errorThrown) {
+                  var sError = (xhr && xhr.responseText) || errorThrown || textStatus || "알 수 없는 오류";
+                  reject(new Error(sError));
+              }
+          });
+      };
+
+      oReader.onerror = function(oError) {
+          var sMessage = (oError && oError.target && oError.target.error && oError.target.error.message) ? oError.target.error.message : "알 수 없는 오류";
+          reject(new Error("파일 읽기 실패: " + sMessage));
+      };
+
+      oReader.readAsArrayBuffer(oFile);
+  });
+},
+
+_handleAttachmentUploadSuccess: function(oItem) {
+  var sFileName = oItem.getFileName();
+  var iPendingUploads = this._attachmentModel.getProperty("/pendingUploads") || 0;
+  var iUpdatedPending = Math.max(0, iPendingUploads - 1);
+
+  this._attachmentModel.setProperty("/pendingUploads", iUpdatedPending);
+  this._attachmentModel.setProperty("/uploadProgress", 100);
+  this._attachmentModel.setProperty("/uploadProgressText", "");
+
+  this._refreshAttachmentList();
+  sap.m.MessageToast.show("파일 업로드 성공: " + sFileName);
+
+  if (iUpdatedPending === 0) {
+      this._attachmentModel.setProperty("/uploading", false);
+      sap.m.MessageToast.show("모든 파일 업로드 완료!");
+  }
+
+  if (oItem && oItem.destroy) {
+      oItem.destroy();
+  }
+},
+
+_handleAttachmentUploadError: function(oItem, oError) {
+  var sFileName = oItem.getFileName();
+  var iPendingUploads = this._attachmentModel.getProperty("/pendingUploads") || 0;
+
+  if (iPendingUploads > 0) {
+      this._attachmentModel.setProperty("/pendingUploads", iPendingUploads - 1);
+  }
+
+  this._attachmentModel.setProperty("/uploading", false);
+  this._attachmentModel.setProperty("/uploadProgress", 0);
+  this._attachmentModel.setProperty("/uploadProgressText", "");
+
+  var sErrorMessage = (oError && oError.message) ? oError.message : "알 수 없는 오류";
+  sap.m.MessageBox.error("파일 업로드 실패: " + sFileName + "\n오류: " + sErrorMessage);
+},
+
+_filterAttachmentTable: function(sReqmu) {
+  var oTable = sap.ui.core.Fragment.byId(this.getView().getId(), "attachmentTable");
+  if (!oTable) {
+      return;
+  }
+
+  if (this._attachmentModel) {
+      this._attachmentModel.setProperty("/selectedItems", []);
+  }
+
+  var fnApplyFilter = function() {
+      var oBinding = oTable.getBinding("items");
+      if (oBinding) {
+          var aFilters = [];
+          if (sReqmu) {
+              aFilters.push(new Filter("ReqManageNo", FilterOperator.EQ, sReqmu));
+          }
+          oBinding.filter(aFilters, "Application");
+      }
+  }.bind(this);
+
+  if (oTable.getBinding("items")) {
+      fnApplyFilter();
+  } else {
+      sap.delayedCall(0, this, fnApplyFilter);
+  }
+},
+
+_resolveUrl: function(sServiceUrl, sRelativeOrAbsoluteUrl) {
+  if (!sRelativeOrAbsoluteUrl) {
+      return null;
+  }
+
+  if (/^https?:/i.test(sRelativeOrAbsoluteUrl)) {
+      return sRelativeOrAbsoluteUrl;
+  }
+
+  if (sRelativeOrAbsoluteUrl.charAt(0) === "/") {
+      return sRelativeOrAbsoluteUrl;
+  }
+
+  var sBase = sServiceUrl || "";
+  var sNormalizedBase = sBase.endsWith("/") ? sBase.slice(0, -1) : sBase;
+  var sNormalizedPath = sRelativeOrAbsoluteUrl;
+
+  var sBaseWithoutHost = sNormalizedBase.replace(/^(https?:\/\/[^/]+)?/, "");
+  if (sBaseWithoutHost && sBaseWithoutHost.charAt(0) === "/") {
+      sBaseWithoutHost = sBaseWithoutHost.substring(1);
+  }
+
+  var sPathLower = sNormalizedPath.toLowerCase();
+  var sBasePathLower = sBaseWithoutHost ? sBaseWithoutHost.toLowerCase() : "";
+
+  if (sPathLower.indexOf("sap/") === 0) {
+      return "/" + sNormalizedPath;
+  }
+
+  if (sBasePathLower && sPathLower.indexOf(sBasePathLower) === 0) {
+      return "/" + sNormalizedPath;
+  }
+
+  if (!sNormalizedBase) {
+      return "/" + sNormalizedPath;
+  }
+
+  return sNormalizedBase + "/" + sNormalizedPath;
+},
+
+_buildAttachmentEntityUrl: function(sAttachmentId, sServiceUrl) {
+  if (!sAttachmentId) {
+      return null;
+  }
+
+  if (/^https?:/i.test(sAttachmentId)) {
+      return sAttachmentId;
+  }
+
+  if (sAttachmentId.indexOf("YC_ASIM_ATTACH(") === 0) {
+      return this._resolveUrl(sServiceUrl, sAttachmentId);
+  }
+
+  if (sAttachmentId.charAt(0) === "(") {
+      return this._resolveUrl(sServiceUrl, "YC_ASIM_ATTACH" + sAttachmentId);
+  }
+
+  var sEscapedId = String(sAttachmentId).replace(/'/g, "''");
+  var sKeyPredicate;
+
+  if (/^AttachmentId=/i.test(sAttachmentId)) {
+      sKeyPredicate = sAttachmentId;
+  } else if (/^guid'/i.test(sAttachmentId)) {
+      sKeyPredicate = "AttachmentId=" + sAttachmentId;
+  } else {
+      sKeyPredicate = "AttachmentId=guid'" + sEscapedId + "'";
+  }
+
+  return this._resolveUrl(sServiceUrl, "YC_ASIM_ATTACH(" + sKeyPredicate + ",IsActiveEntity=true)");
+},
+
+_buildFileContentUploadUrl: function(sEntityUrl) {
+  if (!sEntityUrl) {
+      return null;
+  }
+
+  var sNormalizedEntityUrl = sEntityUrl.replace(/\/$/, "");
+
+  if (/\/FileContent$/i.test(sNormalizedEntityUrl)) {
+      return sNormalizedEntityUrl;
+  }
+
+  return sNormalizedEntityUrl + "/FileContent";
+},
+
+_buildFileContentDownloadUrl: function(sEntityUrl) {
+  return this._buildFileContentUploadUrl(sEntityUrl);
+},
+
+_ensureAbsoluteUrl: function(sUrl, sServiceUrl) {
+  if (!sUrl) {
+      return sUrl;
+  }
+
+  if (/^https?:/i.test(sUrl)) {
+      return sUrl;
+  }
+
+  var sBase = sServiceUrl && /^https?:/i.test(sServiceUrl) ? sServiceUrl : window.location.origin;
+
+  try {
+      return new URL(sUrl, sBase).toString();
+  } catch (e) {
+      try {
+          return new URL(sUrl, window.location.origin).toString();
+      } catch (err) {
+          return sUrl;
+      }
+  }
+},
+
+_downloadFile: async function(sUrl, sFileName, sMimeType) {
+  if (!sUrl) {
+      throw new Error("Missing download URL");
+  }
+
+  var sAbsoluteUrl = this._ensureAbsoluteUrl(sUrl, null);
+
+  var sSafeName = (sFileName && String(sFileName).trim()) || "download.bin";
+  sSafeName = sSafeName.replace(/[\\\/:*?"<>|]/g, "_");
+
+  var oBlob;
+  if (typeof fetch === "function") {
+      var oResponse = await fetch(sAbsoluteUrl, {
+          method: "GET",
+          credentials: "include",
+          headers: {
+              "Accept": sMimeType || "*/*"
+          }
+      });
+
+      if (!oResponse.ok) {
+          throw new Error("HTTP " + oResponse.status + " " + oResponse.statusText);
+      }
+
+      oBlob = await oResponse.blob();
+  } else {
+      oBlob = await new Promise(function(resolve, reject) {
+          jQuery.ajax({
+              url: sAbsoluteUrl,
+              method: "GET",
+              xhrFields: { responseType: "blob" },
+              success: function(data) {
+                  resolve(data);
+              },
+              error: function(xhr, textStatus, errorThrown) {
+                  reject(new Error("HTTP " + xhr.status + " " + (errorThrown || textStatus)));
+              }
+          });
+      });
+  }
+
+  var sObjectUrl = URL.createObjectURL(oBlob);
+  var oLink = document.createElement("a");
+
+  oLink.href = sObjectUrl;
+  oLink.download = sSafeName;
+
+  document.body.appendChild(oLink);
+  oLink.click();
+  document.body.removeChild(oLink);
+
+  URL.revokeObjectURL(sObjectUrl);
+},
+
+_getExtensionFromMime: function(sMimeType) {
+  if (!sMimeType) {
+      return "";
+  }
+
+  var oMap = {
+      "application/pdf": "pdf",
+      "application/msword": "doc",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+      "application/vnd.ms-excel": "xls",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+      "application/vnd.ms-powerpoint": "ppt",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+      "application/zip": "zip",
+      "application/json": "json",
+      "application/xml": "xml",
+      "application/vnd.oasis.opendocument.text": "odt",
+      "application/vnd.oasis.opendocument.spreadsheet": "ods",
+      "application/vnd.oasis.opendocument.presentation": "odp",
+      "text/plain": "txt",
+      "text/csv": "csv",
+      "text/html": "html",
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/gif": "gif",
+      "image/bmp": "bmp",
+      "image/svg+xml": "svg",
+      "audio/mpeg": "mp3",
+      "video/mp4": "mp4"
+  };
+
+  return oMap[sMimeType.toLowerCase()] || "";
+},
+sap.ui.define(
   [
     "asim/controller/BaseController",
     "sap/ui/model/odata/v2/ODataModel",
@@ -5115,9 +5554,7 @@
   
       oDataSample = {};
       oDataSample.Itmno = "";
-      oDataSample.Zebeln = "4500001234";
-      oDataSample.Zebelp = "10";
-      oDataSample.Matnr = "5";
+      oDataSample.Matnr = "301087";
       oDataSample.Reqmg = "100";
       oDataSample.Reqms = "EA";
       oDataSample.Reqnr = "500";
@@ -5131,9 +5568,7 @@
 
       oDataSample = {};
       oDataSample.Itmno = "";
-      oDataSample.Zebeln = "4500001235";
-      oDataSample.Zebelp = "10";
-      oDataSample.Matnr = "4";
+      oDataSample.Matnr = "301087";
       oDataSample.Reqmg = "10";
       oDataSample.Reqms = "EA";
       oDataSample.Reqnr = "200";
@@ -5524,89 +5959,94 @@ onAfterItemRemoved: function(oEvent) {
   sap.m.MessageToast.show("파일이 제거되었습니다: " + oItem.getFileName());
 },
 
+onCloseAttachmentDialog: function() {
+  if (!this._attachmentDialog) {
+      return;
+  }
+
+  var oTable = sap.ui.core.Fragment.byId(this.getView().getId(), "attachmentTable");
+  if (oTable) {
+      oTable.removeSelections(true);
+  }
+
+  if (this._attachmentModel) {
+      this._attachmentModel.setProperty("/selectedItems", []);
+      this._attachmentModel.setProperty("/uploading", false);
+      this._attachmentModel.setProperty("/uploadProgress", 0);
+      this._attachmentModel.setProperty("/uploadProgressText", "");
+      this._attachmentModel.setProperty("/uploadDetails", "");
+  }
+
+  this._attachmentDialog.close();
+},
+
+onRefreshAttachments: function() {
+  this._refreshAttachmentList();
+},
+
+onSelectionChange: function(oEvent) {
+  var oTable = oEvent.getSource();
+  var aSelectedItems = oTable.getSelectedItems() || [];
+  var aSelectedData = [];
+
+  aSelectedItems.forEach(function(oSelectedItem) {
+      var oContext = oSelectedItem.getBindingContext("attachment");
+      if (!oContext) {
+          return;
+      }
+      var oObject = oContext.getObject() || {};
+      var sPath = oContext.getPath();
+      var sPreferredName = oObject.FileType || oObject.FileName || oObject.OriginalFileName || "";
+      var sFallbackName = oObject.FileName || oObject.OriginalFileName || sPreferredName;
+
+      aSelectedData.push({
+          path: sPath,
+          AttachmentId: oObject.AttachmentId || oObject.ID || null,
+          FileName: sPreferredName || sFallbackName || "",
+          OriginalFileName: sFallbackName || "",
+          MimeType: oObject.MimeType || oObject.FileType || "application/octet-stream"
+      });
+  });
+
+  this._attachmentModel.setProperty("/selectedItems", aSelectedData);
+},
+
+
 /**
 * 업로드 시작 전 처리 - uploadItemViaUrl 사용
 */
-onBeforeUploadStarts: function(oEvent) {
+onBeforeUploadStarts: async function(oEvent) {
   var oItem = oEvent.getParameter("item");
   var sReqmu = this._attachmentModel.getProperty("/reqmu");
-  var sCategory = sap.ui.core.Fragment.byId(this.getView().getId(), "categorySelect").getSelectedKey();
-  
-  console.log("업로드 시작 - uploadItemViaUrl 방식:", oItem.getFileName());
-  
-  // 기본 업로드 중단하고 uploadItemViaUrl 사용
-  // oEvent.preventDefault();
-  
-  // 업로드 상태 설정
+  var oCategorySelect = sap.ui.core.Fragment.byId(this.getView().getId(), "categorySelect");
+  var sCategory = oCategorySelect ? oCategorySelect.getSelectedKey() : "GEN";
+
+  console.log("업로드 시작 - 첨부파일 ID 생성 및 데이터 업로드:", oItem.getFileName());
+
+  oEvent.preventDefault();
+
   this._attachmentModel.setProperty("/uploading", true);
-  this._attachmentModel.setProperty("/uploadProgressText", "첨부파일 준비 중...");
-  
+  this._attachmentModel.setProperty("/uploadProgress", 0);
+  this._attachmentModel.setProperty("/uploadProgressText", "파일 데이터를 업로드 중입니다...");
+
   try {
-      // 엔티티 생성
-      var sAttachmentId = this._createAttachmentEntitySync(oItem, sReqmu, sCategory);
-      
-      if (sAttachmentId) {
-          // uploadItemViaUrl로 파일 업로드
-          this._uploadViaUrl(oItem, sAttachmentId);
-      } else {
-          throw new Error("엔티티 생성 실패");
+      var oAttachmentRef = this._createAttachmentEntitySync(oItem, sReqmu, sCategory);
+
+      if (!oAttachmentRef || (!oAttachmentRef.attachmentId && !oAttachmentRef.editUrl)) {
+          throw new Error("첨부파일 식별 정보를 생성하지 못했습니다.");
       }
-      
+
+      await this._uploadFileContent(oItem, oAttachmentRef);
+      this._handleAttachmentUploadSuccess(oItem);
   } catch (oError) {
-      console.error("업로드 준비 실패:", oError);
-      sap.m.MessageBox.error("파일 업로드 준비 실패: " + oError.message);
-      this._attachmentModel.setProperty("/uploading", false);
-      this._attachmentModel.setProperty("/uploadProgressText", "");
+      console.error("파일 업로드 처리 실패:", oError);
+      this._handleAttachmentUploadError(oItem, oError);
   }
 },
 
 /**
 * uploadItemViaUrl을 사용한 파일 업로드
 */
-_uploadViaUrl: function(oItem, sAttachmentId) {
-  var oUploadSetwithTable = sap.ui.core.Fragment.byId(this.getView().getId(), "uploadSetwithTable");
-  var oAttachmentModel = this._attachmentDialog.getModel("attachment");
-  var sServiceUrl = oAttachmentModel.sServiceUrl || oAttachmentModel.getServiceUrl();
-  // IsActiveEntity=true 포함한 파일 업로드 URL 생성
-  var sUploadUrl = sServiceUrl + "YC_ASIM_ATTACH('" + sAttachmentId + "',IsActiveEntity=true)/FileContent";
-  
-  console.log("uploadItemViaUrl 실행:", sUploadUrl);
-  
-  // Promise 생성 - 파일 업로드 제어
-  var oUploadPromise = new Promise(function(resolve, reject) {
-      console.log("업로드 Promise 생성");
-      
-      // 즉시 resolve하여 업로드 시작
-      setTimeout(function() {
-          console.log("업로드 시작 신호 전송");
-          resolve();
-      }, 100);
-  });
-  
-  try {
-      // uploadItemViaUrl 호출
-      var oNewItem = oUploadSetwithTable.uploadItemViaUrl(
-          oItem.getFileName(),    // sName: 파일명
-          sUploadUrl,             // sUrl: 업로드 URL
-          oUploadPromise          // oPromise: 업로드 트리거
-      );
-      
-      console.log("uploadItemViaUrl 호출 완료:", oNewItem);
-      
-      // 필요시 추가 헤더 설정
-      if (oNewItem && oNewItem.addHeaderField) {
-          oNewItem.addHeaderField(new sap.ui.core.Item({
-              key: "Accept",
-              text: "application/json"
-          }));
-      }
-      
-  } catch (error) {
-      console.error("uploadItemViaUrl 실행 오류:", error);
-      sap.m.MessageBox.error("파일 업로드 시작 실패: " + error.message);
-      this._attachmentModel.setProperty("/uploading", false);
-  }
-},
 
 /**
 * 첨부파일 엔티티 생성
