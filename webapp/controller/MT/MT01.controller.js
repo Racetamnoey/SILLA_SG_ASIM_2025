@@ -456,6 +456,7 @@ sap.ui.define([
 
             const aHeaderRow = aRows[HEADER_ROW_INDEX] || [];
             const aLabelRow = aRows[LABEL_ROW_INDEX] || [];
+            const oLabelsByColumnKey = {};
 
             const aEffectiveHeaders = aHeaderRow.map(function (sCell, iIndex) {
                 const sKey = (sCell || "").toString().trim();
@@ -492,15 +493,24 @@ sap.ui.define([
             aColumnMappings.forEach(function (oColumn) {
                 const sLabelRaw = (aLabelRow[oColumn.index] || "").toString().trim();
                 const bRequired = /\*+$/.test(sLabelRaw);
-                const sCleanLabel = sLabelRaw.replace(/\*+$/, "").trim() || oColumn.key;
+                const sCleanLabel = sLabelRaw.replace(/\*+$/, "").trim();
+                const sColumnLabel = sCleanLabel || oColumn.key;
+                oColumn.label = sColumnLabel;
+                oColumn.required = bRequired;
+                if (oColumn.property && oColumn.property.name) {
+                    oColumn.propertyName = oColumn.property.name;
+                }
+                if (oColumn.key) {
+                    oLabelsByColumnKey[oColumn.key] = sColumnLabel;
+                }
 
                 if (oColumn.scope === "header" && oColumn.property) {
-                    oLabels[oColumn.property.name] = sCleanLabel;
+                    oLabels[oColumn.property.name] = sColumnLabel;
                     if (bRequired) {
                         aRequiredHeader.push(oColumn.property.name);
                     }
                 } else if (oColumn.scope === "item" && oColumn.property) {
-                    oLabels[oColumn.property.name] = sCleanLabel;
+                    oLabels[oColumn.property.name] = sColumnLabel;
                     if (bRequired) {
                         aRequiredItem.push(oColumn.property.name);
                     }
@@ -553,18 +563,134 @@ sap.ui.define([
                 aPreviewRows.push(oOriginal);
             }, this);
 
+            let aMissingRequired = [];
+            if (aRequiredHeader.length || aRequiredItem.length) {
+                const fnHasValue = function (vValue) {
+                    if (vValue === undefined || vValue === null) {
+                        return false;
+                    }
+                    if (typeof vValue === "string") {
+                        return vValue.trim() !== "";
+                    }
+                    if (vValue instanceof Date) {
+                        return !isNaN(vValue.getTime());
+                    }
+                    return true;
+                };
+
+                const fnBuildGroupDescriptor = function (oGroup) {
+                    const oHeader = (oGroup && oGroup.header) || {};
+                    const aSourceRows = Array.isArray(oGroup && oGroup.sourceRows) ? oGroup.sourceRows : [];
+                    const iRowNumber = aSourceRows.length ? DATA_START_ROW_INDEX + (aSourceRows[0].index || 0) + 1 : null;
+                    const aSummary = [];
+                    Object.keys(oHeader).forEach(function (sProp) {
+                        if (aSummary.length >= 2) {
+                            return;
+                        }
+                        const vValue = oHeader[sProp];
+                        if (!fnHasValue(vValue)) {
+                            return;
+                        }
+                        const sLabel = oLabels[sProp] || sProp;
+                        aSummary.push(sLabel + ": " + normalizeStringValue(vValue));
+                    });
+                    let sBase = sSheetName || oDefinition.key || "Sheet";
+                    if (iRowNumber !== null) {
+                        sBase += " " + iRowNumber + "행";
+                    }
+                    if (aSummary.length) {
+                        sBase += " (" + aSummary.join(", ") + ")";
+                    }
+                    return sBase;
+                };
+
+                const fnBuildRowDescriptor = function (oRow, oGroup) {
+                    const oOriginal = (oRow && oRow.original) || {};
+                    const iRowIndex = oRow && typeof oRow.index === "number" ? oRow.index : 0;
+                    const iRowNumber = DATA_START_ROW_INDEX + iRowIndex + 1;
+                    let sBase = (sSheetName || oDefinition.key || "Sheet") + " " + iRowNumber + "행";
+                    const aSummary = [];
+                    Object.keys(oOriginal).forEach(function (sKey) {
+                        if (aSummary.length >= 2) {
+                            return;
+                        }
+                        const vValue = oOriginal[sKey];
+                        if (!fnHasValue(vValue)) {
+                            return;
+                        }
+                        const sLabel = oLabelsByColumnKey[sKey] || sKey;
+                        aSummary.push(sLabel + ": " + normalizeStringValue(vValue));
+                    });
+                    if (aSummary.length) {
+                        sBase += " (" + aSummary.join(", ") + ")";
+                    } else if (oGroup) {
+                        const sGroupDescriptor = fnBuildGroupDescriptor(oGroup);
+                        if (sGroupDescriptor && sGroupDescriptor !== sBase) {
+                            sBase += " - " + sGroupDescriptor;
+                        }
+                    }
+                    return sBase;
+                };
+
+                const aGroupsForValidation = this._preparePayloadGroups(oDefinition.key, aNormalizedRows) || [];
+                aMissingRequired = [];
+
+                aGroupsForValidation.forEach(function (oGroup) {
+                    if (aRequiredHeader.length) {
+                        const aMissingHeaderFields = [];
+                        aRequiredHeader.forEach(function (sField) {
+                            const vHeaderValue = oGroup && oGroup.header ? oGroup.header[sField] : undefined;
+                            if (!fnHasValue(vHeaderValue)) {
+                                aMissingHeaderFields.push(oLabels[sField] || sField);
+                            }
+                        });
+                        if (aMissingHeaderFields.length) {
+                            aMissingRequired.push({
+                                type: "header",
+                                descriptor: fnBuildGroupDescriptor(oGroup),
+                                fields: aMissingHeaderFields
+                            });
+                        }
+                    }
+
+                    if (aRequiredItem.length) {
+                        (oGroup.sourceRows || []).forEach(function (oRow) {
+                            const aMissingItemFields = [];
+                            aRequiredItem.forEach(function (sField) {
+                                const vItemValue = oRow && oRow.item ? oRow.item[sField] : undefined;
+                                if (!fnHasValue(vItemValue)) {
+                                    aMissingItemFields.push(oLabels[sField] || sField);
+                                }
+                            });
+                            if (aMissingItemFields.length) {
+                                aMissingRequired.push({
+                                    type: "item",
+                                    descriptor: fnBuildRowDescriptor(oRow, oGroup),
+                                    rowNumber: DATA_START_ROW_INDEX + (oRow && typeof oRow.index === "number" ? oRow.index : 0) + 1,
+                                    fields: aMissingItemFields
+                                });
+                            }
+                        });
+                    }
+                });
+            }
+
             return {
                 docKey: oDefinition.key,
                 sheetFound: true,
                 sheetName: sSheetName,
                 previewHeaders: aColumnMappings.map(function (oColumn) {
-                    return oColumn.key;
+                    return {
+                        key: oColumn.key,
+                        label: oColumn.label || oColumn.key
+                    };
                 }),
                 previewRows: aPreviewRows,
                 normalizedRows: aNormalizedRows,
                 requiredHeader: aRequiredHeader,
                 requiredItem: aRequiredItem,
                 labels: oLabels,
+                missingRequired: aMissingRequired,
                 rowCount: aNormalizedRows.length
             };
         },
@@ -720,6 +846,7 @@ sap.ui.define([
 
             let bAnyAvailable = false;
             let sPreviewKey = null;
+            const aValidationActivities = [];
 
             Object.keys(this._documentConfigs || {}).forEach(function (sDocKey) {
                 const oDefinition = this._documentConfigs[sDocKey];
@@ -738,25 +865,66 @@ sap.ui.define([
                         labels: oParsed.labels || {},
                         previewHeaders: oParsed.previewHeaders || [],
                         previewRows: oParsed.previewRows || [],
-                        sheetName: sSheetName
+                        sheetName: sSheetName,
+                        missingRequired: oParsed.missingRequired || []
                     };
                     const sDocLabel = this._getDocumentLabel(sDocKey);
                     const sSheetLabel = sSheetName || sDocLabel;
                     const bHasData = oParsed.rowCount > 0;
                     const sDetailReady = sSheetLabel + " (" + oParsed.rowCount + "건)";
                     const sDetailEmpty = sSheetLabel + " 데이터가 없습니다.";
+                    const iMissingRequired = Array.isArray(oParsed.missingRequired) ? oParsed.missingRequired.length : 0;
+                    const bHasMissingRequired = iMissingRequired > 0;
+                    const bDocumentReady = bHasData && !bHasMissingRequired;
+
+                    let sStatusKey = bHasData ? "ready" : "empty";
+                    let sStatusState = bHasData ? "Information" : "Warning";
+                    let sStatusText = bHasData ? this._oBundle.getText("mt01StepReady") : this._oBundle.getText("mt01StepPending");
+                    let sDetailText = bHasData ? sDetailReady : sDetailEmpty;
+                    let bActionEnabled = bDocumentReady;
+
+                    if (bHasMissingRequired) {
+                        sStatusKey = "invalid";
+                        sStatusState = "Error";
+                        sStatusText = this._oBundle.getText("mt01MissingRequiredStatus");
+                        sDetailText = this._oBundle.getText("mt01MissingRequiredDetail", [iMissingRequired]);
+                        const oFirstIssue = oParsed.missingRequired && oParsed.missingRequired[0];
+                        if (oFirstIssue && oFirstIssue.descriptor) {
+                            const sFields = Array.isArray(oFirstIssue.fields) ? oFirstIssue.fields.join(", ") : "";
+                            const sIssueSummary = sFields ? oFirstIssue.descriptor + " - " + sFields : oFirstIssue.descriptor;
+                            sDetailText += " (" + sIssueSummary + ")";
+                        }
+                        bActionEnabled = false;
+                    }
 
                     this._applyDocumentStatus(sDocKey, {
                         sheetFound: true,
                         sheetName: sSheetName,
                         rowCount: oParsed.rowCount,
                         available: bHasData,
-                        statusKey: bHasData ? "ready" : "empty",
-                        statusState: bHasData ? "Information" : "Warning",
-                        statusText: bHasData ? this._oBundle.getText("mt01StepReady") : this._oBundle.getText("mt01StepPending"),
-                        detailText: bHasData ? sDetailReady : sDetailEmpty,
-                        buttonEnabled: bHasData
+                        hasMissingRequired: bHasMissingRequired,
+                        statusKey: sStatusKey,
+                        statusState: sStatusState,
+                        statusText: sStatusText,
+                        detailText: sDetailText,
+                        buttonEnabled: bActionEnabled
                     });
+
+                    if (bHasMissingRequired) {
+                        (oParsed.missingRequired || []).forEach(function (oIssue) {
+                            const sIssueTypeText = oIssue && oIssue.type === "header"
+                                ? this._oBundle.getText("mt01MissingHeaderTitle")
+                                : this._oBundle.getText("mt01MissingItemTitle");
+                            const sFields = Array.isArray(oIssue && oIssue.fields) ? oIssue.fields.join(", ") : "";
+                            const sDescriptor = oIssue && oIssue.descriptor ? oIssue.descriptor : sSheetLabel;
+                            aValidationActivities.push({
+                                title: sDocLabel + " - " + sIssueTypeText,
+                                description: sDescriptor,
+                                status: sFields,
+                                state: "Error"
+                            });
+                        }, this);
+                    }
 
                     if (oParsed.rowCount > 0) {
                         bAnyAvailable = true;
@@ -774,13 +942,15 @@ sap.ui.define([
                         labels: {},
                         previewHeaders: [],
                         previewRows: [],
-                        sheetName: ""
+                        sheetName: "",
+                        missingRequired: []
                     };
                     this._applyDocumentStatus(sDocKey, {
                         sheetFound: bSheetFound,
                         sheetName: sSheetName,
                         rowCount: 0,
                         available: false,
+                        hasMissingRequired: false,
                         statusKey: bSheetFound ? "empty" : "missing",
                         statusState: bSheetFound ? "Warning" : "None",
                         statusText: bSheetFound
@@ -798,15 +968,24 @@ sap.ui.define([
             this._applyPreviewDoc(sFinalPreviewKey);
 
             oModel.setProperty("/upload/rowCount", oResult.totalRows || 0);
-            oModel.setProperty("/upload/isReady", bAnyAvailable);
-            oModel.setProperty("/upload/statusState", bAnyAvailable ? "Success" : "Warning");
-            oModel.setProperty("/upload/statusText", bAnyAvailable
-                ? this._buildUploadSummary()
-                : "생성 가능한 문서가 없습니다.");
-            oModel.setProperty("/activity", []);
+            const bHasValidationIssues = aValidationActivities.length > 0;
+            const bReadyForCreation = bAnyAvailable && !bHasValidationIssues;
+            oModel.setProperty("/upload/isReady", bReadyForCreation);
+            if (bHasValidationIssues) {
+                oModel.setProperty("/upload/statusState", "Warning");
+                oModel.setProperty("/upload/statusText", this._oBundle.getText("mt01MissingRequiredSummary", [aValidationActivities.length]));
+            } else {
+                oModel.setProperty("/upload/statusState", bReadyForCreation ? "Success" : "Warning");
+                oModel.setProperty("/upload/statusText", bReadyForCreation
+                    ? this._buildUploadSummary()
+                    : "생성 가능한 문서가 없습니다.");
+            }
+            oModel.setProperty("/activity", aValidationActivities);
             this._resetProgressState();
 
-            if (bAnyAvailable) {
+            if (bHasValidationIssues) {
+                MessageBox.warning(this._oBundle.getText("mt01MissingRequiredWarning"));
+            } else if (bAnyAvailable) {
                 MessageToast.show("엑셀 데이터가 준비되었습니다.", {
                     duration: 2000
                 });
@@ -878,7 +1057,7 @@ sap.ui.define([
             const aSummaries = [];
             Object.keys(oDocuments).forEach(function (sDocKey) {
                 const oDoc = oDocuments[sDocKey];
-                if (oDoc && oDoc.available) {
+                if (oDoc && oDoc.available && !oDoc.hasMissingRequired) {
                     const sName = this._getDocumentLabel(sDocKey);
                     aSummaries.push(sName + " (" + oDoc.rowCount + "건)");
                 }
@@ -1511,9 +1690,16 @@ sap.ui.define([
             const oTable = this._oTable;
             const that = this;
 
-            aColumns.forEach(function (sHeaderKey) {
+            aColumns.forEach(function (vHeader) {
+                const oHeader = typeof vHeader === "string" ? { key: vHeader, label: vHeader } : (vHeader || {});
+                const vKey = oHeader && oHeader.key;
+                if (vKey === undefined || vKey === null || vKey === "") {
+                    return;
+                }
+                const sHeaderKey = String(vKey);
+                const sHeaderLabel = oHeader.label || sHeaderKey;
                 const oColumn = new TableColumn({
-                    label: new Label({ text: sHeaderKey }),
+                    label: new Label({ text: sHeaderLabel }),
                     template: new Text({
                         text: "{mtView>" + that._escapeBindingPath(sHeaderKey) + "}"
                     })
@@ -1539,7 +1725,25 @@ sap.ui.define([
                 return;
             }
 
-            const aHeaders = oRuntime.previewHeaders || [];
+            const oLabelsByField = oRuntime.labels || {};
+            const aHeaderDescriptors = (oRuntime.previewHeaders || []).map(function (vHeader) {
+                if (typeof vHeader === "string") {
+                    return {
+                        key: vHeader,
+                        label: oLabelsByField[vHeader] || vHeader
+                    };
+                }
+                if (!vHeader || vHeader.key === undefined || vHeader.key === null || vHeader.key === "") {
+                    return null;
+                }
+                const sKey = String(vHeader.key);
+                return {
+                    key: sKey,
+                    label: vHeader.label || oLabelsByField[sKey] || sKey
+                };
+            }).filter(function (oHeader) {
+                return !!oHeader;
+            });
             const aGroups = this._preparePayloadGroups(sDocKey, oRuntime.normalizedRows || []);
             const sDocName = this._getDocumentLabel(sDocKey);
 
@@ -1548,12 +1752,6 @@ sap.ui.define([
                 MessageBox.warning(this._oBundle.getText("mt01PreviewWindowBlocked"));
                 return;
             }
-
-            const oLabelsByField = oRuntime.labels || {};
-            const oLabelsByOriginalKey = {};
-            aHeaders.forEach(function (sKey) {
-                oLabelsByOriginalKey[sKey] = oLabelsByField[sKey] || sKey;
-            });
 
             const sBaseTitle = this._oBundle.getText("mt01PreviewWindowTitle");
             const sTitle = sBaseTitle + " - " + sDocName;
@@ -1569,14 +1767,14 @@ sap.ui.define([
 
                 const sHeaderTableHtml = sSummaryRows ? "<table class='mt-header-table'>" + sSummaryRows + "</table>" : "";
 
-                const sItemsHeaderHtml = aHeaders.map(function (sKey) {
-                    return "<th>" + this._escapeHtml(oLabelsByOriginalKey[sKey] || sKey) + "</th>";
+                const sItemsHeaderHtml = aHeaderDescriptors.map(function (oHeader) {
+                    return "<th>" + this._escapeHtml(oHeader.label || oHeader.key) + "</th>";
                 }, this).join("");
 
                 const sItemsBodyHtml = (oGroup.sourceRows || []).map(function (oRowData) {
                     const oOriginal = (oRowData && oRowData.original) || {};
-                    const sCells = aHeaders.map(function (sKey) {
-                        const vValue = oOriginal[sKey];
+                    const sCells = aHeaderDescriptors.map(function (oHeader) {
+                        const vValue = oOriginal[oHeader.key];
                         return "<td>" + this._escapeHtml(vValue === undefined ? "" : vValue) + "</td>";
                     }, this).join("");
                     return "<tr>" + sCells + "</tr>";
