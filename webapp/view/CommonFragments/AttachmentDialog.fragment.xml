@@ -31,7 +31,7 @@
                     selectionChange="onSelectionChange"
                     growing="true"
                     growingThreshold="20"
-                    items="{
+                      items="{
                         path: 'attachment>/YC_ASIM_ATTACH',
                         filters: [{path: 'ReqManageNo', operator: 'EQ', value1: '{attachmentState>/reqmu}'}],
                         parameters: {
@@ -44,7 +44,7 @@
                     <headerToolbar>
                         <OverflowToolbar>
                             <Title 
-                                text="{i18n>AttachmentFiles} ({= ${attachment>/YC_ASIM_ATTACH}.length})" 
+                                text="{= ${i18n>AttachmentFiles} + ' (' + ${attachmentState>/itemCount} + ')'}" 
                                 level="H2"/>
                             <ToolbarSpacer/>
                             
@@ -149,16 +149,6 @@
                                 <Label text="{i18n>카테고리}"/>
                             </header>
                         </Column>
-                        <Column id="fileTypeCol">
-                            <header>
-                                <Label text="{i18n>파일유형}"/>
-                            </header>
-                        </Column>
-                        <Column id="uploadDateCol">
-                            <header>
-                                <Label text="{i18n>UploadDate}"/>
-                            </header>
-                        </Column>
                         <Column id="uploadedByCol">
                             <header>
                                 <Label text="{i18n>UploadedBy}"/>
@@ -171,14 +161,6 @@
                             <cells>
                                 <Text text="{attachment>FileType}"/>
                                 <Text text="{attachment>AttachmentCategory}"/>
-                                <Text text="{= ${attachment>FileType} || ${attachment>MimeType} || '' }"/>
-                                <Text text="{
-                                    path: 'attachment>CreatedAt',
-                                    type: 'sap.ui.model.type.Date',
-                                    formatOptions: {
-                                        pattern: 'yyyy-MM-dd'
-                                    }
-                                }"/>
                                 <Text text="{= ${attachment>UploadedBy} || ${attachment>CreatedBy} || '' }"/>
                             </cells>
                         </ColumnListItem>
