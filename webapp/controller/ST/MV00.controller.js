@@ -71,6 +71,7 @@
         groupingSeparator: ",", // 천 단위 구분자
         decimalSeparator: "." // 소수점 구분자
     });
+    const HEADER_CREATE_GROUP_ID = "mv00HeaderCreateGroup";
 
     return BaseController.extend("asim.controller.ST.MV00", {
       oContext: null,
@@ -83,6 +84,181 @@
         this._ofcMode = 'serial';        // 기본: 직렬 처리
         this._ofcDelayMs = 10000;        // 'serial+delay'일 때 대기(ms)
         this._ofcQueue = Promise.resolve(); // 직렬 큐 체인
+        this._headerCreateGroupId = HEADER_CREATE_GROUP_ID;
+        this._headerDeferredBackup = null;
+      },
+      
+      _ensureHeaderDeferredGroup: function (oModel) {
+        if (!oModel || typeof oModel.setDeferredGroups !== "function") {
+          return;
+        }
+        if (!this._headerDeferredBackup) {
+          if (Array.isArray(oModel.aDeferredGroups)) {
+            this._headerDeferredBackup = oModel.aDeferredGroups.slice();
+          } else if (oModel.mDeferredGroups) {
+            this._headerDeferredBackup = Object.keys(oModel.mDeferredGroups);
+          } else {
+            this._headerDeferredBackup = [];
+          }
+        }
+        var aDeferredGroups = Array.isArray(oModel.aDeferredGroups) ? oModel.aDeferredGroups.slice() : [];
+        if (!aDeferredGroups.length && oModel.mDeferredGroups) {
+          aDeferredGroups = Object.keys(oModel.mDeferredGroups);
+        }
+        if (aDeferredGroups.indexOf(this._headerCreateGroupId) === -1) {
+          aDeferredGroups.push(this._headerCreateGroupId);
+          oModel.setDeferredGroups(aDeferredGroups);
+        }
+      },
+
+      _restoreHeaderDeferredGroup: function (oModel) {
+        if (!oModel || typeof oModel.setDeferredGroups !== "function") {
+          return;
+        }
+        if (this._headerDeferredBackup) {
+          oModel.setDeferredGroups(this._headerDeferredBackup);
+          this._headerDeferredBackup = null;
+        } else if (Array.isArray(oModel.aDeferredGroups)) {
+          var aDeferredGroups = oModel.aDeferredGroups.slice();
+          var iIndex = aDeferredGroups.indexOf(this._headerCreateGroupId);
+          if (iIndex !== -1) {
+            aDeferredGroups.splice(iIndex, 1);
+            oModel.setDeferredGroups(aDeferredGroups);
+          }
+        }
+      },
+
+      _hasPendingItemSelection: function () {
+        if (!Array.isArray(sStList) || !sStList.length) {
+          return false;
+        }
+        return sStList.some(function (sId) {
+          var oSmartTable = sap.ui.getCore().byId(sId + "--smartTable_edit");
+          if (!oSmartTable || typeof oSmartTable.getTable !== "function") {
+            return false;
+          }
+          var oTable = oSmartTable.getTable();
+          return !!(oTable && typeof oTable.getSelectedIndices === "function" && oTable.getSelectedIndices().length);
+        });
+      },
+
+      _afterHeaderSubmit: function (oReturn, bNoPendingChanges) {
+        var oModel = this.getView().getModel();
+        if (oModel) {
+          this._restoreHeaderDeferredGroup(oModel);
+        }
+
+        if (sEditMode === "update") {
+          sCreateUuid = sUuid;
+        } else {
+          var sNewUuid = null;
+          if (
+            oReturn &&
+            oReturn.__batchResponses &&
+            oReturn.__batchResponses[0] &&
+            oReturn.__batchResponses[0].__changeResponses &&
+            oReturn.__batchResponses[0].__changeResponses[0] &&
+            oReturn.__batchResponses[0].__changeResponses[0].data
+          ) {
+            sNewUuid = oReturn.__batchResponses[0].__changeResponses[0].data.Uuid;
+          } else {
+            var oContext = this.getView().getBindingContext();
+            if (oContext) {
+              var oObject = oContext.getObject();
+              if (oObject && oObject.Uuid) {
+                sNewUuid = oObject.Uuid;
+              }
+            }
+          }
+          if (sNewUuid) {
+            sCreateUuid = sNewUuid;
+            sUuid = sNewUuid;
+          }
+          var oEditButton = this.byId("oEditButton");
+          var oDeleteButton = this.byId("oDeleteButton");
+          if (oEditButton) {
+            oEditButton.setVisible(true);
+          }
+          if (oDeleteButton) {
+            oDeleteButton.setVisible(true);
+          }
+        }
+
+        this.getOwnerComponent().getModel(sBindModel_hDs).refresh();
+        this.onItemRowSave();
+
+        if (sEditMode === "update" && this.aItemsToDelete && this.aItemsToDelete.length > 0) {
+          this.onConfirmDelete();
+        }
+
+        if (bNoPendingChanges && !this._hasPendingItemSelection() && this.getView().getBusy()) {
+          this.getView().setBusy(false);
+        }
+      },
+
+      _captureHeaderInputValues: function () {
+        var oView = this.getView();
+        if (!oView) {
+          return null;
+        }
+        var oHeaderContext = oView.getBindingContext();
+        if (!oHeaderContext) {
+          return null;
+        }
+        var sHeaderPath = oHeaderContext.getPath();
+        var oSnapshot = {};
+        var aSmartFields = oView.findAggregatedObjects(true, function (oControl) {
+          return oControl instanceof sap.ui.comp.smartfield.SmartField;
+        });
+
+        aSmartFields.forEach(function (oSmartField) {
+          if (typeof oSmartField.getBindingContext !== "function") {
+            return;
+          }
+          var oContext = oSmartField.getBindingContext();
+          if (!oContext || oContext.getPath() !== sHeaderPath) {
+            return;
+          }
+          var oBindingInfo = oSmartField.getBindingInfo && oSmartField.getBindingInfo("value");
+          if (!oBindingInfo || !oBindingInfo.binding || typeof oBindingInfo.binding.getPath !== "function") {
+            return;
+          }
+          var sPropertyPath = oBindingInfo.binding.getPath();
+          if (!sPropertyPath) {
+            return;
+          }
+          var vValue = oContext.getProperty(sPropertyPath);
+          if (vValue !== undefined) {
+            oSnapshot[sPropertyPath] = vValue;
+          }
+        });
+
+        return Object.keys(oSnapshot).length ? oSnapshot : null;
+      },
+
+      _restoreHeaderInputValues: function (oSnapshot) {
+        if (!oSnapshot) {
+          return;
+        }
+        var oView = this.getView();
+        if (!oView) {
+          return;
+        }
+        var oContext = oView.getBindingContext();
+        var oModel = oView.getModel();
+        if (!oContext || !oModel) {
+          return;
+        }
+        var sContextPath = oContext.getPath();
+        Object.keys(oSnapshot).forEach(function (sPropertyPath) {
+          var vValue = oSnapshot[sPropertyPath];
+          if (vValue !== undefined) {
+            oModel.setProperty(sContextPath + "/" + sPropertyPath, vValue);
+          }
+        });
+        if (typeof oModel.checkUpdate === "function") {
+          oModel.checkUpdate(true);
+        }
       },
 
       // onTextFieldInit: function(oEvent) {
@@ -1038,27 +1214,30 @@
         //self._bindElement();
       },
       
-        _bindElement: async function () {
+        _bindElement: async function (oRestoreSnapshot) {
           var self = this;
           var oView = self.getView();
           var oModel = oView.getModel();
           var isEditable = sEditMode === "create";
 
-          if (isEditable) {
-            oModel.resetChanges();
-            oView.unbindElement();
-            self.oContext = oModel.createEntry(sBindModel_hEn, {
-              properties: sPathList,
-              success: function (e) {
-                console.log("Entry created successfully",e);
-              },
-              error: function (e) {
-                console.log("Error creating entry");
-              },
-            });
-            oView.setBindingContext(self.oContext);
-            oView.setBusy(false);
-          } else {
+        if (isEditable) {
+          oModel.resetChanges();
+          oView.unbindElement();
+          self._ensureHeaderDeferredGroup(oModel);
+          self.oContext = oModel.createEntry(sBindModel_hEn, {
+            groupId: self._headerCreateGroupId,
+            changeSetId: self._headerCreateGroupId,
+            properties: sPathList,
+            success: function (e) {
+              console.log("Entry created successfully", e);
+            },
+            error: function (e) {
+              console.log("Error creating entry");
+            },
+          });
+          oView.setBindingContext(self.oContext);
+          oView.setBusy(false);
+        } else {
             oModel.resetChanges();
             oView.unbindElement();
             oView.bindElement({
@@ -1077,6 +1256,9 @@
           await self.waitForBindingContext(self.getView()).then((oBindingContext) => {
             _bindingContext = oBindingContext;
           });
+          if (oRestoreSnapshot) {
+            self._restoreHeaderInputValues(oRestoreSnapshot);
+          }
           await self.setDetailTitle();
         },
 
@@ -2378,6 +2560,7 @@
           var oChangedEntity = oModel.mChangedEntities[oObject];
 
           if (!oChangedEntity) {
+            self._afterHeaderSubmit(null, true);
             return;
           }
 
@@ -2395,32 +2578,20 @@
             oChangedEntity.Reqno = '';
             oChangedEntity.Reqmu = '';
           } 
-         
+ 
         }
 
         console.log(oModel)
+        if (!oModel.hasPendingChanges()) {
+          self._afterHeaderSubmit(null, true);
+          return;
+        }
         oModel.submitChanges({
           success: function (oReturn) {
-            if(sEditMode === "update"){
-              sCreateUuid = sUuid;
-            }else{
-              sCreateUuid = oReturn.__batchResponses[0].__changeResponses[0].data.Uuid;
-              sUuid = sCreateUuid;
-              self.byId("oEditButton").setVisible(true);
-              self.byId("oDeleteButton").setVisible(true);
-              // sEditMode = "update";
-            }
-            self.getOwnerComponent().getModel(sBindModel_hDs).refresh();
-            self.onItemRowSave();
-            // self.toggleEditMode("cancel");
-            //Message.show("Data saved successfully.");
-            if(sEditMode === "update"){
-              if(self.aItemsToDelete.length > 0){
-                self.onConfirmDelete();
-              }
-            }
+            self._afterHeaderSubmit(oReturn, false);
           },
           error: function () {
+            self._restoreHeaderDeferredGroup(oModel);
             MessageBox.show("Error occurred while saving data.");
             self.getView().setBusy(false);
           },
@@ -2446,7 +2617,8 @@
 
         var self = this,
         oView = self.getView(),
-        oModel = oView.getModel("to_Item");
+        oModel = oView.getModel("to_Item"),
+        bHasAnySelection = false;
         
         sStList.forEach(function (sId) {
 
@@ -2462,6 +2634,7 @@
           self.getView().setBusy(true);
 
           if (aSelectedRows.length > 0) {
+            bHasAnySelection = true;
 
             // 변환해야 할 필드들의 목록
             var aFieldsToConvert = ["Lgort","Werks","Reqmg","Reqwr", "Reqnr", "Blmwr", "Zdc1_n", "Zdc2_n"]; // 여기에 필요한 필드 이름을 추가하거나 제거할 수 있습니다.
@@ -2716,10 +2889,13 @@
             }
               
               var oModel = self.getView().getModel();
-              self._getODataDelete(oModel, "/" + sBindModel_hEn + "(guid'" + sCreateUuid + "')");
-              self.getView().setBusy(false);
-              self.toggleEditMode("fail");
-              self._bindElement();
+              var oHeaderSnapshot = self._captureHeaderInputValues();
+              self._getODataDelete(oModel, "/" + sBindModel_hEn + "(guid'" + sCreateUuid + "')")
+                .always(function () {
+                  self.getView().setBusy(false);
+                  self.toggleEditMode("fail");
+                  self._bindElement(oHeaderSnapshot);
+                });
             });
           } else {
             $.when.apply($, aCallUpdateArr).done(function(aReturn){
@@ -2754,6 +2930,10 @@
           var oModel = self.getView().getModel();
       
         });
+
+        if (!bHasAnySelection && self.getView().getBusy()) {
+          self.getView().setBusy(false);
+        }
 
         function extractNumberFromCurrency(currencyString) {
           // 비숫자 문자를 제거하고 결과를 숫자로 변환
