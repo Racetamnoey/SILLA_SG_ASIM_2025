@@ -841,6 +841,15 @@ sap.ui.define([
             }
             const sPropertyName = oPropertyInfo && oPropertyInfo.name ? String(oPropertyInfo.name).toUpperCase() : "";
             const nScale = oPropertyInfo && typeof oPropertyInfo.scale === "number" && oPropertyInfo.scale >= 0 ? oPropertyInfo.scale : null;
+            if (vValue === undefined || vValue === null || vValue === "") {
+                return undefined;
+            }
+            if (sPropertyName === "BBRATE") {
+                if (typeof vValue === "string") {
+                    return vValue.replace(/,/g, "").trim();
+                }
+                return String(vValue);
+            }
             const sSemantics = oPropertyInfo && typeof oPropertyInfo.semantics === "string" ? oPropertyInfo.semantics : "";
             const sUnitSemantics = oPropertyInfo && typeof oPropertyInfo.unitSemantics === "string" ? oPropertyInfo.unitSemantics : "";
             const bCurrencySemantic = [sSemantics, sUnitSemantics].some(function (sValue) {
@@ -848,9 +857,6 @@ sap.ui.define([
             });
             const bHeuristicCurrency = !bCurrencySemantic && typeof sPropertyName === "string" && /NETWR|NETPR|AMT|AMOUNT|PRICE|TOTAL|VALUE|NETAMT|NETVAL|BRUT|GROSS|CONTRACT/.test(sPropertyName);
 
-            if (vValue === undefined || vValue === null || vValue === "") {
-                return undefined;
-            }
             let nValue;
             let bRequiresTwoDecimalRounding = false;
             if (typeof vValue === "number") {
