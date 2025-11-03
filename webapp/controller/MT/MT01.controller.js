@@ -310,6 +310,7 @@ sap.ui.define([
                 if (!oProperty || !oProperty.name) {
                     return;
                 }
+                const sSemantics = typeof oProperty["sap:semantics"] === "string" ? oProperty["sap:semantics"].toLowerCase() : null;
                 const oInfo = {
                     name: oProperty.name,
                     type: oProperty.type || "Edm.String",
@@ -318,12 +319,25 @@ sap.ui.define([
                     scale: parseScale(oProperty.scale),
                     creatable: oProperty["sap:creatable"] !== "false",
                     updatable: oProperty["sap:updatable"] !== "false",
-                    unit: oProperty["sap:unit"] || null
+                    unit: oProperty["sap:unit"] || null,
+                    semantics: sSemantics,
+                    unitSemantics: null
                 };
                 oInfo.readOnly = oInfo.creatable === false || oInfo.updatable === false || oInfo.name === "Uuid";
 
                 mByName[oInfo.name] = oInfo;
                 mByUpper[oInfo.name.toUpperCase()] = oInfo;
+            });
+
+            Object.keys(mByName).forEach(function (sName) {
+                const oInfo = mByName[sName];
+                if (!oInfo.unit) {
+                    return;
+                }
+                const oUnitInfo = mByName[oInfo.unit];
+                if (oUnitInfo && oUnitInfo.semantics) {
+                    oInfo.unitSemantics = oUnitInfo.semantics;
+                }
             });
 
             return {
@@ -682,7 +696,10 @@ sap.ui.define([
                 previewHeaders: aColumnMappings.map(function (oColumn) {
                     return {
                         key: oColumn.key,
-                        label: oColumn.label || oColumn.key
+                        label: oColumn.label || oColumn.key,
+                        scope: oColumn.scope || null,
+                        propertyName: oColumn.property ? oColumn.property.name : null,
+                        propertyType: oColumn.property ? oColumn.property.type : null
                     };
                 }),
                 previewRows: aPreviewRows,
@@ -737,6 +754,13 @@ sap.ui.define([
             }).join(";");
         },
 
+        _isNumericType: function (sType) {
+            if (!sType || typeof sType !== "string") {
+                return false;
+            }
+            return sType.startsWith("Edm.Int") || sType === "Edm.Decimal" || sType === "Edm.Double" || sType === "Edm.Single";
+        },
+
         _convertValue: function (vValue, oPropertyInfo) {
             if (vValue === undefined || vValue === null || vValue === "") {
                 return undefined;
@@ -758,8 +782,8 @@ sap.ui.define([
                 return this._coerceDate(vValue);
             }
 
-            if (sType.startsWith("Edm.Int") || sType === "Edm.Decimal" || sType === "Edm.Double" || sType === "Edm.Single") {
-                return this._coerceNumeric(vValue, oPropertyInfo.scale);
+            if (this._isNumericType(sType)) {
+                return this._coerceNumeric(vValue, oPropertyInfo);
             }
 
             if (vValue instanceof Date) {
@@ -767,6 +791,18 @@ sap.ui.define([
             }
 
             return vValue;
+        },
+
+        _normalizePayloadValue: function (sProperty, vValue, oProperties) {
+            if (!oProperties || !sProperty) {
+                return vValue;
+            }
+            const oPropertyInfo = oProperties[sProperty];
+            if (!oPropertyInfo || !this._isNumericType(oPropertyInfo.type)) {
+                return vValue;
+            }
+            const vNumeric = this._coerceNumeric(vValue, oPropertyInfo);
+            return vNumeric === undefined ? vValue : vNumeric;
         },
 
         _coerceBoolean: function (vValue) {
@@ -789,31 +825,62 @@ sap.ui.define([
             return undefined;
         },
 
-        _coerceNumeric: function (vValue, nScale) {
+        _coerceNumeric: function (vValue, oPropertyInfo) {
+            function hasMoreThanTwoFractionDigits(vInput) {
+                const sInput = typeof vInput === "string" ? vInput : String(vInput);
+                const aParts = sInput.split(".");
+                if (aParts.length < 2) {
+                    return false;
+                }
+                const sFraction = aParts[1].replace(/0+$/, "");
+                return sFraction.length > 2;
+            }
+            function roundToTwoDecimals(nInput) {
+                const nRounded = Math.round((nInput + Number.EPSILON) * 100) / 100;
+                return nRounded.toFixed(2);
+            }
+            const sPropertyName = oPropertyInfo && oPropertyInfo.name ? String(oPropertyInfo.name).toUpperCase() : "";
+            const nScale = oPropertyInfo && typeof oPropertyInfo.scale === "number" && oPropertyInfo.scale >= 0 ? oPropertyInfo.scale : null;
+            const sSemantics = oPropertyInfo && typeof oPropertyInfo.semantics === "string" ? oPropertyInfo.semantics : "";
+            const sUnitSemantics = oPropertyInfo && typeof oPropertyInfo.unitSemantics === "string" ? oPropertyInfo.unitSemantics : "";
+            const bCurrencySemantic = [sSemantics, sUnitSemantics].some(function (sValue) {
+                return typeof sValue === "string" && sValue.indexOf("currency") !== -1;
+            });
+            const bHeuristicCurrency = !bCurrencySemantic && typeof sPropertyName === "string" && /NETWR|NETPR|AMT|AMOUNT|PRICE|TOTAL|VALUE|NETAMT|NETVAL|BRUT|GROSS|CONTRACT/.test(sPropertyName);
+
             if (vValue === undefined || vValue === null || vValue === "") {
                 return undefined;
             }
             let nValue;
+            let bRequiresTwoDecimalRounding = false;
             if (typeof vValue === "number") {
                 nValue = vValue;
+                bRequiresTwoDecimalRounding = hasMoreThanTwoFractionDigits(nValue);
             } else if (typeof vValue === "string") {
                 const sNormalized = vValue.replace(/,/g, "").trim();
                 if (!sNormalized) {
                     return undefined;
                 }
                 nValue = Number(sNormalized);
+                bRequiresTwoDecimalRounding = hasMoreThanTwoFractionDigits(sNormalized);
             } else {
                 nValue = Number(vValue);
+                bRequiresTwoDecimalRounding = hasMoreThanTwoFractionDigits(nValue);
             }
             if (!Number.isFinite(nValue)) {
                 return undefined;
             }
+            bRequiresTwoDecimalRounding = bRequiresTwoDecimalRounding || hasMoreThanTwoFractionDigits(nValue);
+
+            const bForceTwoDecimals = bCurrencySemantic || bHeuristicCurrency;
+            if (bForceTwoDecimals) {
+                return roundToTwoDecimals(nValue);
+            }
+            if (bRequiresTwoDecimalRounding) {
+                return roundToTwoDecimals(nValue);
+            }
             if (typeof nScale === "number" && nScale >= 0) {
                 return nValue.toFixed(nScale);
-            }
-            const nRoundedTwoDigits = Math.round((nValue + Number.EPSILON) * 100) / 100;
-            if (Math.abs(nRoundedTwoDigits - nValue) > 1e-9) {
-                return nRoundedTwoDigits.toFixed(2);
             }
             return String(nValue);
         },
@@ -1353,11 +1420,11 @@ sap.ui.define([
             oRequired.forEach(function (sField) {
                 const vValue = oHeaderSource ? oHeaderSource[sField] : undefined;
                 if (vValue !== undefined && vValue !== null && String(vValue).trim() !== "") {
-                    oPayload[sField] = vValue;
+                    oPayload[sField] = this._normalizePayloadValue(sField, vValue, oProperties);
                 } else {
                     aMissing.push(oLabels[sField] || sField);
                 }
-            });
+            }, this);
 
             Object.keys(oHeaderSource || {}).forEach(function (sProp) {
                 if (oPayload[sProp] !== undefined) {
@@ -1369,9 +1436,9 @@ sap.ui.define([
                 }
                 const vValue = oHeaderSource[sProp];
                 if (vValue !== undefined && vValue !== null && String(vValue).trim() !== "") {
-                    oPayload[sProp] = vValue;
+                    oPayload[sProp] = this._normalizePayloadValue(sProp, vValue, oProperties);
                 }
-            });
+            }, this);
 
             return {
                 payload: oPayload,
@@ -1400,11 +1467,11 @@ sap.ui.define([
                 oRequired.forEach(function (sField) {
                     const vValue = oItemSource ? oItemSource[sField] : undefined;
                     if (vValue !== undefined && vValue !== null && String(vValue).trim() !== "") {
-                        oPayload[sField] = vValue;
+                        oPayload[sField] = this._normalizePayloadValue(sField, vValue, oProperties);
                     } else {
                         aMissing.push(oLabels[sField] || sField);
                     }
-                });
+                }, this);
 
                 Object.keys(oItemSource || {}).forEach(function (sProp) {
                     if (oPayload[sProp] !== undefined) {
@@ -1416,9 +1483,9 @@ sap.ui.define([
                     }
                     const vValue = oItemSource[sProp];
                     if (vValue !== undefined && vValue !== null && String(vValue).trim() !== "") {
-                        oPayload[sProp] = vValue;
+                        oPayload[sProp] = this._normalizePayloadValue(sProp, vValue, oProperties);
                     }
-                });
+                }, this);
 
                 if (aMissing.length) {
                     throw new Error(this._oBundle.getText("mt01MissingItemFields", [aMissing.join(", ")]));
@@ -1437,6 +1504,9 @@ sap.ui.define([
                         oPayload[sProp] = vHeaderValue;
                     }
                 });
+
+                const sItemIndex = String(i).padStart(3, "0");
+                oPayload.ItemIndex = this._normalizePayloadValue("ItemIndex", sItemIndex, oProperties);
 
                 aCreatePayloads.push(oPayload);
             }
@@ -1734,7 +1804,10 @@ sap.ui.define([
                 if (typeof vHeader === "string") {
                     return {
                         key: vHeader,
-                        label: oLabelsByField[vHeader] || vHeader
+                        label: oLabelsByField[vHeader] || vHeader,
+                        scope: null,
+                        propertyName: null,
+                        propertyType: null
                     };
                 }
                 if (!vHeader || vHeader.key === undefined || vHeader.key === null || vHeader.key === "") {
@@ -1743,7 +1816,10 @@ sap.ui.define([
                 const sKey = String(vHeader.key);
                 return {
                     key: sKey,
-                    label: vHeader.label || oLabelsByField[sKey] || sKey
+                    label: vHeader.label || oLabelsByField[sKey] || sKey,
+                    scope: vHeader.scope || null,
+                    propertyName: vHeader.propertyName || null,
+                    propertyType: vHeader.propertyType || null
                 };
             }).filter(function (oHeader) {
                 return !!oHeader;
@@ -1777,9 +1853,27 @@ sap.ui.define([
 
                 const sItemsBodyHtml = (oGroup.sourceRows || []).map(function (oRowData) {
                     const oOriginal = (oRowData && oRowData.original) || {};
+                    const oHeaderValues = (oRowData && oRowData.header) || {};
+                    const oItemValues = (oRowData && oRowData.item) || {};
                     const sCells = aHeaderDescriptors.map(function (oHeader) {
-                        const vValue = oOriginal[oHeader.key];
-                        return "<td>" + this._escapeHtml(vValue === undefined ? "" : vValue) + "</td>";
+                        let vValue;
+                        if (oHeader.propertyName) {
+                            if (oHeader.scope === "header") {
+                                vValue = oHeaderValues[oHeader.propertyName];
+                            } else if (oHeader.scope === "item") {
+                                vValue = oItemValues[oHeader.propertyName];
+                            } else {
+                                vValue = oHeaderValues[oHeader.propertyName];
+                                if (vValue === undefined) {
+                                    vValue = oItemValues[oHeader.propertyName];
+                                }
+                            }
+                        }
+                        if (vValue === undefined) {
+                            vValue = oOriginal[oHeader.key];
+                        }
+                        const sCellText = vValue === undefined || vValue === null ? "" : normalizeStringValue(vValue);
+                        return "<td>" + this._escapeHtml(sCellText) + "</td>";
                     }, this).join("");
                     return "<tr>" + sCells + "</tr>";
                 }, this).join("");
