@@ -106,6 +106,10 @@
                             </Annotation>
                             <PropertyValue Property="Value" Path="Reqmu" />
                         </Record>
+                         <!--회계전표번호 -->
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="BelnrFi" />
+                        </Record>
                         <!--구매문서 -->
                         <Record Type="UI.DataField">
                             <PropertyValue Property="Value" Path="Ebeln" />
