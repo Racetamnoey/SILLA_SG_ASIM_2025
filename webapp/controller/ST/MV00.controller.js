@@ -61,6 +61,7 @@
       oIgItem,
       oExItem,
       oDateFormat = DateFormat.getInstance({pattern: "yyyy-MM-dd"}),
+      oPrintDateFormat = DateFormat.getDateInstance({ pattern: "yyyy.MM.dd" }),
       _bindingContext,
       _i18n,
       _vFlg;
@@ -655,12 +656,13 @@
 
       _buttonControl : async function() {
         var that = this;
-        var _pageControl, _editButton, _deleteButton, _postCancleButton,_reProcessButton, _itemCreate, _itemDelete, _itemDiv, _object, _chkReq, _chkBlc, _chkPgb, _templateBtn, _iFileUploader, _uploadBtn, _uploadSeparator;
+        var _pageControl, _editButton, _deleteButton, _postCancleButton,_reProcessButton, _orderPrintButton, _itemCreate, _itemDelete, _itemDiv, _object, _chkReq, _chkBlc, _chkPgb, _templateBtn, _iFileUploader, _uploadBtn, _uploadSeparator;
         _pageControl = sap.ui.getCore(); 
         _editButton = this.getView().byId("oEditButton");
         _deleteButton = this.getView().byId("oDeleteButton");
         _postCancleButton = this.getView().byId("oPostCancleButton");
         _reProcessButton = this.getView().byId("oReProcessButton");
+        _orderPrintButton = this.getView().byId("oOrderPrintButton");
        
 
         var checkControls = setInterval(function() {
@@ -732,6 +734,13 @@
                       // 신라SG 수입 입고 재처리 프로세스 사용 안함 2025-07-24
                       _reProcessButton.setVisible(false);
                       _pageControl.byId("IMIT--totalAmount").setVisible(false);
+                    }
+
+                    if (_orderPrintButton) {
+                      var oListViewModel = that.getView().getModel("listView");
+                      var bCreateMode = oListViewModel && oListViewModel.getProperty("/createMode");
+                      var bIsIMDetail = !!(sDetalView && sDetalView.indexOf("IM") >= 0);
+                      _orderPrintButton.setVisible(bIsIMDetail && !bCreateMode);
                     }
             
                     if(sDetalView.indexOf("EX") >= 0){
@@ -5631,6 +5640,50 @@
     /**
      * 첨부파일 다이얼로그 열기
      */
+    onOpenOrderPrintDialog: async function () {
+      if (!sDetalView || sDetalView.indexOf("IM") < 0) {
+        MessageBox.warning("수입계약(IM) 조회 시에만 발주서 조회가 가능합니다.");
+        return;
+      }
+
+      var oView = this.getView();
+      var oContext = oView.getBindingContext();
+
+      if (!oContext) {
+        MessageBox.error("화면에 바인딩된 관리번호가 없습니다.");
+        return;
+      }
+
+      var sFeatures = "width=1100,height=800,scrollbars=yes,resizable=yes";
+      var oPopup = window.open("", "_blank", sFeatures);
+
+      if (!oPopup) {
+        MessageBox.error("팝업이 차단되었습니다. 브라우저 설정을 확인해주세요.");
+        return;
+      }
+
+      oPopup.document.write("<!DOCTYPE html><html><head><title>Loading...</title></head><body><p>Loading purchase order...</p></body></html>");
+      oPopup.document.close();
+
+      oView.setBusy(true);
+
+      try {
+        var oHeaderData = oContext.getObject();
+        var oPrintData = await this._collectOrderPrintData(oHeaderData);
+        var sHtml = this._buildOrderPrintHtml(oPrintData);
+
+        oPopup.document.open();
+        oPopup.document.write(sHtml);
+        oPopup.document.close();
+      } catch (oError) {
+        oPopup.close();
+        MessageBox.error("발주서 정보를 불러오는 중 오류가 발생했습니다. 관리자에게 문의하세요.");
+        console.error("Failed to build order print data", oError);
+      } finally {
+        oView.setBusy(false);
+      }
+    },
+
     onOpenAttachmentDialog: function (oEvent) {
       var that = this;
 
@@ -5667,6 +5720,443 @@
         that._refreshAttachmentList();
         oDialog.open();
       });
+    },
+
+    _collectOrderPrintData: async function (oHeader) {
+      if (!oHeader) {
+        throw new Error("헤더 데이터가 존재하지 않습니다.");
+      }
+
+      var aItemsRaw = await this._fetchOrderItems(oHeader.Reqno);
+      var oSupplierInfo = this._buildSupplierInfoFromHeader(oHeader);
+
+      var nTotalQuantity = 0;
+      var nTotalAmount = 0;
+      var aUoM = [];
+
+      var aSortedItems = (aItemsRaw || []).slice().sort(function (a, b) {
+        var nA = parseInt(a.Itmno, 10);
+        var nB = parseInt(b.Itmno, 10);
+
+        if (isNaN(nA) && isNaN(nB)) {
+          return 0;
+        }
+        if (isNaN(nA)) {
+          return 1;
+        }
+        if (isNaN(nB)) {
+          return -1;
+        }
+        return nA - nB;
+      });
+
+      var aItems = aSortedItems.map(function (oItem) {
+        var nItemNo = this._toNumber(oItem.Itmno);
+        var sDisplayItmno = "";
+
+        if (!isNaN(nItemNo)) {
+          sDisplayItmno = String(nItemNo / 10);
+        } else if (oItem.Itmno) {
+          sDisplayItmno = String(oItem.Itmno);
+        }
+
+        var nQuantity = this._toNumber(oItem.Reqmg);
+        if (!isNaN(nQuantity)) {
+          nTotalQuantity += nQuantity;
+        }
+
+        var nAmount = this._toNumber(oItem.Reqwr);
+        if (!isNaN(nAmount)) {
+          nTotalAmount += nAmount;
+        }
+
+        if (oItem.Reqms) {
+          aUoM.push(oItem.Reqms);
+        }
+
+        var nUnitPrice = this._toNumber(oItem.Reqnr);
+
+        return {
+          itemNo: sDisplayItmno,
+          material: oItem.Matnr || "",
+          description: oItem.Maktx || "",
+          quantity: this._formatQuantity(nQuantity),
+          uom: oItem.Reqms || "",
+          unitPrice: this._formatUnitPrice(nUnitPrice),
+          amount: this._formatAmount(nAmount),
+          deliveryDate: this._formatPrintDate(oItem.Eindt)
+        };
+      }.bind(this));
+
+      var sTotalUom = "";
+      if (aUoM.length) {
+        var aUniqueUoM = Array.from(new Set(aUoM));
+        if (aUniqueUoM.length === 1) {
+          sTotalUom = aUniqueUoM[0];
+        }
+      }
+
+      var iRowsPerPage = 12;
+      var iPageCount = Math.max(1, Math.ceil(Math.max(aItems.length, 1) / iRowsPerPage));
+
+      return {
+        header: {
+          purchaseOrder: oHeader.Reqmu || "",
+          docDate: this._formatPrintDate(oHeader.CreatedAt || oHeader.Reqdt),
+          page: "1 / " + iPageCount,
+          currency: oHeader.Waers || "",
+          payTerms: [oHeader.Pterm, oHeader.Ptermt].filter(Boolean).join(" "),
+          incoterm: [oHeader.Inco1, oHeader.Inco1t].filter(Boolean).join(" "),
+          buyer: oHeader.Ekgrpt || oHeader.Ekgrp || ""
+        },
+        vendor: {
+          name: oSupplierInfo.name || oHeader.Lifnrt || "",
+          phone: oSupplierInfo.phone || "",
+          fax: oSupplierInfo.fax || "",
+          addressLine1: oSupplierInfo.addressLine1 || "",
+          addressLine2: oSupplierInfo.addressLine2 || ""
+        },
+        delivery: {
+          name: "SILLA SG",
+          phone: "02-2142-7321",
+          fax: "02-416-0773",
+          addressLine1: "SAMRAK-DONG, 343-2",
+          addressLine2: "SASANG-GU, BUSAN, KOREA"
+        },
+        items: aItems,
+        totals: {
+          quantity: this._formatQuantity(nTotalQuantity),
+          amount: this._formatAmount(nTotalAmount),
+          uom: sTotalUom
+        },
+        note: oHeader.Remak || ""
+      };
+    },
+
+    _fetchOrderItems: async function (sReqno) {
+      if (!sReqno) {
+        return [];
+      }
+
+      var oItemModel = this.getOwnerComponent().getModel("asim02Service");
+      if (!oItemModel) {
+        return [];
+      }
+
+      try {
+        return await this._getODataRead(oItemModel, "/YI_ASIM0020N", [new Filter("Reqno", FilterOperator.EQ, sReqno)]);
+      } catch (oError) {
+        console.error("Failed to load order items for printing", oError);
+        return [];
+      }
+    },
+
+    _buildSupplierInfoFromHeader: function (oHeader) {
+      oHeader = oHeader || {};
+
+      return {
+        name: oHeader.Lifnrt || "",
+        phone: oHeader.SupplierTel || "",
+        fax: oHeader.SupplierFax || "",
+        addressLine1: oHeader.SupplierAddr1 || "",
+        addressLine2: oHeader.SupplierAddr2 || ""
+      };
+    },
+
+    _formatPrintDate: function (vDate) {
+      var oNormalized = this._normalizeDate(vDate);
+      return oNormalized ? oPrintDateFormat.format(oNormalized) : "";
+    },
+
+    _normalizeDate: function (vDate) {
+      if (!vDate) {
+        return null;
+      }
+
+      if (vDate instanceof Date) {
+        return isNaN(vDate.getTime()) ? null : vDate;
+      }
+
+      if (typeof vDate === "string") {
+        var oMatch = /Date\((\d+)\)/.exec(vDate);
+        if (oMatch && oMatch[1]) {
+          var nTimestamp = parseInt(oMatch[1], 10);
+          if (!isNaN(nTimestamp)) {
+            var oFromTimestamp = new Date(nTimestamp);
+            return isNaN(oFromTimestamp.getTime()) ? null : oFromTimestamp;
+          }
+        }
+
+        var oParsed = new Date(vDate);
+        return isNaN(oParsed.getTime()) ? null : oParsed;
+      }
+
+      if (typeof vDate === "number") {
+        var oFromNumber = new Date(vDate);
+        return isNaN(oFromNumber.getTime()) ? null : oFromNumber;
+      }
+
+      if (typeof vDate === "object" && typeof vDate.ms === "number") {
+        var oFromMs = new Date(vDate.ms);
+        return isNaN(oFromMs.getTime()) ? null : oFromMs;
+      }
+
+      return null;
+    },
+
+    _formatQuantity: function (vValue) {
+      if (this._orderPrintQuantityFormatter === undefined) {
+        this._orderPrintQuantityFormatter = NumberFormat.getFloatInstance({
+          maxFractionDigits: 3,
+          minFractionDigits: 0,
+          groupingEnabled: true
+        });
+      }
+
+      var nValue = this._toNumber(vValue);
+      if (isNaN(nValue)) {
+        return "";
+      }
+
+      return this._orderPrintQuantityFormatter.format(nValue);
+    },
+
+    _formatAmount: function (vValue) {
+      if (this._orderPrintAmountFormatter === undefined) {
+        this._orderPrintAmountFormatter = NumberFormat.getFloatInstance({
+          maxFractionDigits: 2,
+          minFractionDigits: 2,
+          groupingEnabled: true
+        });
+      }
+
+      var nValue = this._toNumber(vValue);
+      if (isNaN(nValue)) {
+        return "";
+      }
+
+      return this._orderPrintAmountFormatter.format(nValue);
+    },
+
+    _formatUnitPrice: function (vValue) {
+      if (this._orderPrintUnitPriceFormatter === undefined) {
+        this._orderPrintUnitPriceFormatter = NumberFormat.getFloatInstance({
+          maxFractionDigits: 4,
+          minFractionDigits: 0,
+          groupingEnabled: true
+        });
+      }
+
+      var nValue = this._toNumber(vValue);
+      if (isNaN(nValue)) {
+        return "";
+      }
+
+      return this._orderPrintUnitPriceFormatter.format(nValue);
+    },
+
+    _toNumber: function (vValue) {
+      if (vValue === null || vValue === undefined || vValue === "") {
+        return NaN;
+      }
+
+      if (typeof vValue === "number") {
+        return vValue;
+      }
+
+      var sValue = String(vValue).replace(/[^0-9.-]/g, "");
+      if (!sValue) {
+        return NaN;
+      }
+
+      var nValue = parseFloat(sValue);
+      return isNaN(nValue) ? NaN : nValue;
+    },
+
+    _escapeHtml: function (vValue) {
+      if (vValue === null || vValue === undefined) {
+        return "";
+      }
+
+      return String(vValue).replace(/[&<>"']/g, function (sChar) {
+        switch (sChar) {
+          case "&":
+            return "&amp;";
+          case "<":
+            return "&lt;";
+          case ">":
+            return "&gt;";
+          case "\"":
+            return "&quot;";
+          case "'":
+            return "&#39;";
+          default:
+            return sChar;
+        }
+      });
+    },
+
+    _formatMultiline: function (sText) {
+      if (!sText) {
+        return "&nbsp;";
+      }
+
+      return this._escapeHtml(sText).replace(/\r\n|\r|\n/g, "<br/>");
+    },
+
+    _buildOrderPrintHtml: function (oData) {
+      var fnEscape = this._escapeHtml.bind(this);
+
+      var sCssUrl = sap.ui.require.toUrl("asim/view/IM/Fragments/sillasg_im/css/printFormStyle.css");
+      var sLogoUrl = sap.ui.require.toUrl("asim/view/IM/Fragments/sillasg_im/img/logo_sillasg.png");
+
+      var sItemRows = (oData.items || []).map(function (oItem) {
+        return [
+          "<tr>",
+          "<td class=\"t-r\">" + (fnEscape(oItem.itemNo) || "&nbsp;") + "</td>",
+          "<td class=\"t-l\">" + (fnEscape(oItem.material) || "&nbsp;") + "</td>",
+          "<td class=\"t-l\">" + (fnEscape(oItem.description) || "&nbsp;") + "</td>",
+          "<td class=\"t-r\">" + (fnEscape(oItem.quantity) || "&nbsp;") + "</td>",
+          "<td>" + (fnEscape(oItem.uom) || "&nbsp;") + "</td>",
+          "<td class=\"t-r\">" + (fnEscape(oItem.unitPrice) || "&nbsp;") + "</td>",
+          "<td class=\"t-r\">" + (fnEscape(oItem.amount) || "&nbsp;") + "</td>",
+          "<td>" + (fnEscape(oItem.deliveryDate) || "&nbsp;") + "</td>",
+          "</tr>"
+        ].join("");
+      }).join("");
+
+      var iTargetRowCount = 12;
+      var iCurrentCount = (oData.items || []).length;
+      var iFillerCount = Math.max(0, iTargetRowCount - iCurrentCount);
+
+      var sFillerRows = new Array(iFillerCount).fill("").map(function () {
+        return "<tr><td class=\"t-r\">&nbsp;</td><td class=\"t-l\"></td><td class=\"t-l\"></td><td class=\"t-r\"></td><td></td><td class=\"t-r\"></td><td class=\"t-r\"></td><td></td></tr>";
+      }).join("");
+
+      return [
+        "<!DOCTYPE html>",
+        "<html>",
+        "<head>",
+        "<meta charset=\"utf-8\">",
+        "<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />",
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+        "<title>SILLASG - Purchase Order</title>",
+        "<link rel=\"stylesheet\" href=\"" + fnEscape(sCssUrl) + "\" type=\"text/css\" />",
+        "</head>",
+        "<body>",
+        "<div class=\"printWrap\">",
+        "<div class=\"printLogo\"><img src=\"" + fnEscape(sLogoUrl) + "\" alt=\"SILLA SG\" /></div>",
+        "<div class=\"printTitle\"><span>Purchase Order</span></div>",
+        "<div class=\"printInfoTable\">",
+        "<table>",
+        "<tbody>",
+        "<tr>",
+        "<td><div class=\"flex\"><div>Purchase Order : <span class=\"font-bold\">" + (fnEscape(oData.header.purchaseOrder) || "&nbsp;") + "</span></div></div></td>",
+        "<td class=\"t-r\"><div class=\"flex\"><div>Doc. date : <span class=\"font-bold\">" + (fnEscape(oData.header.docDate) || "&nbsp;") + "</span></div></div></td>",
+        "</tr>",
+        "<tr>",
+        "<td></td>",
+        "<td class=\"t-r\"><div class=\"flex\"><div>Page : <span class=\"font-bold\">" + (fnEscape(oData.header.page) || "1 / 1") + "</span></div></div></td>",
+        "</tr>",
+        "</tbody>",
+        "</table>",
+        "</div>",
+        "<div class=\"printVenTable printTable\" style=\"margin-bottom: 15px;\">",
+        "<table>",
+        "<colgroup>",
+        "<col width=\"4%\"><col width=\"11%\"><col width=\"35%\"><col width=\"4%\"><col width=\"11%\"><col width=\"35%\">",
+        "</colgroup>",
+        "<tbody>",
+        "<tr>",
+        "<td rowspan=\"6\" class=\"vertical-text-v\">Vendor</td>",
+        "<td class=\"t-lp\">Name</td>",
+        "<td class=\"t-lp\"><strong>" + (fnEscape(oData.vendor.name) || "&nbsp;") + "</strong></td>",
+        "<td rowspan=\"6\" class=\"vertical-text-d\">Delivery To</td>",
+        "<td class=\"t-lp\">Name</td>",
+        "<td class=\"t-lp\"><strong>" + (fnEscape(oData.delivery.name) || "&nbsp;") + "</strong></td>",
+        "</tr>",
+        "<tr>",
+        "<td class=\"t-lp\">TEL</td>",
+        "<td class=\"t-lp\">" + (fnEscape(oData.vendor.phone) || "&nbsp;") + "</td>",
+        "<td class=\"t-lp\">TEL</td>",
+        "<td class=\"t-lp\">" + (fnEscape(oData.delivery.phone) || "&nbsp;") + "</td>",
+        "</tr>",
+        "<tr>",
+        "<td class=\"t-lp\">FAX</td>",
+        "<td class=\"t-lp\">" + (fnEscape(oData.vendor.fax) || "&nbsp;") + "</td>",
+        "<td class=\"t-lp\">FAX</td>",
+        "<td class=\"t-lp\">" + (fnEscape(oData.delivery.fax) || "&nbsp;") + "</td>",
+        "</tr>",
+        "<tr>",
+        "<td class=\"t-lp\" rowspan=\"2\">Address</td>",
+        "<td class=\"t-lp\" style=\"border-bottom:0px;\">" + (fnEscape(oData.vendor.addressLine1) || "&nbsp;") + "</td>",
+        "<td class=\"t-lp\" rowspan=\"2\">Address</td>",
+        "<td class=\"t-lp\" style=\"border-bottom:0px;\">" + (fnEscape(oData.delivery.addressLine1) || "&nbsp;") + "</td>",
+        "</tr>",
+        "<tr>",
+        "<td class=\"t-lp\">" + (fnEscape(oData.vendor.addressLine2) || "&nbsp;") + "</td>",
+        "<td class=\"t-lp\">" + (fnEscape(oData.delivery.addressLine2) || "&nbsp;") + "</td>",
+        "</tr>",
+        "<tr>",
+        "<td></td>",
+        "<td></td>",
+        "<td class=\"t-lp\">Buyer</td>",
+        "<td class=\"t-lp\">" + (fnEscape(oData.header.buyer) || "&nbsp;") + "</td>",
+        "</tr>",
+        "<tr>",
+        "<td colspan=\"6\" style=\"border-right:0; border-left:0; height:10px;\"></td>",
+        "</tr>",
+        "<tr>",
+        "<td colspan=\"2\" class=\"t-lp\">Payt.Terms</td>",
+        "<td class=\"t-lp\">" + (fnEscape(oData.header.payTerms) || "&nbsp;") + "</td>",
+        "<td colspan=\"2\" class=\"t-lp\">Incoterm</td>",
+        "<td class=\"t-lp\">" + (fnEscape(oData.header.incoterm) || "&nbsp;") + "</td>",
+        "</tr>",
+        "</tbody>",
+        "</table>",
+        "</div>",
+        "<div class=\"printTable\">",
+        "<table>",
+        "<thead>",
+        "<tr style=\"border:0;\">",
+        "<td colspan=\"8\" class=\"t-r\" style=\"border-width:0 0 1px 0;\">Currency : " + (fnEscape(oData.header.currency) || "&nbsp;") + "</td>",
+        "</tr>",
+        "<tr>",
+        "<th>ITEM</th><th>MATERIAL</th><th>DESCRIPTION</th><th>QUANTITY</th><th>UoM</th><th>UNIT PRICE</th><th>AMOUNT</th><th>DELV. DATE</th>",
+        "</tr>",
+        "</thead>",
+        "<tbody>",
+        sItemRows,
+        sFillerRows,
+        "<tr class=\"tfootTh\">",
+        "<th colspan=\"3\">TOTAL</th>",
+        "<td class=\"t-r\">" + (fnEscape(oData.totals.quantity) || "&nbsp;") + "</td>",
+        "<td>" + (fnEscape(oData.totals.uom) || "&nbsp;") + "</td>",
+        "<td class=\"t-r\"></td>",
+        "<td class=\"t-r\">" + (fnEscape(oData.totals.amount) || "&nbsp;") + "</td>",
+        "<td></td>",
+        "</tr>",
+        "</tbody>",
+        "<tfoot>",
+        "<tr><td colspan=\"16\" class=\"printFooterSpace\"></td></tr>",
+        "</tfoot>",
+        "</table>",
+        "</div>",
+        "<div class=\"printTable printNoteTable\">",
+        "<table>",
+        "<colgroup><col width=\"10%\"><col width=\"90%\"></colgroup>",
+        "<tbody>",
+        "<tr style=\"height:150px;\">",
+        "<td>Note</td>",
+        "<td>" + this._formatMultiline(oData.note) + "</td>",
+        "</tr>",
+        "</tbody>",
+        "</table>",
+        "</div>",
+        "</div>",
+        "</body>",
+        "</html>"
+      ].join("");
     },
 
     onCloseAttachmentDialog: function () {

@@ -41,6 +41,8 @@
 							<Button  id="oDeleteButton" type="Transparent" text="{i18n>Delete}" visible="{= !${listView>/createMode}}" press="_buttonAction('bfDelete','')"/>
 							<Button id="oReProcessButton" type="Emphasized"  text="{i18n>ReProcess}"   visible="false" press="_buttonAction('bfReProcess','')"/>
 							<Button id="oAttachmentButton" type="Transparent"  text="{i18n>Attachment}"   visible="{= !${listView>/createMode}}" press="onOpenAttachmentDialog"/>
+							<!-- 발주서 조회 버튼 추가 -->
+							<Button id="oOrderPrintButton" type="Transparent"  text="{i18n>OrderPrint}"   visible="{= !${listView>/createMode}}" press="onOpenOrderPrintDialog"/>
 							<OverflowToolbarButton icon="sap-icon://action" type="Transparent" text="Share" tooltip="action" visible="{= !${listView>/createMode}}"/>
 						</uxap:actions>
 					</uxap:ObjectPageDynamicHeaderTitle>

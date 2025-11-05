@@ -1,0 +1,124 @@
+@charset "utf-8";
+
+/*
+ * Project		:	다인정공
+ * File			:	printFormStyle.css
+ * Author		:	YoungJae Lee
+ * Date			:	Oct. 2024
+ * Description	:	다인정공 출력물 form
+ */
+ 
+ 
+ 
+/* 초기화 */
+body,div,dl,dt,dd,ul,ol,li,h1,h2,h3,h4,h5,h6,pre,code,form,fieldset,legend,textarea,p,blockquote,th,td,input,select,textarea,button {margin:0; padding:0;}
+fieldset,img {border:none; vertical-align: middle;}
+dl,ul,ol,menu,li {list-style:none;}
+blockquote,q {quotes: none;}
+blockquote:before,blockquote:after,q:before,q:after {content:''; content:none;}
+input,select,textarea,button {vertical-align:middle;}
+button {border:0 none; background-color:transparent; cursor:pointer;}
+body,th,td,input,select,textarea,button {font-size: 12px; overflow-x: hidden; color: #333; font-weight: 500;
+font-family: Helvetica Neue, 'Apple SD Gothic Neo', arial, '나눔고딕', 'Nanum Gothic', '돋움', Dotum, Tahoma, Geneva, sans-serif;}
+a {color:inherit; text-decoration:none; cursor:pointer;}
+a:active,a:hover {text-decoration:none;} 
+address,caption,cite,code,dfn,em,var {font-style:normal; font-weight:normal;}
+iframe {border:none; width:100%; height:100%;}
+table {border-spacing:0; border-collapse:collapse; width: 100%;}
+caption {overflow:hidden; position:absolute; width:0; height:0; line-height:0; text-indent:-9999px;}
+ 
+
+
+.t-l {text-align: left !important;}
+.t-c {text-align: center !important;}
+.t-r {text-align: right !important;}
+
+.font-md {font-size: 22px;}
+.font-bold {font-weight: 900;}
+
+.flex {display: flex; align-items: center;}
+.t-r > .flex {justify-content: flex-end;}
+
+.tableFixed {table-layout: fixed;}
+
+
+
+.printWrap {padding: 15px;}
+
+.printLogo {text-align: right; margin-bottom: 15px;}
+.printLogo img {
+	width: auto;
+	height: 30px;
+}
+
+.printTitle {text-align: center; margin-bottom: 15px;}
+.printTitle span {font-size: 36px; display: inline-block;}
+
+.printInfoTable {margin-bottom: 3px;}
+.printVenTable {border-top: 1px solid #333;}
+.printNoteTable {border-top: 1px solid #333;}
+
+.printTable {}
+/*.printTable table {border-top: 1px solid #333;}*/
+.printTable th,
+.printTable td {border-right: 1px solid #333; border-bottom: 1px solid #333; height: 24px; padding: 0 3px; text-align: center; min-width: 20px;}
+
+.printTable th:first-child,
+.printTable td:first-child {border-left: 1px solid #333;}
+
+.printTable th {background: #e4e6ea; font-weight: bold;}
+
+.printTable td.td-bg {background: #e4e6ea;}
+.printTable td.t-lp {text-align: left !important; padding:2px;}
+
+tr.tfootTh th {background: #565f6d; color: #fff;}
+tr.tfootTd td {background: #e4e6ea;}
+
+.printFooter {display: none; position: fixed; bottom: 0; width: 100%; height: 20px; align-items: center; justify-content: center;}
+.printFooter-logo img {width: auto; height: 12px;}
+td.printFooterSpace {display: none; border: none !important; height: 23px !important; margin-top:10px;}
+
+.vertical-text-v {
+  writing-mode: vertical-lr;
+  text-orientation: upright;
+  letter-spacing: 0.5em;
+}
+
+.vertical-text-d {
+  writing-mode: vertical-lr;
+  text-orientation: upright;
+}
+
+
+
+@media print {
+	html,
+	body {
+		margin: 0; padding: 0; width: 100%; height: 100%;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	@page {
+		margin: 15px 15px 35px 15px;
+
+		@bottom-center {
+			content: "Page " counter(page) "/" counter(pages);
+			font-size: 10pt;
+			padding-bottom: 0.4cm;
+			width: 100%;
+			text-align: center;
+		}
+	}
+ 	
+	.printWrap {padding: 15px 0 0;}
+	tr {page-break-inside: avoid;}
+	
+	.printTitle span {font-size: 30px;}	
+	.printTable th,
+	.printTable td {font-size: 11px; height: 15px;}
+
+	td.printFooterSpace {display: block;}
+
+}
+
