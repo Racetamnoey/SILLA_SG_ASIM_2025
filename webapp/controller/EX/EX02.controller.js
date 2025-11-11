@@ -579,14 +579,54 @@ sap.ui.define([
             var oModel = this.getView().getModel('asim13Service');
             
             function formatDate(date) {
-                if (!date) return null;
-                
-                // date가 'YYYYMMDD' 형식일 경우 이를 'YYYY-MM-DD'로 변환
-                var dateStr = date.toString();
-                var formattedDate = dateStr.slice(0, 4) + '-' + dateStr.slice(4, 6) + '-' + dateStr.slice(6, 8);
-                
-                var d = new Date(formattedDate);
-                return d.toISOString().split('T')[0];
+                if (!date) {
+                    return null;
+                }
+
+                var parsedDate = null;
+
+                if (date instanceof Date && !isNaN(date.getTime())) {
+                    parsedDate = date;
+                } else if (typeof date === "number" && !isNaN(date)) {
+                    // Excel serial number 기준: 1899-12-30
+                    parsedDate = new Date(Date.UTC(1899, 11, 30 + Number(date)));
+                } else {
+                    var dateStr = date.toString().trim();
+                    if (!dateStr) {
+                        return null;
+                    }
+
+                    if (/^\d{8}$/.test(dateStr)) {
+                        dateStr = dateStr.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
+                    } else {
+                        dateStr = dateStr
+                            .replace(/[./]/g, "-")
+                            .replace(/\s+/g, "");
+                    }
+
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                        parsedDate = new Date(dateStr);
+                    } else {
+                        var parts = dateStr.split("-");
+                        if (parts.length === 3) {
+                            var year = parts[0];
+                            var month = parts[1];
+                            var day = parts[2];
+                            var isoCandidate = [
+                                year.padStart(4, "0"),
+                                month.padStart(2, "0"),
+                                day.padStart(2, "0")
+                            ].join("-");
+                            parsedDate = new Date(isoCandidate);
+                        }
+                    }
+                }
+
+                if (parsedDate && !isNaN(parsedDate.getTime())) {
+                    return parsedDate.toISOString().split("T")[0];
+                }
+
+                return null;
             }
             
             // 순차 처리를 위한 함수

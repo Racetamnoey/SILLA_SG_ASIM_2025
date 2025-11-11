@@ -938,13 +938,13 @@ sap.ui.define(
                         if (context.sEditMode === "create") { //IvamtFees
                             context.oCurrency = oData.PurchaseOrderCurrency;
                             context.oItemData.getData().forEach(item => {
-                                // item.Waers = oData.PurchaseOrderCurrency;
+                                item.WaersFees = context.oCurrency
                                 context.oItemData.refresh();
                             });
                         } else {
                             context.oCurrency = oData.PurchaseOrderCurrency;
                             context.oItemData.getData().forEach(item => {
-                                // item.Waers = oData.PurchaseOrderCurrency;
+                                item.WaersFees = context.oCurrency
                                 context.oItemData.refresh();
                             });
                         }

@@ -44,6 +44,8 @@
 
 				var oRouter = this.getRouter();
                 oRouter.attachRouteMatched(this._onRouteMatched, this);
+
+				this._bDeemedVatCreating = false;
 		},
 
 		_onRouteMatched: function (oEvent) {
@@ -273,6 +275,11 @@
 
 		onDeemedVatCreate: async function () {
 
+			if (this._bDeemedVatCreating) {
+				MessageBox.warning("의제매입세 생성 요청을 처리중입니다. 잠시만 기다려 주세요.");
+				return;
+			}
+
 			//금액 비교 내부함수
 			function validateData(data) {
 			var RmwwrFees = parseFloat(data.RmwwrFees);
@@ -360,25 +367,43 @@
 			
 			//다이얼로그 BUSY TRUE
 			var oDialog = sap.ui.getCore().byId('application-IM-MAIN-component---CC01--deemedVatDialog');
+			if (!oDialog) {
+				MessageBox.error("의제매입세 생성 팝업을 찾을 수 없습니다.");
+				return;
+			}
+
+			this._bDeemedVatCreating = true;
 			oDialog.setBusy(true);
 
 			//의제매입세 액션 호출 odata callFunction
 			var oExModel = this.getOwnerComponent().getModel('asim13Service');
-			oExModel.callFunction("/createDeemedVat", {
-				method: "POST", 
-				urlParameters: aParameters,
-				success: function (oData) {
-					//생성이 완료되면 생성완료 메시지 및 생성 완료된 부대비번호 표시
-					MessageBox.information("의제매입세 생성이 완료되었습니다. 부대비번호: " + oData.Feeno);
-					oDialog.setBusy(false);
-
-				},
-				error: function (oError) {
-					console.log(oError);
-					oDialog.setBusy(false);
-					MessageBox.error("의제매입세 생성에 실패하였습니다.");
-				}
-			});
+			try {
+				oExModel.callFunction("/createDeemedVat", {
+					method: "POST", 
+					urlParameters: aParameters,
+					success: function (oData) {
+						//생성이 완료되면 생성완료 메시지 및 생성 완료된 부대비번호 표시
+						self._bDeemedVatCreating = false;
+						oDialog.setBusy(false);
+						MessageBox.information("의제매입세 생성이 완료되었습니다. 부대비번호: " + oData.Feeno, {
+							onClose: function () {
+								oDialog.close();
+							}
+						});
+					},
+					error: function (oError) {
+						console.log(oError);
+						self._bDeemedVatCreating = false;
+						oDialog.setBusy(false);
+						MessageBox.error("의제매입세 생성에 실패하였습니다.");
+					}
+				});
+			} catch (oError) {
+				self._bDeemedVatCreating = false;
+				oDialog.setBusy(false);
+				MessageBox.error("의제매입세 생성 요청을 처리하지 못했습니다.");
+				console.error(oError);
+			}
 		},
 
 		onDeemedVatDialogAfterOpen: function () {

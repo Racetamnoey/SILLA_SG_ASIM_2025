@@ -20,6 +20,6 @@ builder:
           name: Y_ASIM
           description: ""
           package: YASIM
-          transport: AAWK901533
+          transport: AAWK901614
         exclude:
           - /test/
