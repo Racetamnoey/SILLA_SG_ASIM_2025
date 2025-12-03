@@ -2679,6 +2679,18 @@
                   }
                 }
 
+                //IM 생성 시 납품일 날짜 포맷 설정
+                if(sDetalView.indexOf("IM") >= 0 ){
+
+                  //필수 필드가 아니기에 공란일수도있음,
+                  ['Eindt'].forEach((prop) => {
+                    if(odata[prop]){
+                      if(!odata[prop].includes("T")){
+                        odata[prop] = odata[prop] + "T00:00:00"
+                      }
+                  }});
+                }
+
                 //B/L 생성 시 납품일 날짜 포맷 설정
                 if(sDetalView.indexOf("BL") >= 0 ){
 

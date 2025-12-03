@@ -64,6 +64,10 @@
 				<!-- 선적일 -->
 				<s:SmartField id="Bletd" value="{Bletd}"/>
 			</GroupElement>
+			<GroupElement>
+				<!-- 입항일 -->
+				<s:SmartField id="Bleta" value="{Bleta}"/>
+			</GroupElement>
             <GroupElement>
 				<!-- 모선번호 -->
 				<s:SmartField id="Mosno" value="{Mosno}" change="onSmartFieldChange"  />
@@ -79,12 +83,12 @@
 				<s:SmartField id="Lgnum" value="{Lgnum}"/>
 			</GroupElement>
 			<GroupElement>
-				<!-- 입항일 -->
-				<s:SmartField id="Bleta" value="{Bleta}"/>
+				<!-- 결제환율 -->
+				<s:SmartField id="Kursf" value="{Kursf}" />
 			</GroupElement>
 			<GroupElement>
 				<!-- 결제환율 -->
-				<s:SmartField id="Kursf" value="{Kursf}" />
+				<s:SmartField id="KursfBL" value="{KursfBL}" />
 			</GroupElement>
 			<GroupElement>	
 				<!-- B/L총금액 -->
