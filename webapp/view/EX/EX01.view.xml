@@ -67,7 +67,8 @@ controllerName="asim.controller.EX.EX01" height="100%">
                 <!-- 테이블에 커스텀이 필요할시 아래에 추가 -->
                 <ui:Table 
                 cellClick="onPressCell"
-                id="innerTable" selectionMode="MultiToggle" rowActionCount="1" visibleRowCount="20">
+                id="innerTable" selectionMode="MultiToggle" rowActionCount="1" visibleRowCount="20"
+                enableColumnFreeze="true" enableColumnReordering="true">
                     <ui:columns></ui:columns>
                     <ui:rowActionTemplate>
                         <ui:RowAction>

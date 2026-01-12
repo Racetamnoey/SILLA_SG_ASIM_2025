@@ -54,7 +54,7 @@
 		<Group>
 			<GroupElement>
 				<!-- 검역여부체크 -->
-				<s:SmartField id="Eccgb" value="{Eccgb}"/>
+				<s:SmartField id="Eccgb" value="{Eccgb}" visible="false"/>
 			</GroupElement>
 			<GroupElement>
 				<!-- B/L접수일 -->

@@ -256,6 +256,7 @@ sap.ui.define(
 			}
 			var sParam = "";
 			var sUuid = [];
+			var aSelectedRowData = [];
 			var trueFalse1 = false;
 			var trueFalse2 = false;
 			var trueFalse3 = false;
@@ -271,6 +272,10 @@ sap.ui.define(
 				var sPath = "/" + oRow.__metadata.id.split("/")[oRow.__metadata.id.split("/").length - 1];
 				sPath = sPath.split("'")[1];
 				sUuid[i] = sPath;
+				aSelectedRowData.push({
+					Reqmu: oRow.Reqmu,
+					Zcdnot: oRow.Zcdnot
+				});
 				if(oRow.Postgb){
 					trueFalse2 = true;
 				}
@@ -326,7 +331,7 @@ sap.ui.define(
 				   var isError = false; // 오류 여부를 확인하기 위한 플래그
 	
 				   for (i = 0; i < oUserDetArray.length; i++) {
-					var sRowData = this.getView().byId("smartTable").getTable().getBinding('rows').getAllCurrentContexts()[aSelectedIndices[i]].getObject()
+					var sRowData = aSelectedRowData[i];
 					//   eval(`sRowData = ${sRowData}`);   
 					  var sPostData;
 					  var sStatusCode;

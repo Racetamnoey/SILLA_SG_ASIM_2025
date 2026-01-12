@@ -441,7 +441,7 @@
         await this._smartTableSetLoop()
         await this.onBukrsInit();
         await this.onEkorgInit();
-        // await this.onNetwrInit();
+        await this.onNetwrInit();
         
         // 화면별 버튼 제어 
         self._buttonControl();
@@ -462,6 +462,110 @@
 
       sleep: function (ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
+      },
+
+      _ensureTotalModel: function () {
+        var oTotalModel = this.getView().getModel("totalModel");
+        if (!oTotalModel) {
+          oTotalModel = new sap.ui.model.json.JSONModel({
+            totalAmount: ""
+          });
+          this.getView().setModel(oTotalModel, "totalModel");
+        }
+        return oTotalModel;
+      },
+
+      _getCurrencyValue: function () {
+        if (sDetalView && sDetalView.indexOf("IV") >= 0) {
+          var oContext = this.getView && this.getView().getBindingContext ? this.getView().getBindingContext() : null;
+          if (oContext && typeof oContext.getProperty === "function") {
+            var sIvCurrency = oContext.getProperty("Ivwae") || oContext.getProperty("Waers");
+            if (sIvCurrency) {
+              return sIvCurrency;
+            }
+          }
+        }
+
+        var oNetwrElement = sap.ui.getCore().byId("BJIF--Netwr-sfDisp");
+        var oNetwr = "";
+
+        if (oNetwrElement && typeof oNetwrElement.getValue === "function") {
+          oNetwr = oNetwrElement.getValue();
+        } else if (oNetwrElement && typeof oNetwrElement.getText === "function") {
+          oNetwr = oNetwrElement.getText();
+        }
+
+        return oNetwr || "";
+      },
+
+      _getFooterTotals: function () {
+        var oContext = this.getView && this.getView().getBindingContext ? this.getView().getBindingContext() : null;
+        var oObject = oContext && typeof oContext.getObject === "function" ? oContext.getObject() : null;
+        var sCurrency = this._getCurrencyValue();
+        var vAmount;
+
+        if (sDetalView && sDetalView.indexOf("IV") >= 0) {
+          vAmount = oObject && oObject.Ivamt;
+          if (!sCurrency && oObject && oObject.Ivwae) {
+            sCurrency = oObject.Ivwae;
+          }
+          var oIvamtElement = sap.ui.getCore().byId("IVIF--Ivamt");
+          if ((vAmount === undefined || vAmount === null || vAmount === "") && oIvamtElement) {
+            if (typeof oIvamtElement.getValue === "function") {
+              vAmount = oIvamtElement.getValue();
+            } else if (typeof oIvamtElement.getText === "function") {
+              vAmount = oIvamtElement.getText();
+            }
+          }
+        } else {
+          var oTotalElement = sap.ui.getCore().byId("BJIF--Netwr");
+          if (oTotalElement && typeof oTotalElement.getValue === "function") {
+            vAmount = oTotalElement.getValue();
+          } else if (oTotalElement && typeof oTotalElement.getText === "function") {
+            vAmount = oTotalElement.getText();
+          } else if (oObject && oObject.Netwr !== undefined) {
+            vAmount = oObject.Netwr;
+            if (!sCurrency && oObject.Waers) {
+              sCurrency = oObject.Waers;
+            }
+          }
+        }
+
+        if (vAmount === undefined || vAmount === null || vAmount === "") {
+          vAmount = 0;
+        }
+
+        return {
+          amount: vAmount,
+          currency: sCurrency
+        };
+      },
+
+      _updateFooterTotalAmount: function () {
+        var oTotalModel = this._ensureTotalModel();
+        var oTotals = this._getFooterTotals();
+        var sFormattedTotal = this._formatTotalAmount(oTotals.amount, oTotals.currency);
+        oTotalModel.setProperty("/totalAmount", sFormattedTotal);
+        oTotalModel.refresh();
+      },
+
+      _getCurrencyDecimals: function (currency) {
+        return ['JPY', 'KRW', 'VND'].includes(currency) ? 0 : 2;
+      },
+
+      _formatTotalAmount: function (amount, currency) {
+        var sAmount = amount === undefined ? "" : String(amount);
+        var numericString = sAmount.replace(/[^0-9.-]/g, '');
+        var nAmount = Number(numericString);
+        if (isNaN(nAmount)) {
+          nAmount = 0;
+        }
+        var decimals = this._getCurrencyDecimals(currency);
+        var formatted = nAmount.toLocaleString(undefined, {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+        return currency ? formatted + ' ' + currency : formatted;
       },
 
       // 이연성 0913 _sPathListSet 수정
@@ -1268,6 +1372,7 @@
           if (oRestoreSnapshot) {
             self._restoreHeaderInputValues(oRestoreSnapshot);
           }
+          self._updateFooterTotalAmount();
           await self.setDetailTitle();
         },
 
@@ -1688,10 +1793,11 @@
             if (oRow.Uuid) {
                 // DB에 존재하는 항목일 경우
                 aItemsToDelete.push("/" + sBindModel_iEn + "(guid'" + oRow.Uuid + "')");
-                var oTotalModel = self.getView().getModel("totalModel");
-                var oNetwr = sap.ui.getCore().byId("BJIF--Netwr-sfDisp").getValue();
+                var oTotalModel = self._ensureTotalModel();
+                var oNetwr = self._getCurrencyValue();
                 oOriginalTotal = sap.ui.getCore().byId("BJIF--Netwr").getValue();
-                oTotalModel.setProperty("/totalAmount", oCurrencyFormat.format(oOriginalTotal - oRow.Reqwr) + ' ' + oNetwr);
+                var fUpdatedTotal = Number(String(oOriginalTotal).replace(/[^0-9.-]/g, '')) - Number(String(oRow.Reqwr || 0).replace(/[^0-9.-]/g, ''));
+                oTotalModel.setProperty("/totalAmount", self._formatTotalAmount(fUpdatedTotal, oNetwr));
                 oTotalModel.refresh();
             }
             // 바인딩 된 데이터에서 항목을 제거 (DB에 존재하든 그렇지 않든 동일한 방식으로 처리)
@@ -2352,6 +2458,28 @@
 
               await FieldValidators[context.oFieldKeyUpper].validate(context, sValueHelpValueKey);
           }
+
+          //Opnum 필드에 한해서만 중복 검사
+          var oOpnumField = aSmartFields.find(function(oField) {
+              return oField.getId() === "GSIF--Opnum";
+          });
+
+          if(oOpnumField) {
+              var sOpnumValue = oOpnumField.getValue();
+              var sOpnumValueHelpKey = "ZASIMV_CONT1";
+              var opnumContext = {
+                oFieldKey : "Opnum",
+                oFieldKeyUpper : "OPNUM",
+                oForm : sap.ui.getCore().byId("GSIF--GSIF"),
+                oModel : self.getView().getModel(),
+                sValueHelpValue : sOpnumValue,
+                sValueHelpKey : "YI_ASIM0010N",
+                vOriginalValue : '',
+                oSmartField : sap.ui.getCore().byId("GSIF--Opnum"),
+              }
+
+              await FieldValidators[opnumContext.oFieldKeyUpper].validate(opnumContext, sOpnumValueHelpKey);
+          }
         } 
 
         //전기여부 체크 오류 처리 내부 함수
@@ -2965,45 +3093,29 @@
 
       refreshTotalPrice: function () {
         var self = this;
-        var oTotalModel = self.getView().getModel("totalModel");
+        var oTotalModel = self._ensureTotalModel();
 
         //화폐단위
-        var oNetwr = sap.ui.getCore().byId("BJIF--Netwr-sfDisp").getValue();
-        //계약금액을 가지고 있는 테이블
-        var oTable = sap.ui.getCore().byId("IMIT--smartTable_edit");
-        var oList = oTable.getTable().getRows();
+        var oNetwr = this._getCurrencyValue();
+        var oItemModel = this.getView().getModel("to_Item");
+        var aData = (oItemModel && typeof oItemModel.getData === "function") ? oItemModel.getData() : [];
+        if (!Array.isArray(aData) && aData && Array.isArray(aData.results)) {
+          aData = aData.results;
+        }
         var sum = 0;
 
-        oList.forEach((item) => {
-          var oCells = item.getCells(); 
-
-          oCells.forEach((cell) => {
-            var ariaLabelledBy = cell.getAggregation('edit').getAriaLabelledBy();
-            
-            // 'Reqwr' 문자열이 포함된 셀을 찾습니다.
-            var containsReqwr = ariaLabelledBy.some((id) => {
-              return id.indexOf('Reqwr') !== -1;
-            });
-
-            if (containsReqwr) {
-              var cellValueStr = cell.getAggregation('edit').getValue().replace(/,/g, '');
-              var cellValue = parseFloat(cellValueStr);
-              if (!isNaN(cellValue)) {
-                sum += cellValue;
-              }
+        if (Array.isArray(aData)) {
+          aData.forEach(function (oRow) {
+            var raw = oRow && oRow.Reqwr !== undefined ? oRow.Reqwr : 0;
+            var num = parseFloat(String(raw).replace(/,/g, ''));
+            if (!isNaN(num)) {
+              sum += num;
             }
           });
-        });
-
-        // console.log("Total Sum: ", sum);
-
-        if(sum){
-          oTotalModel.setProperty("/totalAmount", sum + ' ' + oNetwr);
-          oTotalModel.refresh();
-        } else {
-          oTotalModel.setProperty("/totalAmount", oNetwr);
-          oTotalModel.refresh();
         }
+
+        oTotalModel.setProperty("/totalAmount", this._formatTotalAmount(sum, oNetwr));
+        oTotalModel.refresh();
      
       },
 
@@ -3144,14 +3256,14 @@
         var self = this;
         var hModel = self.getOwnerComponent().getModel(sBindModel_hDs);
         var iModel = self.getView().getModel("to_Item");
-        var oTotalModel = this.getView().getModel("totalModel");
+        var oTotalModel = this._ensureTotalModel();
         //수입 계약 발주정보-총금액 화폐 단위 
         // var oNetwr = sap.ui.getCore().byId("BJIF--Netwr")._getUomControl().getProperty('value');
-        var oNetwr = sap.ui.getCore().byId("BJIF--Netwr-sfDisp").getValue();
+        var oNetwr = this._getCurrencyValue();
         self.toggleEditMode("cancel");
         hModel.resetChanges();
         iModel.setData(oOriginalData);
-        oTotalModel.setProperty("/totalAmount", oOriginalTotal + ' ' + oNetwr);
+        oTotalModel.setProperty("/totalAmount", this._formatTotalAmount(oOriginalTotal, oNetwr));
         hModel.refresh(); // UI에 변경사항을 반영하기 위해 모델을 갱신합니다.
         iModel.refresh(); 
         //Message.show("footer cancel btn.");
@@ -3609,10 +3721,6 @@
         context.oForm.setBusy(true);
         if (FieldValidators[sFieldKeyUpper]) {
           context = await FieldValidators[sFieldKeyUpper].validate(context, sViewUpperParam);
-          // 1초 후에 refreshTotalPrice 함수를 호출합니다.
-          setTimeout(() => {
-            this.refreshTotalPrice();
-          }, 1000); // 1000 밀리초 = 1초
         }
       },
 
@@ -4252,8 +4360,9 @@
         totalFormatted = totalFormatted.replace(/,/g, '');
       
         // 합계 금액 업데이트
-        var oTotalModel = this.getView().getModel("totalModel");
-        oTotalModel.setProperty("/totalAmount", totalFormatted);
+        var oTotalModel = this._ensureTotalModel();
+        var oNetwr = this._getCurrencyValue();
+        oTotalModel.setProperty("/totalAmount", this._formatTotalAmount(totalFormatted, oNetwr));
         oTotalModel.refresh();
         oModel.refresh();
       },
@@ -4298,43 +4407,16 @@
       }
     },
 
-    onNetwrInit : function() {
-      if (sEditMode === "create") {
-        var oField = sap.ui.getCore().byId("BJIF--Netwr")
-        oField.setEnabled(false);
-        oField.setUomEditable(false);
-      }
-      //수입 계약 발주정보-총금액 화폐 단위 
-      var oNetwrElement = sap.ui.getCore().byId("BJIF--Netwr-sfDisp");
-      var oTotalElement = sap.ui.getCore().byId("BJIF--Netwr");
-      var oNetwr;
-
-      if (oNetwrElement && typeof oNetwrElement.getValue === "function") {
-          oNetwr = oNetwrElement.getValue();
-      } else if (oNetwrElement && typeof oNetwrElement.getText === "function") {
-          oNetwr = oNetwrElement.getText();
-      }
-
-      if(oNetwr === undefined){
-        oNetwr = '';
-      }
-
-      if (oTotalElement && typeof oTotalElement.getValue === "function") {
-        oTotalAmount = oTotalElement.getValue();
-      } else if (oTotalElement && typeof oTotalElement.getText === "function") {
-        oTotalAmount = oTotalElement.getText();
-      }
-
-      oTotalAmount = oCurrencyFormat.format(oTotalAmount, oNetwr).trim();
-      oTotalAmount = oTotalAmount.replace(/\s+\w+$/, ''); // 공백 뒤의 글자들 제거
-      // oTotalModel 초기화
-      var oTotalModel = new sap.ui.model.json.JSONModel({
-        totalAmount: oTotalAmount + ' ' + oNetwr // 초기값 설정
-      });
-
-      // 컨트롤러에 모델 설정
-      this.getView().setModel(oTotalModel, "totalModel");
-    },
+      onNetwrInit : function() {
+        if (sEditMode === "create") {
+          var oField = sap.ui.getCore().byId("BJIF--Netwr")
+          if (oField) {
+            oField.setEnabled(false);
+            oField.setUomEditable(false);
+          }
+        }
+        this._updateFooterTotalAmount();
+      },
 
     onSaveValidation : function () {
       
@@ -4799,6 +4881,7 @@
           nIvamt = Number(nRmwwr)+Number(nWmwst1);
         }
         sap.ui.getCore().byId("IVIF--Ivamt").setValue(nIvamt.toString());
+        this._updateFooterTotalAmount();
       }
     },
 
@@ -5761,7 +5844,7 @@
         }
         return nA - nB;
       });
-
+      var oDate = new Date();
       var aItems = aSortedItems.map(function (oItem) {
         var nItemNo = this._toNumber(oItem.Itmno);
         var sDisplayItmno = "";
@@ -5796,7 +5879,7 @@
           uom: oItem.Reqms || "",
           unitPrice: this._formatUnitPrice(nUnitPrice),
           amount: this._formatAmount(nAmount),
-          deliveryDate: this._formatPrintDate(oItem.Eindt)
+          deliveryDate: this._formatPrintDate(oHeader.Reqdt || oDate)
         };
       }.bind(this));
 
@@ -5810,7 +5893,6 @@
 
       var iRowsPerPage = 12;
       var iPageCount = Math.max(1, Math.ceil(Math.max(aItems.length, 1) / iRowsPerPage));
-
       return {
         header: {
           purchaseOrder: oHeader.Reqmu || "",
@@ -5819,14 +5901,15 @@
           currency: oHeader.Waers || "",
           payTerms: [oHeader.Pterm, oHeader.Ptermt].filter(Boolean).join(" "),
           incoterm: [oHeader.Inco1, oHeader.Inco1t].filter(Boolean).join(" "),
-          buyer: oHeader.Ekgrpt || oHeader.Ekgrp || ""
+          buyer: oHeader.Ekgrpt || oHeader.Ekgrp || "",
+          delvDate: this._formatPrintDate(oHeader.Reqdt || oDate),
         },
         vendor: {
           name: oSupplierInfo.name || oHeader.Lifnrt || "",
-          phone: oSupplierInfo.phone || "",
-          fax: oSupplierInfo.fax || "",
-          addressLine1: oSupplierInfo.addressLine1 || "",
-          addressLine2: oSupplierInfo.addressLine2 || ""
+          phone: oHeader.Tel || "",
+          fax: oHeader.Fax || "",
+          addressLine1: oHeader.AddressLine1 || "",
+          addressLine2: oHeader.AddressLine2 || ""
         },
         delivery: {
           name: "SILLA SG",
@@ -6068,7 +6151,7 @@
         "</tr>",
         "<tr>",
         "<td></td>",
-        "<td class=\"t-r\"><div class=\"flex\"><div>Page : <span class=\"font-bold\">" + (fnEscape(oData.header.page) || "1 / 1") + "</span></div></div></td>",
+        "<td class=\"t-r\"><div class=\"flex\"><div></div></div></td>",
         "</tr>",
         "</tbody>",
         "</table>",
@@ -6146,7 +6229,7 @@
         "<td>" + (fnEscape(oData.totals.uom) || "&nbsp;") + "</td>",
         "<td class=\"t-r\"></td>",
         "<td class=\"t-r\">" + (fnEscape(oData.totals.amount) || "&nbsp;") + "</td>",
-        "<td></td>",
+        "<td class=\"t-r\">" + (fnEscape(oData.header.delvDate) || "&nbsp;") + "</td>",
         "</tr>",
         "</tbody>",
         "<tfoot>",
@@ -7079,4 +7162,3 @@ _getExtensionFromMime: function (sMimeType) {
     });
   }
 );
-

@@ -432,6 +432,16 @@ sap.ui.define(
                     }
                 }
             },
+            OPNUM: {
+                validate: async function (context, sValueHelpValueKey) {
+                    try {
+                        await checkDuplicate(context, sValueHelpValueKey);
+                        processData(context, {});
+                    } catch (error) {
+                        processDuplicateError(context, "L/C번호 ");
+                    }
+                }
+            },
             LIFRE: {
                 validate: async function (context, sValueHelpValueKey) {
                     //대문자로 변경 후 검색

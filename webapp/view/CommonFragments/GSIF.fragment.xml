@@ -15,7 +15,7 @@
 		<Group>
 			<GroupElement>
 				<!-- L/C번호 -->
-				<s:SmartField id="Opnum" value="{Opnum}"/>
+				<s:SmartField id="Opnum" value="{Opnum}" change="onSmartFieldChange"/>
 			</GroupElement>
 			<GroupElement>
 				<!-- 결제조건 -->

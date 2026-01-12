@@ -25,8 +25,8 @@
                     <IconTabSeparator icon="sap-icon://vertical-grip"/>
                     <IconTabFilter icon="sap-icon://customer-order-entry" design="Horizontal" count="생성 가능  {countModel>/CountIV} 건" text="I/V 관리" key="IV01"/>
                     <IconTabSeparator icon="sap-icon://open-command-field"/>
-                    <IconTabFilter icon="sap-icon://BusinessSuiteInAppSymbols/icon-container-loading" design="Horizontal" count="생성 가능 {countModel>/CountEC} 건" text="수입통관예정" key="EC01"/>
-                    <IconTabSeparator icon="sap-icon://open-command-field"/>
+                    <IconTabFilter icon="sap-icon://BusinessSuiteInAppSymbols/icon-container-loading" design="Horizontal" count="생성 가능 {countModel>/CountEC} 건" text="수입통관예정" key="EC01" visible="false"/>
+                    <IconTabSeparator icon="sap-icon://open-command-field" visible="false"/>
                     <IconTabFilter icon="sap-icon://BusinessSuiteInAppSymbols/icon-container" design="Horizontal" count="생성 가능 {countModel>/CountCC} 건" text="수입통관" key="CC01"/>
                     <IconTabSeparator icon="sap-icon://open-command-field"/>                   
                     <!-- <IconTabSeparator icon="sap-icon://open-command-field"/> -->
