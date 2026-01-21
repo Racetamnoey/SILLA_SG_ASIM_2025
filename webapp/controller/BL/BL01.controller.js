@@ -582,7 +582,7 @@ sap.ui.define(
         var oSmartTable = sap.ui.core.Fragment.byId(
           this.getView().getId(),
           "BL01PRST"
-      );
+        );
         var oTable = oSmartTable.getTable();
         var oIndices = oTable.getSelectedIndices();
         var aValidObjects = [];
@@ -793,7 +793,9 @@ sap.ui.define(
                 Zcdno: oChangeEntites.Zcdno || '' || '',
                 Zfbdt: oChangeEntites.Zfbdt || '' || '',
                 Zlsch: oChangeEntites.Zlsch || '' || '',
-                ZtermFees: oChangeEntites.ZtermFees || '' || ''
+                ZtermFees: oChangeEntites.ZtermFees || '' || '',
+                // 신라SG 부대비 사업장 추가로 인해 사전 사업장이 없던 부대비 문서의 경우 기본값이 들어감, 2026/01/21 이연성
+                Bupla: oChangeEntites.Bupla || '1000' || '1000'
               };
               
               // 필터링된 엔티티로 교체
@@ -898,186 +900,7 @@ sap.ui.define(
                   self.getView().setBusy(false);
                 }
               });
-
-              //헤더 생성
-              // oExModel.submitChanges({
-              //   success: async function(oData) {
-              //     //헤더 생성 성공 시.. 품목 데이터 준비
-              //     console.log("Success", oData);
-              //     var oReturn = oData.__batchResponses[0].__changeResponses[0].data;
-              //     var sUuid = oReturn.Uuid
-              //     oExModel.resetChanges();
-
-              //     var aFilter = []
-              //     aFilter.push(new Filter('ParentUUID', 'EQ', oObject.Uuid));
-
-              //     //참조 대상인 B/L 문서의 품목 정보 조회
-              //     var oBlItemModel = self.getOwnerComponent().getModel('asim03Service');
-              //     var oBlItem = await self._getODataRead(oBlItemModel, '/YI_ASIM0041N',aFilter)
-                
-              //     var nRmwwr = oChangeEntites['RmwwrFees'];//공급가액
-              //     var nWmwst1 = oChangeEntites['Wmwst1Fees'];//세액
-                  
-                  
-              //     //1. 품목총금액 계산 
-              //     var nItemTotal = 0;
-              //     oBlItem.forEach((item, idx) => {
-              //       var vItemAmount = item.Blmng; //품목 수량
-              //       var vUnitPrice = item.Blmpr; //단가
-              //       // var vPricePer = item.Blpnh;//가격 단위
-              //       nItemTotal = Number(nItemTotal)+(Number(vItemAmount)*Number(vUnitPrice));
-              //     });
-
-              //     var nItemTotalResult = 0;
-              //     var nItemTotalResultTax = 0;
-                  
-              //     //2. 품목별 (수량 * 단가 * 가격 단위) 합계 => 품목 총 금액
-              //     oBlItem.forEach((item, idx) => {
-
-              //       var vBlmng = item.Blmng; //품목 수량
-              //       var vUnitPrice = item.Blmpr; //단가
-              //       var vPricePer = item.Blpnh; //가격 단위
-              //       var vZdc1_p = item.Zdc1_p
-              //       var vAmount;
-
-              //       // //관세율 존재 시 관세율 포함 배분
-              //       // if(Number(vZdc1_p) > 0){
-              //       //    vAmount = Number(vBlmng)*Number(vUnitPrice)*Number(vPricePer)*(Number(vZdc1_p) / 100);
-              //       // } else {
-              //       // } 
-              //       vAmount = (Number(vBlmng)*Number(vUnitPrice)) / Number(vPricePer)
-                    
-              //       //품목 (수량 * 단가 * 가격단위) / (품목총금액 * 부대비공급가액)
-              //       var vToAmount = Number(vAmount)/Number(nItemTotal)*Number(nRmwwr);
-
-              //       //금액 반올림, 소수점은 사용안함
-              //       var roundVal = Math.round(vToAmount);
-
-              //       //품목 별 부대비 공급가액 합산
-              //       nItemTotalResult = Number(nItemTotalResult)+Number(roundVal);
-
-              //       //품목 별 부대비금액
-              //       item.NetwrFees = roundVal.toString();
-                    
-              //       //품목 별 세액
-              //       var vToAmountTax = (Number(vAmount)/Number(nItemTotal))*Number(nWmwst1);
-              //       var roundValTax = Math.round(vToAmountTax);
-              //       item.WmwstFees = roundValTax.toString();
-
-              //       //품목 세액의 총합
-              //       nItemTotalResultTax = Number(nItemTotalResultTax)+Number(roundValTax);
-
-              //     });
-
-              //     //공급가액과 품목 공급가액에 차액이 존재하면 1번 품목에 차액 합산
-              //     if(Number(nRmwwr) !== nItemTotalResult){
-              //       var vDif = Number(nRmwwr)-Number(nItemTotalResult);
-              //       var vNetwrFees = oBlItem[0].NetwrFees;
-              //       var vFirstItemAmount = Number(vNetwrFees)+Number(vDif);
-                    
-              //       oBlItem[0].NetwrFees = vFirstItemAmount.toString();
-              //     }
-
-              //     aFilter = []
-              //     aFilter.push(new Filter('ParentUUID', 'EQ', oDocUuid));
-              //     var oItem = await self._getODataRead(oExModel, '/YI_ASIM0141N', aFilter);
-              //     console.log(oItem);
-              //     //품목 데이터 갯수만큼 for문 
-              //     //품목 데이터를 참조하여 신규 품목 엔트리 생성
-              //     //생성 과정에서 불필요한 엔트리 속성 값 제거, 금액 분배 로직을 적용하여 새롭게 적용된 금액 매핑
-              //     var aNewEntries = [];
-              //     var aRemoveProperties = [
-              //     'ParentUUID',
-              //     'LastChangedBy',
-              //     'LocalLastChangedAt',
-              //     '__metadata',
-              //     "Gbno",
-              //     "to_Head",
-              //     'Uuid', 
-              //     'ParentUUID', 
-              //     'Loekz', 
-              //     'Lgort', 
-              //     'Lgortt', 
-              //     'Blmng', 
-              //     'Blmpr',
-              //     'Blpnh',
-              //     'Blmwr',
-              //     'Blmns', 
-              //     'Blmng1',
-              //     'Blmns1',
-              //     'Eindt', 
-              //     'Zdc1_n', 
-              //     'Zdc2_p', 
-              //     'Zdc2_n', 
-              //     'Hsdat', 
-              //     'Knttp', 
-              //     'Sakto', 
-              //     'Anln1', 
-              //     'Kostl', 
-              //     'Zebeln', 
-              //     'Zebelp', 
-              //     'Chk_iv', 
-              //     'Modmg_iv', 
-              //     'Chk_ecc', 
-              //     'Modmg_ecc', 
-              //     'Chk_cc', 
-              //     'Modmg_cc', 
-              //     'Modpr', 
-              //     'ItemIndex'];
-
-              //     oBlItem.forEach(item => {
-              //       var newItem = {...item};
-
-              //       newItem.Blino = oObject.Blino;
-              //       newItem.Bliyr = oObject.Bliyr;
-              //       newItem.MengeFees = item.Blmng;
-              //       newItem.MeinsFees = item.Blmns;
-              //       newItem.WaersFees = oChangeEntites.WaersFees;
-              //       newItem.Gbno = oObject.Blino
-                    
-              //       aRemoveProperties.forEach(prop => {
-              //         delete newItem[prop];
-              //       });
-
-              //       newItem.ParentUUID = sUuid;
-                    
-              //       aNewEntries.push(newItem);
-
-              //     });
-              //     console.log('신규 생성되는 품목 정보 =>',aNewEntries)
-              //     aNewEntries.forEach(newItem => {
-              //       oExItemModel.createEntry("/YI_ASIM0140N", {properties: newItem});
-              //     });
-
-              //     oExItemModel.submitChanges({
-              //       success: async function(oData) {
-              //         console.log("Success", oData);
-              //       }
-              //     });
-
-              //     MessageBox.information(`부대비번호:${oData.__batchResponses[0].__changeResponses[0].data.Feeno}으로 생성되었습니다.`, {
-              //       actions: ["확인", sap.m.MessageBox.Action.CANCEL],
-              //       styleClass: "sapUiSizeCompact",
-              //       onClose: async function(sAction) {
-              //           if (sAction === "확인") {
-              //               self.getView().setBusy(false);
-              //               var oFragmentPath = "asim.view.BL.Fragments.BL01";
-              //               var oDialog = sap.ui.getCore().byId('application-IM-MAIN-component---BL01--BL01')
-              //               oDialog.setBusy(false);
-              //               oDialog.close();
-              //           }
-              //       }
-              //     })
-                // },
-              //   error: function(oError) {
-              //     console.error("실패: ", oError);
-              //     oDialog.setBusy(false);
-              //     self.getView().setBusy(false);
-              //   }
-              // });
               oDialog.setBusy(false);
-            // }
-          // })
         });
 
         Promise.allSettled(aPromises).then(function(aResults) {

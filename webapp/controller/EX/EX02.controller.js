@@ -109,6 +109,8 @@ sap.ui.define([
              var oZLSCH = this._setCustomModel(_oDataList, oView, "oZLSCH", "/sap/opu/odata/sap/YUI_ASIM0130N_O2/", "/ZASIMV_ZLSCH", "JSONModel");
              //세금코드
              var oMWSKZ = this._setCustomModel(_oDataList, oView, "oMWSKZ", "/sap/opu/odata/sap/YUI_ASIM0130N_O2/", "/ZASIMV_MWSKZ", "JSONModel");
+             //사업장
+             var oBUPLA = this._setCustomModel(_oDataList, oView, "oBUPLA", "/sap/opu/odata/sap/YUI_ASIM0130N_O2/", "/ZASIMV_BUPLA", "JSONModel");
              
              //코드성 데이터 Read 
             
@@ -138,7 +140,12 @@ sap.ui.define([
                 oMWSKZ.setProperty("/", oResults);
             });
 
-          
+            $.when(     
+                this._getODataModelRead(_oDataList["oBUPLA"],null,null)
+            ).done(function(oResults){
+                oBUPLA.setProperty("/", oResults);
+            });
+
              $.when(     
                  this._getODataModelRead(_oDataList["oZCDNO"],null,null)
              ).done(function(oResults){
@@ -245,6 +252,7 @@ sap.ui.define([
             oDataSample.PAYMENT_METHOD = "";
             oDataSample.ACCOUNT_DATE = "";
             oDataSample.TAX_CODE = "";
+            oDataSample.BUSINESS_PLACE = "";
             oDataSample.TOTAL_AMOUNT = "";
             oDataSample.VAT_AMOUNT = "";
             oDataSample.HEADER_TEXT = "";
@@ -273,6 +281,7 @@ sap.ui.define([
                 { label: _i18n.getText("PAYMENT_METHOD"), property: "PAYMENT_METHOD" },
                 { label: _i18n.getText("ACCOUNT_DATE"), property: "ACCOUNT_DATE" },
                 { label: _i18n.getText("TAX_CODE"), property: "TAX_CODE" },
+                { label: _i18n.getText("BUSINESS_PLACE"), property: "BUSINESS_PLACE" },
                 { label: _i18n.getText("TOTAL_AMOUNT"), property: "TOTAL_AMOUNT" },
                 { label: _i18n.getText("VAT_AMOUNT"), property: "VAT_AMOUNT" },
                 { label: _i18n.getText("HEADER_TEXT"), property: "HEADER_TEXT" }
@@ -428,6 +437,7 @@ sap.ui.define([
                 exData.PAYMENT_METHOD = item[_i18n.getText("PAYMENT_METHOD")] || '';
                 exData.ACCOUNT_DATE = item[_i18n.getText("ACCOUNT_DATE")] || 0;
                 exData.TAX_CODE = item[_i18n.getText("TAX_CODE")] || '';
+                exData.BUSINESS_PLACE = item[_i18n.getText("BUSINESS_PLACE")] || '';
                 exData.TOTAL_AMOUNT = item[_i18n.getText("TOTAL_AMOUNT")] || '';
                 exData.VAT_AMOUNT = item[_i18n.getText("VAT_AMOUNT")] || 0;
                 exData.HEADER_TEXT = item[_i18n.getText("HEADER_TEXT")] || '';
@@ -443,6 +453,9 @@ sap.ui.define([
                 }
                 if (!exData.REFERENCE_TYPE) {
                     invalidFields.push(_i18n.getText("REFERENCE_TYPE"));
+                }
+                if (!exData.BUSINESS_PLACE) {
+                    invalidFields.push(_i18n.getText("BUSINESS_PLACE"));
                 }
                 if (!exData.REFERENCE_DOCUMENT) {
                     invalidFields.push(_i18n.getText("REFERENCE_DOCUMENT"));
@@ -650,6 +663,7 @@ sap.ui.define([
                         Zlsch: oRowData.PAYMENT_METHOD,
                         Zfbdt: formatDate(oRowData.ACCOUNT_DATE),
                         Mwskz: oRowData.TAX_CODE,
+                        Bupla: oRowData.BUSINESS_PLACE,
                         RmwwrFees: oRowData.TOTAL_AMOUNT.toString(),
                         Wmwst1Fees: (oRowData.VAT_AMOUNT || 0).toString(),
                         WaersFees: "KRW",

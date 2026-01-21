@@ -351,6 +351,7 @@
 			var nCcamtk = oRowData.Ccamtk;
 			var nVlamt = oRowData.Vlamt;
 			var sVlgb = oRowData.Vlgb;
+			var sBupla = oRowData.Bupla;
 			var sVlgb = sVlgb;
 			var aParameters = {
 				Reqmu: sReqmu,
@@ -360,7 +361,8 @@
 				Waersk: sWaersk,
 				Ccamtk: nCcamtk,
 				Vlamt: nVlamt,
-				Vlgb: sVlgb
+				Vlgb: sVlgb,
+				Bupla: sBupla
 			};
 
 			console.log(aParameters);	
@@ -643,6 +645,7 @@
 					TaxBaseKrw: nTaxBase,
 					DeemedVatAmount: nVatAmt,
 					Vlgb: oItem.Vlgb || "",
+					Bupla: "",
 					__raw: oItem
 				};
 			});
@@ -744,7 +747,7 @@
 			var oTable = oEvent.getSource().getTable();
 			var aColumns = oTable.getColumns();
 			oTable.setModel(oModel);
-			var aFieldsToCheck = [ "Vlamt" ]
+			var aFieldsToCheck = [ "Vlamt", "Bupla" ]
 			aColumns.forEach(function(oColumn) {
 			  var oTemplate = oColumn.getTemplate();
 			  if (oTemplate instanceof sap.ui.comp.smartfield.SmartField) {
@@ -762,7 +765,7 @@
 
 		onRowsUpdated: function(oEvent) {
 			var oTable = oEvent.getSource();
-			var aFieldsToCheck = ["Vlamt"];
+			var aFieldsToCheck = ["Vlamt", "Bupla"];
 	
 			var aRows = oTable.getRows();
 	

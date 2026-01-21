@@ -120,6 +120,16 @@ controllerName="asim.controller.EX.EX02" height="100%">
                             </m:ComboBox>
                         </table:template>
                     </table:Column>
+                    <table:Column width="150px" filterProperty="BUSINESS_PLACE" sortProperty="BUSINESS_PLACE">
+                        <m:Label text="{i18n>BUSINESS_PLACE}" />
+                        <table:template>
+                            <m:ComboBox selectedKey="{oEX>BUSINESS_PLACE}" items="{ path: 'oBUPLA>/' }">
+                                <m:items>
+                                    <core:Item key="{oBUPLA>Cdno}" text="{oBUPLA>Text}" />
+                                </m:items>
+                            </m:ComboBox>
+                        </table:template>
+                    </table:Column>
                     <table:Column width="150px" filterProperty="TOTAL_AMOUNT" sortProperty="TOTAL_AMOUNT">
                         <m:Label text="{i18n>TOTAL_AMOUNT}" />
                         <table:template>

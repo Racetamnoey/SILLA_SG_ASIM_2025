@@ -1210,6 +1210,27 @@ sap.ui.define(
 
             },
 
+            //사업장
+            BUPLA : {
+                validate : async function (context, sValueHelpValueKey) {
+                    sValueHelpValueKey = sValueHelpValueKey.toUpperCase();
+                    context.oSmartField.setValue(context.sValueHelpValue.toUpperCase());
+                    try {
+                        // 추가된 로직: 공백 또는 null 체크
+                        if (!context.sValueHelpValue || context.sValueHelpValue.trim() === "") {
+                            processData(context, {});
+                            return;
+                        }
+
+                        const oData = await readData(context, sValueHelpValueKey);
+                        processData(context, oData);
+                    } catch (error) {
+                        processError(context, "사업장");
+                    }
+                }
+
+            },
+
 
 
 

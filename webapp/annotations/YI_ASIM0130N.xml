@@ -14,6 +14,10 @@
     <edmx:DataServices>
         <Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="local1">
             <Annotations Target="SAP.YI_ASIM0130NType">
+                <!-- 신라SG 사업장 필수 필드 추가, 2026/01/21 이연성 -->
+                <Annotations Target="SAP.YI_ASIM0130NType/Bupla">
+                    <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControl/Mandatory" />
+                </Annotations>
             
                 <Annotation Term="com.sap.vocabularies.Common.v1.SemanticKey">
                     <Collection>

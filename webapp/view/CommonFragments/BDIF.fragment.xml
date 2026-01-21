@@ -63,6 +63,10 @@
 				<!-- 통화 -->
 				<s:SmartField id="WaersFees"  value="{WaersFees}" visible="false"/>
 			</GroupElement>
+			<GroupElement>
+				<!-- 사업장 -->
+				<s:SmartField id="Bupla"  value="{Bupla}" visible="true" mandatory="true" clientSideMandatoryCheck="true" change="onSmartFieldChange"/>
+			</GroupElement>
         </Group>
 		<Group>
 			<GroupElement>
