@@ -4717,7 +4717,7 @@
       }else if(sDetalView === "IG01"){//90 입고
         sTable = ["__metadata","Uuid","Mblnr","Mjahr","BudatGr","BelnrGr","GjahrGr","SmblnGr","SjahrGr","Reqyr","Reqno","Reqmu","Blino","Bliyr","Loekz","Eccno","Eccyr","Cclno","Cclyr","Bukrs","Ekorg","Lifnr","Bktxt","Grche", "CreatedType"]
       }else if(sDetalView.indexOf("EX") >= 0){//130 부대비
-        sTable = ["__metadata","Uuid","Feeno","Feeyr","Zcdno","Loekz","Feegb","Gbno","Feeno1","Bukrs","Ekorg","Reqmu","Reqno","Reqyr","Blino","Bliyr","Cclno","Cclyr","Mblnr","Mjahr","BudatFees","LifreFees","TrlifFees","ZtermFees","IvamtFees","Wmwst1Fees","WaersFees","Zlsch","Mwskz","Zfbdt","Fbedt","Kursf","Bktxt","UnitPrice","Belnr","Gjahr","BelnrFi","GjahrFi","BelnrAp","GjahrAp","BelnrTr","GjahrTr","Mesg","Code","Zetno","RmwwrFees", "CreatedType","Zbd1tFees"]
+        sTable = ["__metadata","Uuid","Feeno","Feeyr","Zcdno","Loekz","Feegb","Gbno","Feeno1","Bukrs","Ekorg","Reqmu","Reqno","Reqyr","Blino","Bliyr","Cclno","Cclyr","Mblnr","Mjahr","BudatFees","LifreFees","TrlifFees","ZtermFees","IvamtFees","Wmwst1Fees","WaersFees","Zlsch","Mwskz","Zfbdt","Fbedt","Kursf","Bktxt","UnitPrice","Belnr","Gjahr","BelnrFi","GjahrFi","BelnrAp","GjahrAp","BelnrTr","GjahrTr","Mesg","Code","Zetno","RmwwrFees", "CreatedType","Zbd1tFees","Bupla"]
       }else if(sDetalView === "01"){//150 마감
         sTable = ["__metadata","Uuid","Ebeln","Ebelp","Budat","Imche","Belnr","Gjahr", "CreatedType"]
       }else if(sDetalView === "EC01"){//190 통관예정
