@@ -1,0 +1,50 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:ui="sap.ui.table"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:form="sap.ui.comp.smartform"
+    xmlns:sf="sap.ui.comp.smartfield">
+
+    <Dialog
+        id="CC01TaxBasePopup"
+        title="필수 선택"
+        class="sapUiContentPadding"
+        showHeader="true"
+        resizable="true"
+        draggable="true"
+        contentHeight="200px" 
+        contentWidth="350px"
+        horizontalScrolling="true"
+        verticalScrolling="true"
+        type="Standard">
+
+        <VBox class="sapUiTinyMargin">
+            <Label required="true" text="전기일" labelFor="BudatPicker"/>
+            <DatePicker
+                id="BudatPicker"
+                width="100%"
+                change="onPickerChange"
+                valueState="{valueState}"
+                valueStateText="{valueStateText}"/>
+
+            <Label text="사업장" required="true" class="sapUiTinyMarginTop"/>
+            <sf:SmartField 
+                id="SmartBupla"
+                entitySet="YI_ASIM0050N"
+                value="{Bupla}"
+                width="100%"
+                editable="true"
+                change="onSmartFieldChange">
+            </sf:SmartField>
+        </VBox>
+
+        <beginButton>
+            <Button id="CC01TaxBasePopupButton" enabled="false" text="확인" type="Emphasized" press="onDialogConfirm"/>
+        </beginButton>
+        <endButton>
+            <Button text="닫기" press="onDialogClose"/>
+        </endButton>
+    </Dialog>
+
+</core:FragmentDefinition>

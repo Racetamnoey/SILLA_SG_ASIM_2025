@@ -4711,7 +4711,7 @@
       }else if(sDetalView.indexOf("BL") >= 0){//30 BL
         sTable = ["__metadata","Uuid","Bliyr","BlinoA","Reqyr","Reqno","Reqmu","Ebeln","Bukrs","Ekorg","Ekgrp","Lifnr","Loekz","Bleno","Bldat","Bleta","Bletd","Rqetd","Rqeta","Bld1t","Bledt","Bldat2","Blgrd","Brgew","Negew","Gewei","Lgnum","Cntno","Mosno", "Kursf", "Blamt","Waers","Blitx","Blche","Eccgb","CreatedType"];
       }else if(sDetalView.indexOf("IV") >= 0){//50 IV
-        sTable = ["__metadata","Uuid","Belnr","Gjahr","BudatIv","BelnrFi","Stblg","Stjah","Reqyr","Reqno","Reqmu","Bliyr","Blino","Loekz","Bukrs","Ekorg","Ivlif","Bleno","Decno","Rmwwr","Ivamt","Wmwst1","Ivwae","Kursf","Invno","Iverm","Zlsch","Zfbdt","Zbd1t","Fbedt","Mwskz","Bktxt","Sgtxt","Clgb","Ivgb","Rfche", "CreatedType"]
+        sTable = ["__metadata","Uuid","Belnr","Gjahr","BudatIv","BelnrFi","Stblg","Stjah","Reqyr","Reqno","Reqmu","Bliyr","Blino","Loekz","Bukrs","Ekorg","Ivlif","Bleno","Decno","Rmwwr","Ivamt","Wmwst1","Ivwae","Kursf","Invno","Iverm","Zlsch","Zfbdt","Zbd1t","Fbedt","Mwskz","Bktxt","Sgtxt","Clgb","Ivgb","Rfche", "CreatedType", "Bupla"]
       }else if(sDetalView.indexOf("CC") >= 0){//70 수입통관
         sTable = ["__metadata","Uuid","Cclno","Cclyr","Reqmu","Reqno","Reqyr","Reqdt","Blino","Bliyr","Eccno","Eccyr","Decno","Loekz","Bukrs","Ekorg","Cclif","Decdt","Ccldt","Ccper","Ccamt","Ccamtk","Ccvat1","Ccvat2","Hwbas","Ccwae","Ccwaek","Ccrsf","Ccdat1","Ccdat2","Cclog","Ccmos","Cclgort","Ccltx", "Kzbzg", "CreatedType"]
       }else if(sDetalView === "IG01"){//90 입고

@@ -64,9 +64,16 @@
         "uri": "/sap/opu/odata/sap/YUI_ASIM0050N_O2/",
         "type": "OData",
         "settings": {
-          "annotations": [],
+          "annotations": ["annotation_asim05Service"],
           "localUri": "localService/metadata_j.xml",
           "odataVersion": "2.0"
+        }
+      },
+      "annotation_asim05Service": {
+        "type": "ODataAnnotation",
+        "uri": "annotations/YI_ASIM0050N.xml",
+        "settings": {
+          "localUri": "annotations/YI_ASIM0050N.xml"
         }
       },
       "asim06Service": {

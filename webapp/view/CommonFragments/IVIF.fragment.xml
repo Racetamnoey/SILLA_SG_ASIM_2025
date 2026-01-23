@@ -77,7 +77,10 @@
 				<!-- 세금코드 -->
 				<s:SmartField id="Mwskz"  value="{Mwskz}" mandatory="true" change="onIvTaxRate($event,'Mwskz')"/>
 			</GroupElement>
-          
+			<GroupElement>
+				<!-- 사업장 -->
+				<s:SmartField id="Bupla"  value="{Bupla}" visible="true" mandatory="true" clientSideMandatoryCheck="true" change="onSmartFieldChange"/>
+			</GroupElement>
         </Group>
 		<Group>
 			<GroupElement>
