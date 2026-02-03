@@ -19,6 +19,7 @@
     "scripts": {
         "start": "fiori run --open \"test/flpSandbox.html?sap-ui-xx-viewCache=false#ASIM-MAIN\"",
         "start-cus": "fiori run --config=ui5-cus.yaml --open \"test/flpSandbox.html?sap-ui-xx-viewCache=false#ASIM-MAIN\"",
+        "start-prd": "fiori run --config=ui5-prd.yaml --open \"test/flpSandbox.html?sap-ui-xx-viewCache=false#ASIM-MAIN\"",
         "start-test": "fiori run --config=ui5-test.yaml --open \"test/flpSandbox.html?sap-ui-xx-viewCache=false#ASIM-MAIN\"",
         "start-local": "fiori run --config ./ui5-local.yaml --open \"test/flpSandbox.html?sap-ui-xx-viewCache=false#ASIM-MAIN\"",
         "build": "ui5 build --config=ui5.yaml --clean-dest --dest dist",

@@ -45,7 +45,7 @@
                             <m:Button text="수입이력" id="logViewBtn" press="onPressLog" type="Default" enabled="{listView>/createButton}"/>
                             <m:Button text="부대비생성" id="createExBtn" press="onPressEX" type="Default" enabled="{listView>/createButton}"/>
                             <m:Button text="의제매입세" id="deemedVatBtn" press="onPressDeemedVat" type="Default" enabled="{listView>/createButton}"/>
-                            <m:Button text="과세표준전표" id="createTaxBaseDocBtn" press="onPressMenu" type="Default" enabled="{listView>/createButton}"/>
+                            <!-- <m:Button text="과세표준전표" id="createTaxBaseDocBtn" press="onPressMenu" type="Default" enabled="{listView>/createButton}"/> -->
                             <m:ToolbarSeparator />
                         </m:content>
                     </m:Toolbar>

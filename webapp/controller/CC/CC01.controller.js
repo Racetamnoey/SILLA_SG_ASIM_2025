@@ -802,300 +802,300 @@
 		// 과표전이 없는 통관 문서는 입고 문서 생성 불가
 
 		//과세표준전표 메뉴
-		onPressMenu: function() {
-			var oView = this.getView(),
-			oButton = oView.byId("createTaxBaseDocBtn");
+		// onPressMenu: function() {
+		// 	var oView = this.getView(),
+		// 	oButton = oView.byId("createTaxBaseDocBtn");
 
-			if (!this._oMenuFragment) {
-				this._oMenuFragment = Fragment.load({
-					id: oView.getId(),
-					name: "asim.view.CC.Fragments.CC01Menu",
-					controller: this
-				}).then(function(oMenu) {
-					oMenu.openBy(oButton);
-					this._oMenuFragment = oMenu;
-					return this._oMenuFragment;
-				}.bind(this));
-			} else {
-				this._oMenuFragment.openBy(oButton);
-			}
-		},
+		// 	if (!this._oMenuFragment) {
+		// 		this._oMenuFragment = Fragment.load({
+		// 			id: oView.getId(),
+		// 			name: "asim.view.CC.Fragments.CC01Menu",
+		// 			controller: this
+		// 		}).then(function(oMenu) {
+		// 			oMenu.openBy(oButton);
+		// 			this._oMenuFragment = oMenu;
+		// 			return this._oMenuFragment;
+		// 		}.bind(this));
+		// 	} else {
+		// 		this._oMenuFragment.openBy(oButton);
+		// 	}
+		// },
 
-		onPressCancelTaxBaseDoc: function (params) {
-			var oSmartTable = this.byId("smartTable");
-            var oTable = oSmartTable.getTable();
-            var aSelectedIndices = oTable.getSelectedIndices();
-			var oView = this.getView();
+		// onPressCancelTaxBaseDoc: function (params) {
+		// 	var oSmartTable = this.byId("smartTable");
+        //     var oTable = oSmartTable.getTable();
+        //     var aSelectedIndices = oTable.getSelectedIndices();
+		// 	var oView = this.getView();
 
-            if (aSelectedIndices.length === 0) {
-                MessageBox.warning("과세표준전표를 취소할 문서를 선택해주세요.");
-                return;
-            }
-            if (aSelectedIndices.length > 1) {
-                MessageBox.warning("과세표준전표는 다중 선택이 불가능합니다.");
-                return;
-            }
+        //     if (aSelectedIndices.length === 0) {
+        //         MessageBox.warning("과세표준전표를 취소할 문서를 선택해주세요.");
+        //         return;
+        //     }
+        //     if (aSelectedIndices.length > 1) {
+        //         MessageBox.warning("과세표준전표는 다중 선택이 불가능합니다.");
+        //         return;
+        //     }
 
-            var iSelectedIndex = aSelectedIndices[0];
-            var oContext = oTable.getContextByIndex(iSelectedIndex);
+        //     var iSelectedIndex = aSelectedIndices[0];
+        //     var oContext = oTable.getContextByIndex(iSelectedIndex);
 
-            if (!oContext) {
-                MessageBox.error("선택된 데이터의 정보를 읽을 수 없습니다.");
-                return;
-            }
+        //     if (!oContext) {
+        //         MessageBox.error("선택된 데이터의 정보를 읽을 수 없습니다.");
+        //         return;
+        //     }
 
-			var oData = oContext.getObject();
-            var sUuid = oData.Uuid; // UUID 값 추출
+		// 	var oData = oContext.getObject();
+        //     var sUuid = oData.Uuid; // UUID 값 추출
 
-			MessageBox.confirm("과세표준전표를 취소하시겠습니까?", {
-                title: "확인",
-                actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-                emphasizedAction: MessageBox.Action.OK,
-                onClose: function (sAction) {
-                    if (sAction === MessageBox.Action.OK) {
-                        this._callCancelTaxBaseDocAction(sUuid, oSmartTable);
-                    }
-                }.bind(this)
-            });
-		},
+		// 	MessageBox.confirm("과세표준전표를 취소하시겠습니까?", {
+        //         title: "확인",
+        //         actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+        //         emphasizedAction: MessageBox.Action.OK,
+        //         onClose: function (sAction) {
+        //             if (sAction === MessageBox.Action.OK) {
+        //                 this._callCancelTaxBaseDocAction(sUuid, oSmartTable);
+        //             }
+        //         }.bind(this)
+        //     });
+		// },
 
 
-		onPressOpenTaxBaseDialog: function (sPath, sKey) {
-            var oSmartTable = this.byId("smartTable");
-            var oTable = oSmartTable.getTable();
-            var aSelectedIndices = oTable.getSelectedIndices();
-			var oView = this.getView();
+		// onPressOpenTaxBaseDialog: function (sPath, sKey) {
+        //     var oSmartTable = this.byId("smartTable");
+        //     var oTable = oSmartTable.getTable();
+        //     var aSelectedIndices = oTable.getSelectedIndices();
+		// 	var oView = this.getView();
 
-            if (aSelectedIndices.length === 0) {
-                MessageBox.warning("과세표준전표를 생성할 문서를 선택해주세요.");
-                return;
-            }
-            if (aSelectedIndices.length > 1) {
-                MessageBox.warning("과세표준전표는 다중 선택이 불가능합니다.");
-                return;
-            }
+        //     if (aSelectedIndices.length === 0) {
+        //         MessageBox.warning("과세표준전표를 생성할 문서를 선택해주세요.");
+        //         return;
+        //     }
+        //     if (aSelectedIndices.length > 1) {
+        //         MessageBox.warning("과세표준전표는 다중 선택이 불가능합니다.");
+        //         return;
+        //     }
 
-            var iSelectedIndex = aSelectedIndices[0];
-            var oContext = oTable.getContextByIndex(iSelectedIndex);
+        //     var iSelectedIndex = aSelectedIndices[0];
+        //     var oContext = oTable.getContextByIndex(iSelectedIndex);
 
-            if (!oContext) {
-                MessageBox.error("선택된 데이터의 정보를 읽을 수 없습니다.");
-                return;
-            }
+        //     if (!oContext) {
+        //         MessageBox.error("선택된 데이터의 정보를 읽을 수 없습니다.");
+        //         return;
+        //     }
 
-            var oData = oContext.getObject();
-            var sUuid = oData.Uuid; // UUID 값 추출
-			var oModel = this.getOwnerComponent().getModel('asim05Service');
-            var oFragmentPath = "asim.view.CC.Fragments.CC01TaxBasePopup";
-            var oDialog = sap.ui.xmlfragment(this.getView().getId(), oFragmentPath, this);
+        //     var oData = oContext.getObject();
+        //     var sUuid = oData.Uuid; // UUID 값 추출
+		// 	var oModel = this.getOwnerComponent().getModel('asim05Service');
+        //     var oFragmentPath = "asim.view.CC.Fragments.CC01TaxBasePopup";
+        //     var oDialog = sap.ui.xmlfragment(this.getView().getId(), oFragmentPath, this);
 			
-			oView.addDependent(oDialog);
-			oDialog.setModel(oModel);
+		// 	oView.addDependent(oDialog);
+		// 	oDialog.setModel(oModel);
             
-            var oTempContext = oModel.createEntry("/YI_ASIM0050N", {
-				properties: { Bupla: "" }
-			});
+        //     var oTempContext = oModel.createEntry("/YI_ASIM0050N", {
+		// 		properties: { Bupla: "" }
+		// 	});
             
-			oDialog.setBindingContext(oTempContext);
+		// 	oDialog.setBindingContext(oTempContext);
 
-            var oAdjustButton = sap.ui.core.Fragment.byId(this.getView().getId(), "CC01TaxBasePopupButton");
-            var oDatePicker   = sap.ui.core.Fragment.byId(this.getView().getId(), "BudatPicker");
-            var oSmartBupla   = sap.ui.core.Fragment.byId(this.getView().getId(), "SmartBupla"); // XML에 정의한 ID
+        //     var oAdjustButton = sap.ui.core.Fragment.byId(this.getView().getId(), "CC01TaxBasePopupButton");
+        //     var oDatePicker   = sap.ui.core.Fragment.byId(this.getView().getId(), "BudatPicker");
+        //     var oSmartBupla   = sap.ui.core.Fragment.byId(this.getView().getId(), "SmartBupla"); // XML에 정의한 ID
             
-            oAdjustButton.setEnabled(false); // 초기 비활성화
+        //     oAdjustButton.setEnabled(false); // 초기 비활성화
 
-            var fnCheckValidation = function() {
-                var sDateVal = oDatePicker.getDateValue();
-                var sBuplaVal = oTempContext.getProperty("Bupla"); // 스마트 필드 값은 컨텍스트에서 조회
+        //     var fnCheckValidation = function() {
+        //         var sDateVal = oDatePicker.getDateValue();
+        //         var sBuplaVal = oTempContext.getProperty("Bupla"); // 스마트 필드 값은 컨텍스트에서 조회
 
-                // 둘 다 값이 존재해야 버튼 활성화
-                if (sDateVal && sBuplaVal) {
-                    oAdjustButton.setEnabled(true);
-                } else {
-                    oAdjustButton.setEnabled(false);
-                }
-            };
+        //         // 둘 다 값이 존재해야 버튼 활성화
+        //         if (sDateVal && sBuplaVal) {
+        //             oAdjustButton.setEnabled(true);
+        //         } else {
+        //             oAdjustButton.setEnabled(false);
+        //         }
+        //     };
 
-            // 날짜 변경 시 체크
-            oDatePicker.attachChange(function(oEvent) {
-                fnCheckValidation();
-            });
+        //     // 날짜 변경 시 체크
+        //     oDatePicker.attachChange(function(oEvent) {
+        //         fnCheckValidation();
+        //     });
 
-            // 스마트 필드 변경 시 체크 (엔터 혹은 포커스 아웃 시 발생)
-            oSmartBupla.attachChange(function(oEvent) {
-                fnCheckValidation(); 
-            });
+        //     // 스마트 필드 변경 시 체크 (엔터 혹은 포커스 아웃 시 발생)
+        //     oSmartBupla.attachChange(function(oEvent) {
+        //         fnCheckValidation(); 
+        //     });
 
-            oAdjustButton.attachPress(function() {
-                // 날짜 포맷팅
-                var dateString = oDatePicker.getDateValue();
-                var oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" }); // 패턴 명시 권장
-                var selectedDate = oDateFormat.format(dateString);
+        //     oAdjustButton.attachPress(function() {
+        //         // 날짜 포맷팅
+        //         var dateString = oDatePicker.getDateValue();
+        //         var oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" }); // 패턴 명시 권장
+        //         var selectedDate = oDateFormat.format(dateString);
                 
-                // 사업장 값 가져오기
-                var sSelectedBupla = oTempContext.getProperty("Bupla");
+        //         // 사업장 값 가져오기
+        //         var sSelectedBupla = oTempContext.getProperty("Bupla");
 
-                this.onPressCreateTaxBaseDoc(sUuid, sSelectedBupla, selectedDate);
+        //         this.onPressCreateTaxBaseDoc(sUuid, sSelectedBupla, selectedDate);
                 
-                oDialog.close();
-            }.bind(this));
+        //         oDialog.close();
+        //     }.bind(this));
 
 
-            oDialog.attachAfterClose(function() {
-                if (oTempContext) {
-                    oModel.deleteCreatedEntry(oTempContext);
-                }
-                oDialog.destroy();
-            }.bind(this));
+        //     oDialog.attachAfterClose(function() {
+        //         if (oTempContext) {
+        //             oModel.deleteCreatedEntry(oTempContext);
+        //         }
+        //         oDialog.destroy();
+        //     }.bind(this));
 
-            oDialog.open();
-        },
+        //     oDialog.open();
+        // },
 
-        onDialogClose: function (oEvent) {
-            oEvent.getSource().getParent().close();
-            this.getView().setBusy(false);
-        },
+        // onDialogClose: function (oEvent) {
+        //     oEvent.getSource().getParent().close();
+        //     this.getView().setBusy(false);
+        // },
 
 
-		onPressCreateTaxBaseDoc: function (sUuid, sSelectedBupla, selectedDate) {
-            MessageBox.confirm("과세표준전표를 생성하시겠습니까?", {
-                title: "확인",
-                actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-                emphasizedAction: MessageBox.Action.OK,
-                onClose: function (sAction) {
-                    if (sAction === MessageBox.Action.OK) {
-                        this._callCreateTaxBaseDocAction(sUuid, sSelectedBupla, selectedDate);
-                    }
-                }.bind(this)
-            });
-        },
+		// onPressCreateTaxBaseDoc: function (sUuid, sSelectedBupla, selectedDate) {
+        //     MessageBox.confirm("과세표준전표를 생성하시겠습니까?", {
+        //         title: "확인",
+        //         actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+        //         emphasizedAction: MessageBox.Action.OK,
+        //         onClose: function (sAction) {
+        //             if (sAction === MessageBox.Action.OK) {
+        //                 this._callCreateTaxBaseDocAction(sUuid, sSelectedBupla, selectedDate);
+        //             }
+        //         }.bind(this)
+        //     });
+        // },
 
-        /**
-         * Function Import 호출 (비공개 헬퍼 함수)
-         */
-        _callCreateTaxBaseDocAction: function (sUuid, sBupla, sDate) {
-			var oSmartTable = this.byId("smartTable");
-            var oModel = this.getOwnerComponent().getModel("asim07Service");
-            var that = this; 
+        // /**
+        //  * Function Import 호출 (비공개 헬퍼 함수)
+        //  */
+        // _callCreateTaxBaseDocAction: function (sUuid, sBupla, sDate) {
+		// 	var oSmartTable = this.byId("smartTable");
+        //     var oModel = this.getOwnerComponent().getModel("asim07Service");
+        //     var that = this; 
 
-            this.getView().setBusy(true);
+        //     this.getView().setBusy(true);
 
-            oModel.callFunction("/CreateTaxBaseDocument", {
-                method: "POST",
-                urlParameters: {
-                    "Uuid": sUuid,
-					"Budat": sDate,
-					"Bupla": sBupla
-                },
-                success: function (oData, response) {
-                    that.getView().setBusy(false);
+        //     oModel.callFunction("/CreateTaxBaseDocument", {
+        //         method: "POST",
+        //         urlParameters: {
+        //             "Uuid": sUuid,
+		// 			"Budat": sDate,
+		// 			"Bupla": sBupla
+        //         },
+        //         success: function (oData, response) {
+        //             that.getView().setBusy(false);
 
-                    var sSuccessMsg = "과세표준전표가 성공적으로 생성되었습니다."; // 기본값
+        //             var sSuccessMsg = "과세표준전표가 성공적으로 생성되었습니다."; // 기본값
 
-                    // 'sap-message' 헤더 확인
-                    if (response.headers["sap-message"]) {
-                        try {
-                            // 헤더는 JSON String 형태이므로 파싱 필요
-                            var oMsgData = JSON.parse(response.headers["sap-message"]);
+        //             // 'sap-message' 헤더 확인
+        //             if (response.headers["sap-message"]) {
+        //                 try {
+        //                     // 헤더는 JSON String 형태이므로 파싱 필요
+        //                     var oMsgData = JSON.parse(response.headers["sap-message"]);
                             
-                            // 백엔드에서 new_message_with_text로 보낸 텍스트 가져오기
-                            if (oMsgData.message) {
-                                sSuccessMsg = oMsgData.message;
-                            }
-                        } catch (e) {
-                            console.error("SAP 메시지 파싱 에러", e);
-                        }
-                    }
+        //                     // 백엔드에서 new_message_with_text로 보낸 텍스트 가져오기
+        //                     if (oMsgData.message) {
+        //                         sSuccessMsg = oMsgData.message;
+        //                     }
+        //                 } catch (e) {
+        //                     console.error("SAP 메시지 파싱 에러", e);
+        //                 }
+        //             }
 
-                    // 백엔드 메시지로 MessageBox 출력
-                    MessageBox.success(sSuccessMsg);
+        //             // 백엔드 메시지로 MessageBox 출력
+        //             MessageBox.success(sSuccessMsg);
 
-                    if (oSmartTable) {
-                        oSmartTable.rebindTable();
-                    }
-                },
-                error: function (oError) {
-                    that.getView().setBusy(false);
+        //             if (oSmartTable) {
+        //                 oSmartTable.rebindTable();
+        //             }
+        //         },
+        //         error: function (oError) {
+        //             that.getView().setBusy(false);
 
-                    var sMsg = "전표 생성 중 오류가 발생했습니다.";
-                    try {
-                        // 에러 응답 파싱
-                        var oErrResponse = JSON.parse(oError.responseText);
+        //             var sMsg = "전표 생성 중 오류가 발생했습니다.";
+        //             try {
+        //                 // 에러 응답 파싱
+        //                 var oErrResponse = JSON.parse(oError.responseText);
                         
-                        // OData V2 에러 구조에서 메시지 추출
-                        if (oErrResponse.error && oErrResponse.error.message) {
-                            sMsg = oErrResponse.error.message.value;
-                        }
-                    } catch (e) {
-                        console.error("SAP 메시지 파싱 에러", e);
-                    }
+        //                 // OData V2 에러 구조에서 메시지 추출
+        //                 if (oErrResponse.error && oErrResponse.error.message) {
+        //                     sMsg = oErrResponse.error.message.value;
+        //                 }
+        //             } catch (e) {
+        //                 console.error("SAP 메시지 파싱 에러", e);
+        //             }
                     
-                    MessageBox.error(sMsg);
-                }
-            });
-        },
+        //             MessageBox.error(sMsg);
+        //         }
+        //     });
+        // },
 
 
-		// 과세표준전표 취소
-		_callCancelTaxBaseDocAction : function (sUuid, oSmartTable) {
-            var oModel = this.getOwnerComponent().getModel("asim07Service");
-            var that = this; 
+		// // 과세표준전표 취소
+		// _callCancelTaxBaseDocAction : function (sUuid, oSmartTable) {
+        //     var oModel = this.getOwnerComponent().getModel("asim07Service");
+        //     var that = this; 
 
-            this.getView().setBusy(true);
+        //     this.getView().setBusy(true);
 
-            oModel.callFunction("/CancelTaxBaseDocument", {
-                method: "POST",
-                urlParameters: {
-                    "Uuid": sUuid
-                },
-                success: function (oData, response) {
-                    that.getView().setBusy(false);
+        //     oModel.callFunction("/CancelTaxBaseDocument", {
+        //         method: "POST",
+        //         urlParameters: {
+        //             "Uuid": sUuid
+        //         },
+        //         success: function (oData, response) {
+        //             that.getView().setBusy(false);
 
-                    var sSuccessMsg = "과세표준전표가 성공적으로 취소되었습니다."; // 기본값
+        //             var sSuccessMsg = "과세표준전표가 성공적으로 취소되었습니다."; // 기본값
 
-                    // 'sap-message' 헤더 확인
-                    if (response.headers["sap-message"]) {
-                        try {
-                            // 헤더는 JSON String 형태이므로 파싱 필요
-                            var oMsgData = JSON.parse(response.headers["sap-message"]);
+        //             // 'sap-message' 헤더 확인
+        //             if (response.headers["sap-message"]) {
+        //                 try {
+        //                     // 헤더는 JSON String 형태이므로 파싱 필요
+        //                     var oMsgData = JSON.parse(response.headers["sap-message"]);
                             
-                            // 백엔드에서 new_message_with_text로 보낸 텍스트 가져오기
-                            if (oMsgData.message) {
-                                sSuccessMsg = oMsgData.message;
-                            }
-                        } catch (e) {
-                            console.error("SAP 메시지 파싱 에러", e);
-                        }
-                    }
+        //                     // 백엔드에서 new_message_with_text로 보낸 텍스트 가져오기
+        //                     if (oMsgData.message) {
+        //                         sSuccessMsg = oMsgData.message;
+        //                     }
+        //                 } catch (e) {
+        //                     console.error("SAP 메시지 파싱 에러", e);
+        //                 }
+        //             }
 
-                    // 백엔드 메시지로 MessageBox 출력
-                    MessageBox.success(sSuccessMsg);
+        //             // 백엔드 메시지로 MessageBox 출력
+        //             MessageBox.success(sSuccessMsg);
 
-                    if (oSmartTable) {
-                        oSmartTable.rebindTable();
-                    }
-                },
-                error: function (oError) {
-                    that.getView().setBusy(false);
+        //             if (oSmartTable) {
+        //                 oSmartTable.rebindTable();
+        //             }
+        //         },
+        //         error: function (oError) {
+        //             that.getView().setBusy(false);
 
-                    var sMsg = "전표 취소 중 오류가 발생했습니다.";
-                    try {
-                        // 에러 응답 파싱
-                        var oErrResponse = JSON.parse(oError.responseText);
+        //             var sMsg = "전표 취소 중 오류가 발생했습니다.";
+        //             try {
+        //                 // 에러 응답 파싱
+        //                 var oErrResponse = JSON.parse(oError.responseText);
                         
-                        // OData V2 에러 구조에서 메시지 추출
-                        if (oErrResponse.error && oErrResponse.error.message) {
-                            sMsg = oErrResponse.error.message.value;
-                        }
-                    } catch (e) {
-                        console.error("SAP 메시지 파싱 에러", e);
-                    }
+        //                 // OData V2 에러 구조에서 메시지 추출
+        //                 if (oErrResponse.error && oErrResponse.error.message) {
+        //                     sMsg = oErrResponse.error.message.value;
+        //                 }
+        //             } catch (e) {
+        //                 console.error("SAP 메시지 파싱 에러", e);
+        //             }
                     
-                    MessageBox.error(sMsg);
-                }
-            });
+        //             MessageBox.error(sMsg);
+        //         }
+        //     });
 
-		},
+		// },
 
 
 

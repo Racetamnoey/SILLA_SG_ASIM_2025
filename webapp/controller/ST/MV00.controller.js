@@ -2563,6 +2563,7 @@
                 codeFilters.push(new Filter("Reqmu", "EQ", oObject.Reqmu))
                 codeFilters.push(new Filter("Zcdno", "EQ", oObject.Zcdno))
                 codeFilters.push(new Filter("Loekz", "EQ", ''))
+                codeFilters.push(new Filter("Uuid", "NE", oObject.Uuid))
 
                 var aSameRefDoc = await self._getODataRead(oModel, '/YI_ASIM0130N', codeFilters);
                 
