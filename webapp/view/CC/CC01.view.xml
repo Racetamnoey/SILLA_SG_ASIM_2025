@@ -3,7 +3,7 @@
     <DynamicPage id="dynamicPage" fitContent="true">
         <header>
             <DynamicPageHeader> 
-                <sfb:SmartFilterBar id="smartFilterBar" entitySet="YI_ASIM0070N" search="onSearch" filterBarExpanded="false" enableBasicSearch="true" basicSearchFieldName="Bukrs, Ekorg, Reqmu, Cclno, Decno, Decdt, Ccldt, Ccper, Cclif, Cclgort, Blino, Bleno, Bletd, Bleta, Reqno, Cont1, Cont2, Opdat, Opnum" persistencyKey="UniqueAndStablePersistencyKey">
+                <sfb:SmartFilterBar id="smartFilterBar" entitySet="YI_ASIM0070N" search="onSearch" filterBarExpanded="false" enableBasicSearch="true" basicSearchFieldName="Bukrs, Ekorg, Reqmu, Cclno, Decno, Decdt, Ccldt, Ccper, Cclif, Cclgort, Blino, Bleno, Bletd, Bleta, Reqno, Cont1, Cont2, Opdat, Opnum" persistencyKey="pCCFilterkey">
                     <sfb:controlConfiguration>
                         <!-- 화면에 기본적으로 보여줄 필터 추가 key 속성에 필드값 입력, visibleInAdvancedArea 속성은 초기 필터값으로 보여줄것인지 설정 -->
                         <sfb:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
@@ -33,7 +33,7 @@
         <content>
             <!-- entitiySet에는 뷰에 바인딩된 모델의 어떤 엔티티셋을 테이블에 쓸건지 입력, 엔티티셋 이름은 오데이터에서 확인 가능, smartFilterId 상단 스마트 필터바 아이디값 입력, initiallyVisibleFields 화면에 보여줄 필드들 입력   -->
             <smartTable:SmartTable
-                id="smartTable" entitySet="YI_ASIM0070N" smartFilterId="smartFilterBar" tableType="Table" initiallyVisibleFields="Reqmu,Cclno,Bset,Decno,Ebeln,Cont1,Bleno,Lifnr,Decdt,Ccper,Ccldt,Cclgort,Cclif,Bleta,Blche"
+                id="smartTable" entitySet="YI_ASIM0070N" smartFilterId="smartFilterBar" tableType="Table" initiallyVisibleFields="Reqmu,Cclno,Decno,Ebeln,Cont1,Bleno,Lifnr,Decdt,Ccper,Ccldt,Cclgort,Cclif,Bleta,Blche"
                 requestAtLeastFields="Uuid" 
                 showVariantManagement="true" persistencyKey="pCCkey" cellClick="onPressCell"  enableAutoColumnWidth="true" enableAutoBinding="false" useTablePersonalisation="true" header="수입통관" showRowCount="true">
                 <!-- 테이블 상단에 커스텀이 필요할시 아래에 추가 -->

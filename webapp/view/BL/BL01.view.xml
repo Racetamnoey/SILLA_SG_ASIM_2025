@@ -12,7 +12,7 @@
         <header>
             <DynamicPageHeader>
                 <sfb:SmartFilterBar id="smartFilterBar" search="onSearch" entitySet="YI_ASIM0030N" enableBasicSearch="true" filterBarExpanded="false"
-                basicSearchFieldName="Bukrs,Ekorg,Reqmu,Blino,Ebeln,Bleno,Bleta,Bletd,Rqetd,Rqeta,Reqno,Zebeln,Reqdt,Lifre,Cont1,Cont2,Opdat,Opnum,Bbno" persistencyKey="UniqueAndStablePersistencyKey">
+                basicSearchFieldName="Bukrs,Ekorg,Reqmu,Blino,Ebeln,Bleno,Bleta,Bletd,Rqetd,Rqeta,Reqno,Zebeln,Reqdt,Lifre,Cont1,Cont2,Opdat,Opnum,Bbno" persistencyKey="pBLFilterkey">
                     <sfb:controlConfiguration>
                         <!-- 화면에 기본적으로 보여줄 필터 추가 key 속성에 필드값 입력, visibleInAdvancedArea 속성은 초기 필터값으로 보여줄것인지 설정 -->
                         <sfb:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>

@@ -3,7 +3,7 @@
     <DynamicPage id="dynamicPage" fitContent="true"  >
         <header>
             <DynamicPageHeader>
-                <sfb:SmartFilterBar   id="smartFilterBar" search="onSearch" entitySet="YI_ASIM0010N" enableBasicSearch="true" filterBarExpanded="false" basicSearchFieldName="Reqyr, Reqno, Reqmu, Reqdt, Bukrs, Ekorg, Ekgrp, Lifnr, Lifre, Inco1, Inco2, Zterm, Zcdno1, Zcdno2, Zcdno3, Zcdno4, Opdat, Opbnk, Opnum, Pterm, Zbd1t, Pedat, Pdate, Oedat, Oplif, Sdate, Edate, Colif, Filif, Cont1, Cont2, Acdat, Bokno, Conrt, Bbdat, BBgb, Rqche, BBno, BBlif, Crtnm, Crtdt, Crttm " persistencyKey="UniqueAndStablePersistencyKey">
+                <sfb:SmartFilterBar   id="smartFilterBar" search="onSearch" entitySet="YI_ASIM0010N" enableBasicSearch="true" filterBarExpanded="false" basicSearchFieldName="Reqyr, Reqno, Reqmu, Reqdt, Bukrs, Ekorg, Ekgrp, Lifnr, Lifre, Inco1, Inco2, Zterm, Zcdno1, Zcdno2, Zcdno3, Zcdno4, Opdat, Opbnk, Opnum, Pterm, Zbd1t, Pedat, Pdate, Oedat, Oplif, Sdate, Edate, Colif, Filif, Cont1, Cont2, Acdat, Bokno, Conrt, Bbdat, BBgb, Rqche, BBno, BBlif, Crtnm, Crtdt, Crttm " persistencyKey="pIMFilterkey">
                     <sfb:controlConfiguration>
                         <!-- 화면에 기본적으로 보여줄 필터 추가 key 속성에 필드값 입력, visibleInAdvancedArea 속성은 초기 필터값으로 보여줄것인지 설정 -->
                         <sfb:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
