@@ -174,42 +174,38 @@ sap.ui.define([
 		selectedPaths: "",
 
 		//09.13 이연성 팝업 신규 버전 추가
-		onTableItemSelectionChange: function (oEvent) {
+		onTableItemSelectionChange: async function (oEvent) {
 			var oSmartTable, oTable, oButton, aSelectedItems;
+			var bIsBlReference = false;
 			oButton = this.getView().byId("IV01PopupBtn");
 			oSmartTable = this.byId("IV01PopupST");
-			if(oButton === undefined){
+			if (oButton === undefined) {
 				oButton = this.getView().byId("IV02PopupBtn");
 				oSmartTable = this.byId("IV02PopupST");
+				bIsBlReference = true;
+			}
+			if (!oSmartTable || !oButton) {
+				return;
 			}
 			oTable = oSmartTable.getTable();
 			aSelectedItems = oTable.getSelectedItems();
 
-			// 선택된 아이템들 필요 정보를 모읍니다.
+			if (!aSelectedItems.length) {
+				this.selectedPaths = "";
+				oButton.setEnabled(false);
+				return;
+			}
+
 			var aSelectedPaths = aSelectedItems.map(function (oItem) {
 				return oItem.getBindingContext().getPath();
 			});
-			
-			
 
-			// '|' 로 구분하여 문자열로 만듭니다.
 			this.selectedPaths = aSelectedPaths.join("|");
 
-			console.log("Selected Paths:", this.selectedPaths);
-
-			// Uuid 값들을 추출합니다.
 			var aSelectedUuids = aSelectedPaths.map(function (sPath) {
 				var match = sPath.match(/guid'(.+?)'/);
 				return match ? match[1] : null;
 			});
-
-			// 첫 번째 Uuid 값으로 모든 Uuid 값을 확인합니다.
-			/*
-			var sFirstUuid = aSelectedUuids[0];
-			var bAllUuidsSame = aSelectedUuids.every(function (sUuid) {
-				return sUuid === sFirstUuid;
-			});
-			*/
 
 			// bl 번호기준 
 			var checkRow = oEvent.getSource().getSelectedItems();
@@ -219,20 +215,176 @@ sap.ui.define([
 			});
 
 			if (!bAllUuidsSame) {
-				// 분기처리: Uuid 값이 다른 항목이 선택되었습니다.
 				oButton.setEnabled(false);
 				MessageBox.warning("참조 문서의 B/L 번호가 다릅니다. 동일한 B/L 번호를 참조 선택해 주세요.");
 				oTable.removeSelections();
-				this.selectedPaths = ""; // 선택된 경로를 초기화합니다.
-			} else if (this.selectedPaths.length === 0) {
-				oButton.setEnabled(false);
-			} else {
-				oButton.setEnabled(true);
+				this.selectedPaths = ""; 
+				return;
 			}
+
+			if (this.selectedPaths.length === 0) {
+				oButton.setEnabled(false);
+				return;
+			}
+
+			if (bIsBlReference) {
+				var oFirstRow = aSelectedItems[0].getBindingContext().getObject();
+				var sReqmu = oFirstRow ? oFirstRow.Reqmu : "";
+
+				try {
+					var oCheckResult = await this._checkAdvanceTransfer(sReqmu);
+					if (oCheckResult && oCheckResult.valid === false) {
+						oButton.setEnabled(false);
+						MessageBox.error(oCheckResult.message || "선급/선급전환 문서 확인 중 오류가 발생했습니다.");
+						oTable.removeSelections();
+						this.selectedPaths = "";
+						return;
+					}
+				} catch (error) {
+					console.error("Advance transfer validation failed:", error);
+					oButton.setEnabled(false);
+					MessageBox.error("선급/선급전환 문서 확인 중 오류가 발생했습니다.");
+					oTable.removeSelections();
+					this.selectedPaths = "";
+					return;
+				}
+			}
+
+			oButton.setEnabled(true);
 		},
+
+		_checkAdvanceTransfer : async function (pReqmu) {
+			if (!pReqmu) {
+				return { valid: true };
+			}
+
+			var codeFilters = [];
+			var oExModel = this.getOwnerComponent().getModel('asim13Service');
+			codeFilters.push(new Filter('Reqmu', FilterOperator.EQ, pReqmu));
+			codeFilters.push(new Filter('Loekz', FilterOperator.EQ, ''));
+			//선급조건 문서는 코드유형4 값이 H 또는 S
+			codeFilters.push(new Filter({
+				filters: [
+					new Filter('Zvalu4', FilterOperator.EQ, 'H'),
+					new Filter('Zvalu4', FilterOperator.EQ, 'S')
+				],
+				and: false
+			}));
+
+			var aExInfo = await this.readService(oExModel, '/YI_ASIM0130N', codeFilters);
+
+			if (!Array.isArray(aExInfo) || aExInfo.length === 0) {
+				return { valid: true };
+			}
+
+			// 선급/선급전환 문서 짝 확인 및 전기 여부 체크
+			var mByZcdno = {};
+			aExInfo.forEach(function (oItem) {
+				if (!oItem || !oItem.Zcdno) {
+					return;
+				}
+				if (!mByZcdno[oItem.Zcdno]) {
+					mByZcdno[oItem.Zcdno] = [];
+				}
+				mByZcdno[oItem.Zcdno].push(oItem);
+			});
+
+			var aMissingCodes = [];
+			var aUnposted = [];
+
+			aExInfo.forEach(function (oItem) {
+				if (!oItem) {
+					return;
+				}
+				var bPosted = (oItem.Postgb === true);
+				if (!bPosted) {
+					aUnposted.push(oItem);
+				}
+				if (oItem.Zvalu5) {
+					var aPair = mByZcdno[oItem.Zvalu5];
+					if (!aPair || aPair.length === 0) {
+						aMissingCodes.push(oItem.Zvalu5);
+					}
+				}
+			});
+
+			var aMessages = [];
+			if (aMissingCodes.length > 0) {
+				var aUniqueMissing = Array.from(new Set(aMissingCodes));
+				var mAdvanceCodeText = await this._getAdvanceCodeTextMap();
+				var aMissingNames = aUniqueMissing.map(function (sCode) {
+					return mAdvanceCodeText[sCode] || sCode;
+				});
+				aMessages.push("선급/선급전환 문서 중 미생성 건이 존재합니다. 누락 코드: " + aMissingNames.join(", "));
+			}
+			if (aUnposted.length > 0) {
+				aMessages.push("선급/선급전환 문서 중 미전기 건이 존재합니다. 전기 처리 후 진행해주세요.");
+			}
+
+			if (aMessages.length > 0) {
+				return {
+					valid: false,
+					message: aMessages.join("\n")
+				};
+			}
+
+			return { valid: true };
+		},
+
+		_getAdvanceCodeTextMap: async function () {
+			if (this._advanceCodeTextMap) {
+				return this._advanceCodeTextMap;
+			}
+
+			if (this._advanceCodeTextMapPromise) {
+				return this._advanceCodeTextMapPromise;
+			}
+
+			var oCodeModel = this.getOwnerComponent().getModel("codeManage");
+			var aCodeFilters = [];
+			aCodeFilters.push(new Filter("Zcode", FilterOperator.EQ, "E02.ZCDNO"));
+			aCodeFilters.push(new Filter("Zvalu4", FilterOperator.NE, ""));
+
+			this._advanceCodeTextMapPromise = this.readService(oCodeModel, "/YI_ASIM0001N", aCodeFilters)
+				.then(function (aCodes) {
+					var mCodeMap = {};
+					(aCodes || []).forEach(function (oCode) {
+						if (!oCode || !oCode.Zcdno) {
+							return;
+						}
+						mCodeMap[oCode.Zcdno] = oCode.Ztext || oCode.Zcdno;
+					});
+					this._advanceCodeTextMap = mCodeMap;
+					return this._advanceCodeTextMap;
+				}.bind(this))
+				.catch(function () {
+					this._advanceCodeTextMap = {};
+					return this._advanceCodeTextMap;
+				}.bind(this))
+				.finally(function () {
+					this._advanceCodeTextMapPromise = null;
+				}.bind(this));
+
+			return this._advanceCodeTextMapPromise;
+		},
+
 		onSearch: function (oEvent, oTableId) {
 			this.onSmartSearch(oEvent, oTableId);
 		},
+
+		readService: function (service, entity, filters) {
+            return new Promise((resolve, reject) => {
+                service.read(entity, {
+                    filters: filters,
+                    success: function (response) {
+                        resolve(response.results);
+                    },
+                    error: function (error) {
+                        reject(error);
+                    }
+                });
+            });
+        }
 
 	});
 });
