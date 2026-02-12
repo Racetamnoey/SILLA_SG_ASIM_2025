@@ -641,7 +641,7 @@ sap.ui.define(
         var oViewModel = self.getOwnerComponent().getModel('viewManage')
 
         var oFragmentPath = "asim.view.BL.Fragments.BL01";
-        var oDialog = sap.ui.getCore().byId('application-IM-MAIN-component---BL01--BL01')
+        var oDialog = sap.ui.getCore().byId(this.getView().getId()+'--BL01')
 
 
 
@@ -756,6 +756,7 @@ sap.ui.define(
               oChangeEntites['CreatedType'] = "EX02";
               //참조문서번호는 BL문서에서 가져와야함
               oChangeEntites['Blino'] = oObject.Blino;
+              oChangeEntites['Gbno'] = oObject.Blino;
               oChangeEntites['Bliyr'] = oObject.Bliyr;
               oChangeEntites['RmwwrFees'] = oCurrentData.RmwwrFees;
               oChangeEntites['Wmwst1Fees'] = oCurrentData.Wmwst1Fees;
@@ -783,7 +784,7 @@ sap.ui.define(
                 BudatFees: oChangeEntites.BudatFees || '',
                 Feeyr: oChangeEntites.Feeyr || '',
                 Feeno: oChangeEntites.Feeno || '',
-                Gbno: oChangeEntites.Blino || '',
+                Gbno: oChangeEntites.Gbno || '',
                 LifreFees: oChangeEntites.LifreFees || '',
                 Mwskz: oChangeEntites.Mwskz || '',
                 Reqmu: oChangeEntites.Reqmu || '' || '',
