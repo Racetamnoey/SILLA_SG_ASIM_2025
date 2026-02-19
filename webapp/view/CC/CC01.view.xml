@@ -15,7 +15,8 @@
                         <sfb:ControlConfiguration key="Ccldt" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
                         <sfb:ControlConfiguration key="Ccper" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>                       
                         <sfb:ControlConfiguration key="Cclif" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
-                        <sfb:ControlConfiguration key="Cclgort" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>                       
+                        <sfb:ControlConfiguration key="Cclgort" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
+                        <sfb:ControlConfiguration key="Ekgrp" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>                      
                         <sfb:ControlConfiguration key="Blino" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>
                         <sfb:ControlConfiguration key="Cclyr" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>                       
                         <sfb:ControlConfiguration key="Bleno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></sfb:ControlConfiguration>

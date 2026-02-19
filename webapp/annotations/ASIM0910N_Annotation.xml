@@ -60,6 +60,7 @@
                     <Collection>
                         <PropertyPath>Bukrs</PropertyPath>
                         <PropertyPath>Ekorg</PropertyPath>
+                        <PropertyPath>Ekgrp</PropertyPath>
                         <PropertyPath>Reqmu</PropertyPath>
                         <PropertyPath>Ebeln</PropertyPath>
                         <PropertyPath>Cont1</PropertyPath>
