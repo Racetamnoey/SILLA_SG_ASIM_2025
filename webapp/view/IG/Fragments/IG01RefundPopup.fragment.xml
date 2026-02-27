@@ -19,7 +19,8 @@
 
     <smartFilter:SmartFilterBar
       id="IG01RefundSF"
-      entitySet="YI_ASIM0050N">
+      entitySet="YI_ASIM0050N"
+      persistencyKey="pIG01RefundPopup">
       <smartFilter:controlConfiguration>
         <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" />
         <smartFilter:ControlConfiguration key="Belnr" visibleInAdvancedArea="true" />
@@ -35,21 +36,19 @@
       id="IG01RefundST"
       entitySet="YI_ASIM0050N"
       tableType="ResponsiveTable"
-      smartFilterId="application-IM-MAIN-component---IV01--IG01RefundSF"
+      smartFilterId="IG01RefundSF"
       showRowCount="true"
       class="sapUiResponsiveContentPadding"
       alignItems="Stretch"
       enableAutoColumnWidth="true"
       enableAutoBinding="true"
       initiallyVisibleFields="Reqmu,Belnr,Gjahr,BudatIv,BelnrFi,Lifnr"
-      header="환급 인보이스 목록">
-      <smartTable:customToolbar>
-        <Toolbar>
-          <content>
-            <ToolbarSpacer />
-          </content>
-        </Toolbar>
-      </smartTable:customToolbar>
+      header="환급 인보이스 목록"
+      showVariantManagement="true"
+      useVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true"
+      persistencyKey="pIG01RefundPopupTableKey">
       <Table
         mode="SingleSelectMaster"
         sticky="ColumnHeaders,HeaderToolbar"

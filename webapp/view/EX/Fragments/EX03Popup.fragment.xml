@@ -22,11 +22,13 @@
     <smartFilter:SmartFilterBar
       id="EX03PopupSF"
       search="onSearch($event,'EX03PopupST')"
-      entitySet="YI_ASIM0133N">
+      entitySet="YI_ASIM0133N"
+      persistencyKey="pEX03Popup">
 
       <smartFilter:controlConfiguration>
         <smartFilter:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
                         <smartFilter:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
+                        <smartFilter:ControlConfiguration key="Ekgrp" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
                         <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
                         <smartFilter:ControlConfiguration key="Cclno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>                       
                         <smartFilter:ControlConfiguration key="Decno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
@@ -53,20 +55,19 @@
       id="EX03PopupST"
       entitySet="YI_ASIM0133N"
       tableType="ResponsiveTable"
-      smartFilterId="application-IM-MAIN-component---EX01--EX03PopupSF"
+      smartFilterId="EX03PopupSF"
       showRowCount="true"
       alignItems="Stretch"
       class="sapUiResponsiveContentPadding"
       enableAutoColumnWidth="true"
       initiallyVisibleFields="Reqmu,Cclno,Decno,Ebeln,Cont1,Bleno,Lifnr,Decdt,Ccper,Ccldt,Cclgort,Cclif,Bleta,Blche"
-      enableAutoBinding="true">
-      <smartTable:customToolbar>
-        <Toolbar >
-            <content>
-                <ToolbarSpacer />
-            </content>
-        </Toolbar>
-      </smartTable:customToolbar>
+      enableAutoBinding="true"
+      header="통관 참조생성"
+      showVariantManagement="true"
+      useVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true"
+      persistencyKey="pEX03PopupTableKey">
       <Table  
       sticky="ColumnHeaders,HeaderToolbar"
       growing="true"

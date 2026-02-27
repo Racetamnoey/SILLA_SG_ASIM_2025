@@ -24,10 +24,12 @@
     <smartFilter:SmartFilterBar
       id="IMVHSF" afterVariantLoad="test" afterVariantSave="test" beforeVariantFetch="test"
       search="onSearch($event,'IMVHST')"
-      entitySet="YI_ASIM0010N">
+      entitySet="YI_ASIM0010N"
+      persistencyKey="pIMVH">
 
       <smartFilter:controlConfiguration>
         <smartFilter:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>        
+        <smartFilter:ControlConfiguration key="Ekgrp" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
@@ -48,14 +50,20 @@
       id="IMVHST"
       entitySet="YI_ASIM0010N"
       tableType="ResponsiveTable"
-      smartFilterId="application-IM-MAIN-component---IM--IMVHSF"
+      smartFilterId="IMVHSF"
       showRowCount="true"
       
       alignItems="Stretch"
       class="sapUiResponsiveContentPadding"
       enableAutoColumnWidth="true"
       initiallyVisibleFields="Reqmu,Reqno,Reqyr,Cont1,Cont2,Lgort,Reqdt,Inco1,Zterm"
-      enableAutoBinding="true">
+      enableAutoBinding="true"
+      header="수입계약 참조생성"
+      showVariantManagement="true"
+      useVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true"
+      persistencyKey="pIMVHTableKey">
    
       <Table  
       sticky="ColumnHeaders,HeaderToolbar"

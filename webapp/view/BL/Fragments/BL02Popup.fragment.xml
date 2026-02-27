@@ -20,7 +20,14 @@
       tableType="ResponsiveTable"
       class="sapUiResponsiveContentPadding"
       initiallyVisibleFields="Reqmu,Reqno,Cont1,Lifnr,Itmno,Matnr,Werks,Reqmg,Divmg,Reqnr,Reqdt,Inco1,Zterm"
-      enableAutoBinding="true">
+      enableAutoBinding="true"
+      showRowCount="true"
+      header="B/L 선급전환"
+      showVariantManagement="true"
+      useVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true"
+      persistencyKey="pBL02PopupTableKey">
       <Table
         sticky="ColumnHeaders,HeaderToolbar"
         growing="false"

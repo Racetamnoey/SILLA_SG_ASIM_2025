@@ -22,11 +22,13 @@
     <smartFilter:SmartFilterBar
       id="EX04PopupSF"
       search="onSearch($event,'EX04PopupST')"
-      entitySet="YI_ASIM0134N">
+      entitySet="YI_ASIM0134N"
+      persistencyKey="pEX04Popup">
 
       <smartFilter:controlConfiguration>
         <smartFilter:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
         <smartFilter:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
+        <smartFilter:ControlConfiguration key="Ekgrp" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
         <smartFilter:ControlConfiguration key="Blino" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
         <smartFilter:ControlConfiguration key="Ebeln" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"></smartFilter:ControlConfiguration>
@@ -51,21 +53,20 @@
       id="EX04PopupST"
       entitySet="YI_ASIM0134N"
       tableType="ResponsiveTable"
-      smartFilterId="application-IM-MAIN-component---EX01--EX04PopupSF"
+      smartFilterId="EX04PopupSF"
       showRowCount="true"
       alignItems="Stretch"
       class="sapUiResponsiveContentPadding"
       enableAutoColumnWidth="true"
       initiallyVisibleFields="Reqmu,BelnrGr,Cclno,Ebeln,Cont1,Blino,Decno,Lifnr,BudatGr,Ccldt,Cclgort,Cclif,Bleta,Blche"
-      enableAutoBinding="true">
-      <smartTable:customToolbar>
-        <Toolbar >
-            <content>
-                <ToolbarSpacer />
-            </content>
-        </Toolbar>
-     </smartTable:customToolbar>
-     <Table
+      enableAutoBinding="true"
+      header="입고참조 생성"
+      showVariantManagement="true"
+      useVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true"
+      persistencyKey="pEX04PopupTableKey">
+      <Table
      sticky="ColumnHeaders,HeaderToolbar"
      growing="true"
      growingThreshold="1000"

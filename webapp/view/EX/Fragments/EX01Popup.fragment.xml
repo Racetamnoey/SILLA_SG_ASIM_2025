@@ -21,11 +21,13 @@
     <smartFilter:SmartFilterBar
       id="EX01PopupSF"
       search="onSearch($event,'EX01PopupST')"
-      entitySet="YI_ASIM0131N">
+      entitySet="YI_ASIM0131N"
+      persistencyKey="pEX01Popup">
 
       <smartFilter:controlConfiguration>
         <smartFilter:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>        
         <smartFilter:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Ekgrp" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqdt" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
@@ -45,22 +47,21 @@
     <smartTable:SmartTable
       id="EX01PopupST"
       entitySet="YI_ASIM0131N"
-      smartFilterId="application-IM-MAIN-component---EX01--EX01PopupSF"
+      smartFilterId="EX01PopupSF"
       class="sapUiResponsEXeContentPadding"
       showRowCount="true"
       tableType="ResponsiveTable"
       alignItems="Stretch"
       enableAutoColumnWidth="true"
       initiallyVisibleFields="Reqmu,Reqno,Cont1,Lifnr,Itmno,Matnr,Werks,Reqmg,DEXmg,Reqnr,Reqdt,Inco1,Zterm"
-      enableAutoBinding="true">
-      <smartTable:customToolbar>
-        <Toolbar >
-            <content>
-                <ToolbarSpacer />
-            </content>
-        </Toolbar>
-     </smartTable:customToolbar>
-     <Table
+      enableAutoBinding="true"
+      header="계약참조 생성"
+      showVariantManagement="true"
+      useVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true"
+      persistencyKey="pEX01PopupTableKey">
+      <Table
      sticky="ColumnHeaders,HeaderToolbar"
      growing="true"
      growingThreshold="1000"

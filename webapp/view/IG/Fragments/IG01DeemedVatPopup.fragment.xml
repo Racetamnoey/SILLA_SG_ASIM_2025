@@ -26,14 +26,19 @@
                 entitySet="YI_ASIM0103N"
                 tableType="Table"
                 requestAtLeastFields="Reqmu,Cclno,Bleno,Decno,Waersk,Ccamtk,Vlamt,Vlgb"
-                useVariantManagement="false"
+                useVariantManagement="true"
                 enableAutoColumnWidth="true"
                 enableAutoBinding="true"
                 persistencyKey="pIGDeemedVat"
                 initialise="onPreConvSmartTableInit"
                 editable="true"
                 class="sapUiResponsiveContentPadding"
-                beforeRebindTable="onDeemedVatBeforeRebind">
+                beforeRebindTable="onDeemedVatBeforeRebind"
+      showRowCount="true"
+      header="의제매입세 처리"
+      showVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true">
                 <smartTable:customData>
                     <core:CustomData key="useSmartToggle" value="false" />
                     <core:CustomData key="useSmartField" value="true" />

@@ -21,11 +21,13 @@
     <smartFilter:SmartFilterBar
       id="IV02PopupSF"
       search="onSearch($event,'IV02PopupST')"
-      entitySet="YI_ASIM0052N">
+      entitySet="YI_ASIM0052N"
+      persistencyKey="pIV02Popup">
 
       <smartFilter:controlConfiguration>
         <smartFilter:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>        
         <smartFilter:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
+        <smartFilter:ControlConfiguration key="Ekgrp" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqdt" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
@@ -46,21 +48,20 @@
       id="IV02PopupST"
       entitySet="YI_ASIM0052N"
       tableType="ResponsiveTable"
-      smartFilterId="application-IM-MAIN-component---IV01--IV02PopupSF"
+      smartFilterId="IV02PopupSF"
       showRowCount="true"
       alignItems="Stretch"
       enableAutoColumnWidth="true"
 
       initiallyVisibleFields="Reqmu,Bleno,Blino,Lifnr,Itmno,Matnr,Werks,Bletd,Bleta,Blmng,Divmg,Blmpr,Ebeln,Inco1"
-      enableAutoBinding="true">
-      <smartTable:customToolbar>
-        <Toolbar >
-            <content>
-                <ToolbarSpacer />
-            </content>
-        </Toolbar>
-     </smartTable:customToolbar>
-     <Table
+      enableAutoBinding="true"
+      header="수입Invoice 생성(B/L참조 생성)"
+      showVariantManagement="true"
+      useVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true"
+      persistencyKey="pIV02PopupTableKey">
+      <Table
      sticky="ColumnHeaders,HeaderToolbar"
      growing="true"
      growingThreshold="1000"

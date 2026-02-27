@@ -506,31 +506,36 @@ sap.ui.define([
 
 		//유형 2 다이얼로그 생성
 		createAndOpenDialog : function (fragmentPath, modelName) {
-			// 다이얼로그를 생성합니다
-			this._dialog = sap.ui.xmlfragment(this.getView().getId(), fragmentPath, this);
-			
-			// 다이얼로그가 열릴 때 실행되는 이벤트 핸들러를 추가합니다
-			this._dialog.attachAfterOpen(function() {
-				// menifest에서 API 모델을 가져옵니다
-				var oApiModel = this.getOwnerComponent().getModel(modelName);
-		
-				// 스마트 테이블과 필터에 모델을 바인딩합니다
-				this._dialog.setModel(oApiModel, modelName);
-				var oFilter = this._dialog.getContent()[0]; // 다이얼로그의 0 번째 컨텐트가 스마트 필터
-				var oTable = this._dialog.getContent()[1];  // 다이얼로그의 1 번째 컨텐트가 스마트 테이블
-				var oModel = this.getOwnerComponent().getModel(modelName);
-				oFilter.setModel(oModel);
-				oTable.setModel(oModel);
-		
+			var oDialog = sap.ui.xmlfragment(this.getView().getId(), fragmentPath, this);
+			this._dialog = oDialog;
+
+			// 다이얼로그 오픈 전 모델 바인딩
+			var oApiModel = this.getOwnerComponent().getModel(modelName);
+			var oFilter = oDialog.getContent()[0];
+			var oTable = oDialog.getContent()[1];
+			if (oApiModel) {
+				oDialog.setModel(oApiModel);
+				if (modelName) {
+					oDialog.setModel(oApiModel, modelName);
+				}
+				if (oFilter) {
+					oFilter.setModel(oApiModel);
+				}
+				if (oTable) {
+					oTable.setModel(oApiModel);
+				}
+			}
+
+			this.getView().addDependent(oDialog);
+
+			oDialog.attachAfterClose(function() {
+				oDialog.destroy();
+				if (this._dialog === oDialog) {
+					this._dialog = null;
+				}
 			}.bind(this));
 		
-			// 다이얼로그가 닫힐 때 실행되는 이벤트 핸들러를 추가합니다
-			this._dialog.attachAfterClose(function() {
-				this._dialog.destroy();
-			}.bind(this));
-		
-			// 다이얼로그를 화면에 표시합니다
-			this._dialog.open();
+			oDialog.open();
 		},
 
 		//유형 2 다이얼로그 생성

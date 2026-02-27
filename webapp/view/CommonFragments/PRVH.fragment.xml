@@ -21,7 +21,8 @@
     <smartFilter:SmartFilterBar
       id="PRVHSF"
          search="onSearch($event,'PRVHST')"
-      entitySet="YI_ASIM0013N">
+      entitySet="YI_ASIM0013N"
+      persistencyKey="pPRVH">
 
       <smartFilter:controlConfiguration>
           <smartFilter:ControlConfiguration key="Ebeln" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>        
@@ -36,12 +37,18 @@
       id="PRVHST"
       entitySet="YI_ASIM0013N"
       tableType="ResponsiveTable"
-      smartFilterId="application-IM-MAIN-component---IM--PRVHSF"
+      smartFilterId="PRVHSF"
       showRowCount="true"
       alignItems="Stretch"
       enableAutoColumnWidth="true"
       initiallyVisibleFields="Zebeln,Zebelp,Aedat,Lifnr,Zterm,Inco1,Matnr,Reqmg,Reqnr,Aufnr,Kduaf"
-      enableAutoBinding="true">
+      enableAutoBinding="true"
+      header="구매계약 참조생성"
+      showVariantManagement="true"
+      useVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true"
+      persistencyKey="pPRVHTableKey">
       <!-- <smartTable:customToolbar>
         <Toolbar >
             <content>

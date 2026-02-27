@@ -21,10 +21,12 @@
     <smartFilter:SmartFilterBar
       id="IG01PopupSF"
       search="onSearch($event,'IG01PopupST')"
-      entitySet="YI_ASIM0091N">
+      entitySet="YI_ASIM0091N"
+      persistencyKey="pIG01Popup">
 
       <smartFilter:controlConfiguration>
         <smartFilter:ControlConfiguration key="Bukrs" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>        
+        <smartFilter:ControlConfiguration key="Ekgrp" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Ekorg" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqmu" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
         <smartFilter:ControlConfiguration key="Reqno" visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"/>
@@ -46,20 +48,18 @@
       id="IG01PopupST"
       entitySet="YI_ASIM0091N"
       tableType="ResponsiveTable"
-      smartFilterId="application-IM-MAIN-component---IG01--IG01PopupSF"
+      smartFilterId="IG01PopupSF"
       showRowCount="true"
       class="sapUiResponsiveContentPadding"
       alignItems="Stretch"
       enableAutoColumnWidth="true"
       initiallyVisibleFields="Reqmu,Decno,Bleno,Lifnr,Matnr,Werks,Cclmng,Ebeln,Cont1,Ccldt,Cclgort,Cclif,Bleta"
-      enableAutoBinding="true" header="수입 통관" >
-      <smartTable:customToolbar>
-        <Toolbar >
-            <content>
-                <ToolbarSpacer />
-            </content>
-        </Toolbar>
-     </smartTable:customToolbar>
+      enableAutoBinding="true" header="수입 통관" 
+      showVariantManagement="true"
+      useVariantManagement="true"
+      useTablePersonalisation="true"
+      showTablePersonalisation="true"
+      persistencyKey="pIG01PopupTableKey">
       <Table
       sticky="ColumnHeaders,HeaderToolbar"
       growing="true"
