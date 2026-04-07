@@ -1,0 +1,28 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Dialog
+    id="igItemCopyDialog"
+    title="품목 필드 복사"
+    draggable="true"
+    resizable="true"
+    contentWidth="420px"
+    contentHeight="480px">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Text text="첫 번째 품목의 값을 일괄 복사할 필드를 선택하세요." wrapping="true" />
+        <List
+          id="igCopyFieldList"
+          class="sapUiSmallMarginTop"
+          mode="MultiSelect"
+          items="{igCopy>/fields}">
+          <StandardListItem title="{igCopy>label}" />
+        </List>
+      </VBox>
+    </content>
+    <beginButton>
+      <Button text="확인" type="Emphasized" press="onConfirmIgCopyDialog" />
+    </beginButton>
+    <endButton>
+      <Button text="취소" press="onCloseIgCopyDialog" />
+    </endButton>
+  </Dialog>
+</core:FragmentDefinition>

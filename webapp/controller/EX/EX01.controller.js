@@ -100,7 +100,7 @@ sap.ui.define(
 		},
   
 		onSearch: function (oEvent, oTableId) {
-		  this.onSmartSearch(oEvent);
+		//   this.onSmartSearch(oEvent);
 		},
   
 		setRowFeegb: function (oEvent) {
@@ -642,7 +642,7 @@ sap.ui.define(
 			
 		},
 		onSearch: function (oEvent, oTableId) {
-			this.onSmartSearch(oEvent, oTableId);
+			// this.onSmartSearch(oEvent, oTableId);
 		},
 
 		_reset: function() {

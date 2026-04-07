@@ -52,6 +52,7 @@ xmlns:u="sap.ui.unified"
 							<m:ToolbarSeparator id="uploadSeparator" visible="false" />
 							<m:Button text="생성" id="createBtn" press="onPressCreate('IMIT')"   enabled="{listView>/createButton}"/>
 							<m:Button text="삭제" id="deleteBtn" press="_buttonAction('bfItemDelete','IMIT')" enabled="{listView>/deleteButton}"/>
+							<m:Button text="복사" id="copyBtn" icon="sap-icon://copy" visible="false" press="onOpenIgCopyDialog"/>
 							<m:Button text="금액배분" id="divBtn" press="onIvPressDiv('IMIT')" visible="false"/>
 							<m:ToolbarSeparator />
 						</m:content>

@@ -80,6 +80,7 @@
       
       onInit: function () {
         this._setRouter("MV00");
+        this.getView().setModel(new JSONModel({ fields: [] }), "igCopy");
 
         //onFieldChange 함수 Maximum Call Stack Size Exceeded 오류 방지 (반복 호출시 시간 텀을 둬서 처리) 
         this._ofcMode = 'serial';        // 기본: 직렬 처리
@@ -760,7 +761,7 @@
 
       _buttonControl : async function() {
         var that = this;
-        var _pageControl, _editButton, _deleteButton, _postCancleButton,_reProcessButton, _orderPrintButton, _itemCreate, _itemDelete, _itemDiv, _object, _chkReq, _chkBlc, _chkPgb, _templateBtn, _iFileUploader, _uploadBtn, _uploadSeparator;
+        var _pageControl, _editButton, _deleteButton, _postCancleButton,_reProcessButton, _orderPrintButton, _itemCreate, _itemDelete, _itemCopy, _itemDiv, _object, _chkReq, _chkBlc, _chkPgb, _templateBtn, _iFileUploader, _uploadBtn, _uploadSeparator;
         _pageControl = sap.ui.getCore(); 
         _editButton = this.getView().byId("oEditButton");
         _deleteButton = this.getView().byId("oDeleteButton");
@@ -772,10 +773,11 @@
         var checkControls = setInterval(function() {
             var _itemCreate = _pageControl.byId("IMIT--createBtn");
             var _itemDelete = _pageControl.byId("IMIT--deleteBtn");
+            var _itemCopy = _pageControl.byId("IMIT--copyBtn");
             var _itemDiv = _pageControl.byId("IMIT--divBtn");
           
 
-            if (_itemCreate && _itemDelete && _itemDiv) {
+            if (_itemCreate && _itemDelete && _itemCopy && _itemDiv) {
                 clearInterval(checkControls);
                 that.getView().setBusy(true);
 
@@ -809,6 +811,7 @@
                     if(sDetalView.indexOf("IV") >= 0){
                       // _editButton.setVisible(true);
                       _itemCreate.setVisible(false);
+                      _itemCopy.setVisible(false);
                       if (_itemDelete) {
                         _itemDelete.setVisible(true);
                         _itemDelete.setEnabled(true);
@@ -823,18 +826,22 @@
                     if(sDetalView.indexOf("EC") >= 0){
                       _itemCreate.setVisible(false);
                       _itemDelete.setVisible(false);
+                      _itemCopy.setVisible(false);
                       _pageControl.byId("IMIT--totalAmount").setVisible(false);
                     }
             
                     if(sDetalView.indexOf("CC") >= 0){
                       _itemCreate.setVisible(false);
                       _itemDelete.setVisible(false);
+                      _itemCopy.setVisible(false);
                       _pageControl.byId("IMIT--totalAmount").setVisible(false);
                     }
             
                     if(sDetalView.indexOf("IG") >= 0){
                       _itemCreate.setVisible(false);
                       _itemDelete.setVisible(false);
+                      _itemCopy.setVisible(sEditMode === "create");
+                      _itemCopy.setEnabled(sEditMode === "create");
                       // 신라SG 수입 입고 재처리 프로세스 사용 안함 2025-07-24
                       _reProcessButton.setVisible(false);
                       _pageControl.byId("IMIT--totalAmount").setVisible(false);
@@ -850,6 +857,7 @@
                     if(sDetalView.indexOf("EX") >= 0){
                       _itemCreate.setVisible(false);
                       _itemDelete.setVisible(false);
+                      _itemCopy.setVisible(false);
                       _pageControl.byId("IMIT--totalAmount").setVisible(false);
                       _itemDiv.setVisible(true);
                       if(_chkPgb){
@@ -871,6 +879,7 @@
                     if(_object.ChkFollow){
                       _itemCreate.setVisible(false);
                       _itemDelete.setVisible(false);
+                      _itemCopy.setVisible(false);
                       _deleteButton.setVisible(false);
                     }
                     that.getView().setBusy(false); // 처리 완료 후 setBusy 상태 해제
@@ -1493,11 +1502,12 @@
       toggleEditMode: async function (sParam) {
 
         var self = this;
-        var _pageControl, _editButton, _itemCreate, _itemDelete, _itemDiv, _postCancleButton,_reProcessButton,_templateBtn,_iFileUploader,_uploadBtn;
+        var _pageControl, _editButton, _itemCreate, _itemDelete, _itemCopy, _itemDiv, _postCancleButton,_reProcessButton,_templateBtn,_iFileUploader,_uploadBtn;
         _pageControl = sap.ui.getCore(); 
         _editButton = this.getView().byId("oEditButton");
         _itemCreate = _pageControl.byId("IMIT--createBtn");
         _itemDelete = _pageControl.byId("IMIT--deleteBtn");
+        _itemCopy = _pageControl.byId("IMIT--copyBtn");
         _itemDiv = _pageControl.byId("IMIT--divBtn");
         _templateBtn = _pageControl.byId("IMIT--templateBtn");
         _iFileUploader = _pageControl.byId("IMIT--iFileUploader");
@@ -1544,6 +1554,9 @@
               oObjectPage.setShowFooter(true);
               oObjectPage_edit.setVisible(false);
               oObjectPage_delete.setVisible(true);
+              if (_itemCopy) {
+                _itemCopy.setVisible(sDetalView.indexOf("IG") >= 0 && sEditMode === "create");
+              }
               oSmartTable_edit.setVisible(true);
               oSmartTable_view.setVisible(false);
               self.getView().setBusy(false);
@@ -1558,6 +1571,9 @@
             oObjectPage.setShowFooter(false);
             oObjectPage_edit.setVisible(true);
             oObjectPage_delete.setVisible(false);
+            if (_itemCopy) {
+              _itemCopy.setVisible(false);
+            }
             _postCancleButton.setVisible(false);
             _reProcessButton.setVisible(false);
             oSmartTable_edit.setVisible(false);
@@ -1569,6 +1585,9 @@
             oObjectPage.setShowFooter(false);
             oObjectPage_edit.setVisible(true);
             oObjectPage_delete.setVisible(false);
+            if (_itemCopy) {
+              _itemCopy.setVisible(false);
+            }
             _postCancleButton.setVisible(false);
             _reProcessButton.setVisible(false);
             oSmartTable_edit.setVisible(false);
@@ -1580,6 +1599,9 @@
             oObjectPage.setShowFooter(true);
             oObjectPage_edit.setVisible(false);
             oObjectPage_delete.setVisible(false);
+            if (_itemCopy) {
+              _itemCopy.setVisible(sDetalView.indexOf("IG") >= 0 && sEditMode === "create");
+            }
             _postCancleButton.setVisible(false);
             _reProcessButton.setVisible(false);
             oSmartTable_edit.setVisible(true);
@@ -1644,6 +1666,241 @@
         
         self.getView().setBusy(false);
 
+      },
+
+      _ensureIgCopyDialog: function () {
+        var that = this;
+
+        if (!this._pIgCopyDialog) {
+          this._pIgCopyDialog = this.loadFragment({
+            name: "asim.view.ST.Fragments.IGItemCopyDialog"
+          }).then(function (oDialog) {
+            that._oIgCopyDialog = oDialog;
+            that.getView().addDependent(oDialog);
+            return oDialog;
+          });
+        }
+
+        return this._pIgCopyDialog;
+      },
+
+      _getIgCopyableFields: function () {
+        var oSmartTable = sap.ui.getCore().byId("IMIT--smartTable_edit");
+        var oTable = oSmartTable && oSmartTable.getTable && oSmartTable.getTable();
+        var oGridConfig = Array.isArray(oDataView) ? oDataView.find(function (oItem) {
+          return oItem.Viewtp === "G" && oItem.Viewid === "IMIT";
+        }) : null;
+        var aEditableFields = oGridConfig && oGridConfig.Fieldcre ? oGridConfig.Fieldcre.split("|") : [];
+        var aCopyableFields = [];
+        var mSeen = {};
+
+        if (!oTable || typeof oTable.getColumns !== "function") {
+          return [];
+        }
+
+        oTable.getColumns().forEach(function (oColumn) {
+          var oP13nData = oColumn && oColumn.data ? oColumn.data("p13nData") : null;
+          var sFieldKey = oP13nData && oP13nData.columnKey;
+          var oLabel = oColumn && oColumn.getLabel ? oColumn.getLabel() : null;
+          var sLabel = oLabel && oLabel.getText ? oLabel.getText() : sFieldKey;
+
+          if (!sFieldKey || mSeen[sFieldKey]) {
+            return;
+          }
+          if (typeof oColumn.getVisible === "function" && !oColumn.getVisible()) {
+            return;
+          }
+          if (aEditableFields.length && aEditableFields.indexOf(sFieldKey) === -1) {
+            return;
+          }
+
+          mSeen[sFieldKey] = true;
+          aCopyableFields.push({
+            key: sFieldKey,
+            label: sLabel || sFieldKey
+          });
+        });
+
+        return aCopyableFields;
+      },
+
+      _getIgFirstItemContext: function () {
+        var oSmartTable = sap.ui.getCore().byId("IMIT--smartTable_edit");
+        var oTable = oSmartTable && oSmartTable.getTable && oSmartTable.getTable();
+        var oBinding = oTable && oTable.getBinding && oTable.getBinding("rows");
+        var aContexts = oBinding && oBinding.getContexts ? oBinding.getContexts(0, 1) : [];
+
+        return aContexts && aContexts.length ? aContexts[0] : null;
+      },
+
+      _getIgCopyLinkedFields: function (aFieldKeys) {
+        var mLinkedFields = {
+          Matnr: ["Maktx"],
+          Werks: ["Werkst"],
+          Lgort: ["Lgortt"],
+          charc02: ["charc02d"],
+          charc03: ["charc03d"],
+          charc04: ["charc04d"],
+          charc05: ["charc05d"]
+        };
+        var aExpandedFieldKeys = Array.isArray(aFieldKeys) ? aFieldKeys.slice() : [];
+
+        aFieldKeys.forEach(function (sFieldKey) {
+          (mLinkedFields[sFieldKey] || []).forEach(function (sLinkedFieldKey) {
+            if (aExpandedFieldKeys.indexOf(sLinkedFieldKey) === -1) {
+              aExpandedFieldKeys.push(sLinkedFieldKey);
+            }
+          });
+        });
+
+        return aExpandedFieldKeys;
+      },
+
+      _normalizeIgCopyValue: function (sFieldKey, vValue) {
+        var aDateFields = ["Hsdat", "Vfdat"];
+        var oDateValue;
+
+        if (aDateFields.indexOf(sFieldKey) === -1 || !vValue) {
+          return vValue;
+        }
+
+        oDateValue = vValue instanceof Date ? new Date(vValue.getTime()) : new Date(vValue);
+        if (!this.dateIsValid(oDateValue)) {
+          return vValue;
+        }
+
+        return oDateFormat.format(oDateValue);
+      },
+
+      _applyIgShelfLifeDate: function (rowData) {
+        var oDateValue;
+        var iPeriodDays;
+
+        if (sDetalView.indexOf("IG") < 0 || !rowData) {
+          return;
+        }
+
+        if (!rowData.Hsdat || rowData.Maxlz === "" || rowData.Maxlz === null || rowData.Maxlz === undefined) {
+          return;
+        }
+
+        oDateValue = rowData.Hsdat instanceof Date ? new Date(rowData.Hsdat.getTime()) : new Date(rowData.Hsdat);
+        if (!this.dateIsValid(oDateValue)) {
+          return;
+        }
+
+        iPeriodDays = parseInt(rowData.Maxlz, 10);
+        if (isNaN(iPeriodDays)) {
+          return;
+        }
+
+        if (rowData.Mtart === "VERP") {
+          oDateValue = new Date("9999-12-31");
+        } else {
+          oDateValue.setDate(oDateValue.getDate() + iPeriodDays + 1);
+        }
+
+        rowData.Vfdat = oDateFormat.format(oDateValue);
+      },
+
+      onOpenIgCopyDialog: function () {
+        var that = this;
+        var oCopyModel = this.getView().getModel("igCopy");
+        var oItemModel = this.getView().getModel("to_Item");
+        var aItems = oItemModel && oItemModel.getData();
+        var aCopyableFields = this._getIgCopyableFields();
+
+        if (sDetalView.indexOf("IG") < 0 || sEditMode !== "create") {
+          return;
+        }
+
+        if (!Array.isArray(aItems) || aItems.length < 2) {
+          MessageBox.information("복사할 대상 품목이 2건 이상일 때 사용할 수 있습니다.");
+          return;
+        }
+
+        if (!aCopyableFields.length) {
+          MessageBox.information("복사 가능한 필드가 없습니다.");
+          return;
+        }
+
+        oCopyModel.setProperty("/fields", aCopyableFields);
+
+        this._ensureIgCopyDialog().then(function (oDialog) {
+          var oList = Fragment.byId(that.getView().getId(), "igCopyFieldList");
+          if (oList) {
+            oList.removeSelections(true);
+          }
+          oDialog.open();
+        });
+      },
+
+      onCloseIgCopyDialog: function () {
+        var oList = Fragment.byId(this.getView().getId(), "igCopyFieldList");
+
+        if (oList) {
+          oList.removeSelections(true);
+        }
+        if (this._oIgCopyDialog) {
+          this._oIgCopyDialog.close();
+        }
+      },
+
+      onConfirmIgCopyDialog: function () {
+        var oList = Fragment.byId(this.getView().getId(), "igCopyFieldList");
+        var aSelectedContexts = oList ? oList.getSelectedContexts("igCopy") : [];
+        var aFieldKeys = aSelectedContexts.map(function (oContext) {
+          return oContext.getProperty("key");
+        });
+        var aExpandedFieldKeys = this._getIgCopyLinkedFields(aFieldKeys);
+        var oItemModel = this.getView().getModel("to_Item");
+        var aItems = oItemModel && oItemModel.getData();
+        var oSourceContext = this._getIgFirstItemContext();
+        var iSourceIndex = 0;
+        var oSourceItem = Array.isArray(aItems) && aItems.length ? aItems[0] : null;
+        var mSourceValues = {};
+        var bShouldRecalculateShelfLife = aFieldKeys.indexOf("Hsdat") >= 0 || aFieldKeys.indexOf("Maxlz") >= 0;
+
+        if (!aFieldKeys.length) {
+          MessageBox.information("복사할 필드를 선택하세요.");
+          return;
+        }
+
+        if (!Array.isArray(aItems) || aItems.length < 2) {
+          MessageBox.information("복사할 대상 품목이 없습니다.");
+          return;
+        }
+
+        if (oSourceContext) {
+          oSourceItem = oSourceContext.getObject();
+          iSourceIndex = parseInt((oSourceContext.getPath() || "/0").replace("/", ""), 10);
+          if (isNaN(iSourceIndex)) {
+            iSourceIndex = 0;
+          }
+        }
+
+        aExpandedFieldKeys.forEach(function (sFieldKey) {
+          var vSourceValue = oSourceItem && Object.prototype.hasOwnProperty.call(oSourceItem, sFieldKey) ? oSourceItem[sFieldKey] : "";
+          mSourceValues[sFieldKey] = this._normalizeIgCopyValue(sFieldKey, vSourceValue);
+        }.bind(this));
+
+        aItems.forEach(function (oItem, iIndex) {
+          if (iIndex === iSourceIndex) {
+            return;
+          }
+
+          aExpandedFieldKeys.forEach(function (sFieldKey) {
+            oItem[sFieldKey] = mSourceValues[sFieldKey];
+          });
+
+          if (bShouldRecalculateShelfLife) {
+            this._applyIgShelfLifeDate(oItem);
+          }
+        }.bind(this));
+
+        oItemModel.refresh(true);
+        this.onCloseIgCopyDialog();
+        MessageToast.show("첫 번째 품목 기준으로 선택 필드를 일괄 복사했습니다.");
       },
 
       //헤더 삭제 시 
@@ -4186,23 +4443,7 @@
       
         //입고 생성시 날짜 계산
         if(sDetalView.indexOf("IG") >= 0){
-          var date = new Date(rowData.Hsdat); 
-
-          // 기간을 일 수로 변환하여 날짜에 추가
-          var periodDays = parseInt(rowData.Maxlz, 10) + 1;
-          // date.setDate(date.getDate() + periodDays);
-
-          //자재유형 Mtart 필드값이 VERP 인 경우 Vfdat 필드값 9999-12-31로 변경
-          if(rowData.Mtart === "VERP"){
-            date = new Date("9999-12-31");
-          }
-          else{
-            date.setDate(date.getDate() + periodDays);
-          }
-
-          rowData.Vfdat =  oDateFormat.format(date);
-          // // 변경된 날짜를 ISO 8601 형식의 문자열로 반환 ('YYYY-MM-DDT00:00:00' 형식)
-          // rowData.Vfdat = date.toISOString().split('T')[0] + "T00:00:00";
+          this._applyIgShelfLifeDate(rowData);
         }
       },
 
