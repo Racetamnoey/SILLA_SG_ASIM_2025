@@ -13,13 +13,14 @@ builder:
     - name: deploy-to-abap
       afterTask: generateCachebusterInfo
       configuration:
+        log: 5
         target:
           authenticationType: reentranceTicket # SAML support for vscode
-          url: https://my425835.s4hana.cloud.sap/
+          url: https://my425835.s4hana.cloud.sap
         app:
           name: Y_ASIM
           description: ""
           package: YASIM
-          transport: AAWK903741
+          transport: AAWK903986
         exclude:
           - /test/

@@ -6,7 +6,7 @@ metadata:
 type: application
 framework:
   name: SAPUI5
-  version: 1.121.0
+  version: 1.120.46
 
 server:
   customMiddleware:
@@ -19,10 +19,11 @@ server:
             - /resources
             - /test-resources
           url: https://ui5.sap.com
+          version: 1.120.46
         backend:
           - authenticationType: reentranceTicket
             path: /sap
-            url: https://my425826.s4hana.cloud.sap
+            url: https://my425826-api.s4hana.cloud.sap
     - name: fiori-tools-appreload
       afterMiddleware: compression
       configuration:

@@ -672,6 +672,70 @@
           return date instanceof Date && !isNaN(date);
       },
 
+      _parseIgDateOnly: function (vValue) {
+        var oMatch;
+        var oDate;
+        var iYear;
+        var iMonth;
+        var iDay;
+        var sValue;
+
+        if (!vValue) {
+          return null;
+        }
+
+        if (vValue instanceof Date) {
+          if (!this.dateIsValid(vValue)) {
+            return null;
+          }
+          return new Date(vValue.getFullYear(), vValue.getMonth(), vValue.getDate());
+        }
+
+        if (typeof vValue !== "string") {
+          return null;
+        }
+
+        sValue = vValue.trim();
+        if (!sValue) {
+          return null;
+        }
+
+        oMatch = /^\/Date\((-?\d+)(?:[+-]\d+)?\)\/$/.exec(sValue);
+        if (oMatch) {
+          oDate = new Date(parseInt(oMatch[1], 10));
+          return this.dateIsValid(oDate) ? new Date(oDate.getFullYear(), oDate.getMonth(), oDate.getDate()) : null;
+        }
+
+        oMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T.*)?$/.exec(sValue) ||
+          /^(\d{4})[./]\s*(\d{1,2})[./]\s*(\d{1,2})\.?$/.exec(sValue) ||
+          /^(\d{4})(\d{2})(\d{2})$/.exec(sValue);
+
+        if (!oMatch) {
+          return null;
+        }
+
+        iYear = parseInt(oMatch[1], 10);
+        iMonth = parseInt(oMatch[2], 10);
+        iDay = parseInt(oMatch[3], 10);
+        oDate = new Date(iYear, iMonth - 1, iDay);
+
+        if (
+          oDate.getFullYear() !== iYear ||
+          oDate.getMonth() !== iMonth - 1 ||
+          oDate.getDate() !== iDay
+        ) {
+          return null;
+        }
+
+        return oDate;
+      },
+
+      _formatIgDateOnly: function (vValue) {
+        var oDate = this._parseIgDateOnly(vValue);
+
+        return oDate ? oDateFormat.format(oDate) : "";
+      },
+
       _smartTableSet: async function (item){
 
         var self = this;
@@ -1758,18 +1822,12 @@
 
       _normalizeIgCopyValue: function (sFieldKey, vValue) {
         var aDateFields = ["Hsdat", "Vfdat"];
-        var oDateValue;
 
         if (aDateFields.indexOf(sFieldKey) === -1 || !vValue) {
           return vValue;
         }
 
-        oDateValue = vValue instanceof Date ? new Date(vValue.getTime()) : new Date(vValue);
-        if (!this.dateIsValid(oDateValue)) {
-          return vValue;
-        }
-
-        return oDateFormat.format(oDateValue);
+        return this._formatIgDateOnly(vValue) || vValue;
       },
 
       _applyIgShelfLifeDate: function (rowData) {
@@ -1781,21 +1839,24 @@
         }
 
         if (!rowData.Hsdat || rowData.Maxlz === "" || rowData.Maxlz === null || rowData.Maxlz === undefined) {
+          rowData.Vfdat = "";
           return;
         }
 
-        oDateValue = rowData.Hsdat instanceof Date ? new Date(rowData.Hsdat.getTime()) : new Date(rowData.Hsdat);
-        if (!this.dateIsValid(oDateValue)) {
+        oDateValue = this._parseIgDateOnly(rowData.Hsdat);
+        if (!oDateValue) {
+          rowData.Vfdat = "";
           return;
         }
 
         iPeriodDays = parseInt(rowData.Maxlz, 10);
         if (isNaN(iPeriodDays)) {
+          rowData.Vfdat = "";
           return;
         }
 
         if (rowData.Mtart === "VERP") {
-          oDateValue = new Date("9999-12-31");
+          oDateValue = new Date(9999, 11, 31);
         } else {
           oDateValue.setDate(oDateValue.getDate() + iPeriodDays + 1);
         }
@@ -4752,7 +4813,7 @@
                             var oInputValue;
                               if (oEditAggr.getValue() !== ""){
                                 oInputValue = oEditAggr.getValue();
-                                oInputValue = oDateFormat.format(new Date(oInputValue));
+                                oInputValue = self._formatIgDateOnly(oInputValue) || oInputValue;
                                 oEditAggr.setValue(oInputValue); 
                               }
                           }
@@ -4776,7 +4837,7 @@
                             if (sKey.includes('Eindt')) { 
                                 var sValue = oRowData[sKey];
                                 if (sValue) {
-                                    oRowData[sKey] = oDateFormat.format(new Date(sValue));
+                                    oRowData[sKey] = self._formatIgDateOnly(sValue) || sValue;
                                 }
                             }
                         });
@@ -4840,7 +4901,7 @@
                             var oInputValue;
                               if (oEditAggr.getValue() !== ""){
                                 oInputValue = oEditAggr.getValue();
-                                oInputValue = oDateFormat.format(new Date(oInputValue));
+                                oInputValue = self._formatIgDateOnly(oInputValue) || oInputValue;
                                 oEditAggr.setValue(oInputValue); 
                               }
                           }

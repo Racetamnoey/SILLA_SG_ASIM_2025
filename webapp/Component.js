@@ -22,7 +22,7 @@ sap.ui.define([
              * @public
              * @override
              */
-            init: async function () {
+            init: function () {
                 // call the base component's init function
                 UIComponent.prototype.init.apply(this, arguments);
 
