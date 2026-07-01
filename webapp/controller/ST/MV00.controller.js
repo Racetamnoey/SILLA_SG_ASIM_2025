@@ -5270,6 +5270,67 @@
       sap.ui.getCore().byId("BDIF--Fbedt").setValue(to_Zfbdt);
     },
 
+    _distributeExFeeAmounts : function (mParams) {
+      var aItems = mParams.items || [];
+      var aTableRows = mParams.tableRows || [];
+      var sCodeValue = mParams.codeValue;
+      var nSupplyAmount = Number(mParams.supplyAmount) || 0;
+      var nTaxAmount = Number(mParams.taxAmount) || 0;
+      var nInvoiceAmount = Number(mParams.invoiceAmount) || nSupplyAmount + nTaxAmount;
+      var aFactors = [];
+      var nTotalFactor = 0;
+
+      aItems.forEach(function (item, idx) {
+        var nZdc1P = Number(aTableRows[idx] && aTableRows[idx].Zdc1_p) || 0;
+        var nFactor = sCodeValue === "ZDC1"
+          ? Number(item.Netwr) * (nZdc1P / 100)
+          : Number(item.Netwr);
+
+        aFactors.push(nFactor);
+        nTotalFactor += nFactor;
+      });
+
+      if (!nTotalFactor) {
+        return aTableRows;
+      }
+
+      var nSupplyTotal = 0;
+
+      aFactors.forEach(function (nFactor, idx) {
+        var nSupply = Math.round((nFactor / nTotalFactor) * nSupplyAmount);
+
+        nSupplyTotal += nSupply;
+        aTableRows[idx].NetwrFees = nSupply.toString();
+      });
+
+      if (aTableRows.length > 0 && nSupplyAmount !== nSupplyTotal) {
+        var nSupplyDiff = nSupplyAmount - nSupplyTotal;
+        aTableRows[0].NetwrFees = (Number(aTableRows[0].NetwrFees) + nSupplyDiff).toString();
+      }
+
+      var nGrossTotal = 0;
+      aTableRows.forEach(function (row, idx) {
+        var nSupply = Number(row.NetwrFees) || 0;
+        var nGross = idx === aTableRows.length - 1
+          ? nInvoiceAmount - nGrossTotal
+          : Math.round((nSupply / nSupplyAmount) * nInvoiceAmount);
+
+        nGrossTotal += nGross;
+        row.WmwstFees = (nGross - nSupply).toString();
+      });
+
+      var nTaxTotal = aTableRows.reduce(function (sum, row) {
+        return sum + (Number(row.WmwstFees) || 0);
+      }, 0);
+
+      if (aTableRows.length > 0 && nTaxAmount !== nTaxTotal) {
+        var nTaxDiff = nTaxAmount - nTaxTotal;
+        aTableRows[0].WmwstFees = (Number(aTableRows[0].WmwstFees) + nTaxDiff).toString();
+      }
+
+      return aTableRows;
+    },
+
     onIvPressDiv : async function () {
       var self = this;
       if(sDetalView.indexOf("IV") >= 0){
@@ -5434,49 +5495,65 @@
       var currentCode = await self._getODataRead(codeServiceModel, '/YI_ASIM0001N', codeFilters);
       console.log(currentCode);
 
-      // 총액 계산
-      let vTotalAmount = 0;
-      oExItem.results.forEach((item, idx) => {
-        const vZdc1_p = vTableModel.getData()[idx].Zdc1_p;
-        const vAmount = currentCode[0].Zvalu1 === "ZDC1" 
-          ? Number(item.Netwr) * (Number(vZdc1_p) / 100)
-          : Number(item.Netwr);
-        vTotalAmount += vAmount;
+      /*
+       * 2026-06-29 신라SG 운영 부대비 FI 전표 1원 차이 이슈
+       * 기존 로직은 공급가액(NetwrFees)과 세액(WmwstFees)을 각각 비율 배분/반올림해서
+       * 화면 품목별 합계(NetwrFees + WmwstFees)가 FI 전표 GRIR 품목 총액과 1원씩 어긋날 수 있었음.
+       *
+       * 기존 계산 로직:
+       *
+       * // 총액 계산
+       * let vTotalAmount = 0;
+       * oExItem.results.forEach((item, idx) => {
+       *   const vZdc1_p = vTableModel.getData()[idx].Zdc1_p;
+       *   const vAmount = currentCode[0].Zvalu1 === "ZDC1"
+       *     ? Number(item.Netwr) * (Number(vZdc1_p) / 100)
+       *     : Number(item.Netwr);
+       *   vTotalAmount += vAmount;
+       * });
+       *
+       * let vTotalToAmount = 0;
+       * let vTotalToAmountTax = 0;
+       *
+       * oExItem.results.forEach((item, idx) => {
+       *   const vZdc1_p = vTableModel.getData()[idx].Zdc1_p;
+       *   const vAmount = currentCode[0].Zvalu1 === "ZDC1"
+       *     ? Number(item.Netwr) * (Number(vZdc1_p) / 100)
+       *     : Number(item.Netwr);
+       *
+       *   const vToAmount = (vAmount / vTotalAmount) * Number(nRmwwr);
+       *   const roundVal = Math.round(vToAmount);
+       *   vTotalToAmount += roundVal;
+       *   vTableModel.getData()[idx].NetwrFees = roundVal.toString();
+       *
+       *   const vToAmountTax = (vAmount / vTotalAmount) * Number(nWmwst1);
+       *   const roundValTax = Math.round(vToAmountTax);
+       *   vTotalToAmountTax += roundValTax;
+       *   vTableModel.getData()[idx].WmwstFees = roundValTax.toString();
+       * });
+       *
+       * vTableModel.refresh();
+       *
+       * if (Number(nRmwwr) !== vTotalToAmount) {
+       *   const vDif = Number(nRmwwr) - vTotalToAmount;
+       *   const vIvwra = Number(vTableModel.getData()[0].NetwrFees) + vDif;
+       *   vTableModel.getData()[0].NetwrFees = vIvwra.toString();
+       * }
+       *
+       * if (Number(nWmwst1) !== vTotalToAmountTax) {
+       *   const vDif = Number(nWmwst1) - vTotalToAmountTax;
+       *   const vIvwmw = Number(vTableModel.getData()[0].WmwstFees) + vDif;
+       *   vTableModel.getData()[0].WmwstFees = vIvwmw.toString();
+       * }
+       */
+      self._distributeExFeeAmounts({
+        items: oExItem.results,
+        tableRows: vTableModel.getData(),
+        codeValue: currentCode[0].Zvalu1,
+        supplyAmount: Number(nRmwwr),
+        taxAmount: Number(nWmwst1),
+        invoiceAmount: Number(String(nIvamt).replace(/[^0-9.-]/g, ''))
       });
-
-      let vTotalToAmount = 0;
-      let vTotalToAmountTax = 0;
-
-      oExItem.results.forEach((item, idx) => {
-        const vZdc1_p = vTableModel.getData()[idx].Zdc1_p;
-        const vAmount = currentCode[0].Zvalu1 === "ZDC1" 
-          ? Number(item.Netwr) * (Number(vZdc1_p) / 100)
-          : Number(item.Netwr);
-        
-        const vToAmount = (vAmount / vTotalAmount) * Number(nRmwwr);
-        const roundVal = Math.round(vToAmount); // 부대비는 소숫점 사용안함
-        vTotalToAmount += roundVal;
-        vTableModel.getData()[idx].NetwrFees = roundVal.toString();
-        
-        const vToAmountTax = (vAmount / vTotalAmount) * Number(nWmwst1);
-        const roundValTax = Math.round(vToAmountTax); // 부대비는 소숫점 사용안함
-        vTotalToAmountTax += roundValTax;
-        vTableModel.getData()[idx].WmwstFees = roundValTax.toString();
-      });
-
-      vTableModel.refresh();
-
-      if (Number(nRmwwr) !== vTotalToAmount) {
-        const vDif = Number(nRmwwr) - vTotalToAmount;
-        const vIvwra = Number(vTableModel.getData()[0].NetwrFees) + vDif;
-        vTableModel.getData()[0].NetwrFees = vIvwra.toString();
-      }
-
-      if (Number(nWmwst1) !== vTotalToAmountTax) {
-        const vDif = Number(nWmwst1) - vTotalToAmountTax;
-        const vIvwmw = Number(vTableModel.getData()[0].WmwstFees) + vDif;
-        vTableModel.getData()[0].WmwstFees = vIvwmw.toString();
-      }
 
       vTableModel.refresh();
     }      // 금액배분이 성공적으로 완료되면 플래그 설정

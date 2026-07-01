@@ -3,7 +3,7 @@
 > 🤖 Auto-maintained by scribe. Other agents: read this at session start, update at session end.
 
 ## 🎯 Current Task
-**B/L 생성 팝업 잔량 미노출 분석** — `REQNO 1000000131`, 품목 `0010`, 계약수량 `60000 KG` 중 `40000 KG`만 B/L 생성했는데 잔여 `20000 KG`가 B/L 생성 팝업에 보이지 않는 원인 확인.
+**신라SG 운영 관리번호 2026000131 수입진행현황 분할 B/L 3줄 표시 분석** — 계약 60톤이 B/L 40톤/20톤으로 분할됐고 1차 40톤은 통관/입고 처리됐으나, `IS01` 수입진행현황에서 기대보다 여러 줄로 보이는 원인 확인.
 
 최근 참고할 워크로그:
 - `IG_bulk_copy_worklog.md` — IG 일괄 복사 기능 최초 구현/검증 로그
@@ -11,14 +11,40 @@
 - `CODEX_ABAP_ADT_AUTH_RECOVERY_GUIDE.md` / `CODEX_ABAP_ADT_MCP_PLAYBOOK.md` — ADT MCP 운영 참고
 
 ## 📍 Status
-**분석 완료 / 코드 변경 없음**
-- DFZ read-only 조회에서 `YI_ASIM0031N` 팝업 결과는 `REQNO 1000000131` 기준 0건
-- 계약 header `YI_ASIM0010N`: `Reqmu=2026000131`, `Reqyr=2026`, `Reqno=1000000131`, `Rqche`/`Loekz` 미완료 상태
-- 계약 item `YI_ASIM0020N`: `Itmno=0010`, `Reqmg=60000 KG`, `Chk='X'`, `Modmg=0`, 그래서 팝업 조건 `(Chk='' or Chk is null)`에서 제외됨
-- `YI_ASIM0030N_CREATED`는 기존 B/L 수량을 `40000 KG`로 정상 집계하지만 `YI_ASIM0030N_CREATED_FINAL`이 `Chk='X'`, `Modmg=0`으로 완료 처리함
-- 원인은 `3.LIMIT / A` 설정 `ZVALU1=10`을 `Reqmg * 10% <= Blmng` 완료 조건으로 사용해서, 60톤 중 40톤만 생성해도 완료로 판정하는 CDS 로직
+**원인 확인 / 코드 수정 미수행**
+- `IS01` 화면은 `YUI_ASIM0910N_O2`의 `YCUBE_ASIM0910N`을 조회하며 backend source는 `YI_ASIM0910N`
+- DFZ read-only 조회: `YI_ASIM0040N` 기준 `REQNO 1000000131 / ITMNO 0010` B/L item은 정상 2건: `2000000150=40000 KG`, `2000000187=20000 KG`
+- 1차 B/L `2000000150`은 `YI_ASIM0080N` 통관 `4000000112 / 0010`, `CHK_GR='X'`, `MODMG_GR=0`; `YI_ASIM0100N` 입고 `5000001095 / 2026 / 0001`, `GRMNG=40000 KG`
+- 직접 원인은 `YI_ASIM0030N_CREATED`가 `sum(_blitem.blmng)`를 하면서도 `group by _blitem.blmng`를 포함해 분할 B/L `40000 / 20000`을 한 누적행 `60000`으로 합치지 못하는 것
+- 그 결과 `YI_ASIM0030N_CREATED_FINAL`이 `60000-20000=40000`, `60000-40000=20000` 잔량 두 행을 만들고, `YI_ASIM0020N` 및 `YI_ASIM0910N`에 중복/잔량행이 전파됨
+- 현재 DFZ `3.LIMIT / A` 설정은 `ZVALU1=95`, `ZVALU2=1000`; 누적이 `60000`으로 합쳐지면 95% 완료판정도 충족됨
 
-## ✅ Last Session (2026-06-19 by codex)
+## ✅ Last Session (2026-07-01 by codex)
+- 사용자 제보 화면 기준 `IS01` 수입진행현황이 `YCUBE_ASIM0910N` / `YI_ASIM0910N`을 조회함 확인
+- DFZ read-only로 `REQMU 2026000131`, `REQNO 1000000131`, `ITMNO 0010` source/data 추적
+- 원천 B/L item은 `2000000150=40000 KG`, `2000000187=20000 KG`로 정상이며 1차 40톤은 통관/입고 완료
+- `YI_ASIM0030N_CREATED`의 `group by _blitem.blmng` 때문에 B/L 누적이 `60000 KG`가 아니라 `40000 KG` / `20000 KG` 두 행으로 갈라짐 확인
+- `YI_ASIM0030N_CREATED_FINAL`과 `YI_ASIM0020N`이 각각 `Modmg=20000` / `40000` 잔량행을 만들어 `YI_ASIM0910N`에 여러 줄이 나타나는 흐름 확인
+
+## 📚 Previous Sessions
+### 2026-06-29 by codex
+- 첨부된 `deploy-to-abap` 설정 문서 기준으로 현재 `ui5-deploy.yaml`와 `package.json` deploy scripts 비교
+- `npm run deploy-test`가 `Start deployment in test mode (Y/n)?` 확인 프롬프트에서 멈추는 것을 재현
+- `ui5-deploy.yaml`에서 `log: 5`를 `verbose: true`로 교체하고 `yes: true`, `target.client: "080"` 추가
+- 검증 완료: `node scripts/verify-ex-fee-distribution.js`, `npm run build`
+- 재시도한 `npm run deploy-test`는 프롬프트 없이 SAP deploy/auth 단계로 진입했으나 2분 타임아웃; Codex가 만든 test deploy 프로세스만 종료했고 기존 `fiori deploy --config ui5-deploy.yaml` 프로세스는 건드리지 않음
+- 이후 basic/env credential 방식으로 전환했으나 AAW/080이 `/sap/bc/adt/discovery?sap-client=080&saml2=disabled`에 대해 `401 Unauthorized` 반환; `retry: false`를 추가해 잘못된 credential에서 반복 입력 프롬프트는 제거됨
+
+### 2026-06-29 by codex
+- 신라SG 운영 DFZ(`my431813`) read-only MCP probe로 `FEENO 6000001120 / 2026`, `REQMU 2026000135`, FI `2000001599` 확인
+- 부대비 코드 `26` 설정 `E02.ZCDNO-ZVALU1=ZDC2` 확인; 프론트 EX 배분은 `YI_ASIM0141N.Netwr` 기준으로 공급가액/세액을 별도 반올림
+- 운영 저장 품목은 화면과 동일: `250,985+25,098=276,083`, `149,015+14,902=163,917` KRW
+- FI 전표는 GRIR line을 `276,084 / 163,916` KRW로 저장해 각 1원 차이지만 총액 `440,000` KRW는 일치하는 원인 확인
+- `MV00.controller.js` EX 배분을 `NetwrFees` 배분 후 총액 기준 gross를 맞추고 `WmwstFees = gross - NetwrFees`로 역산하도록 수정
+- `scripts/verify-ex-fee-distribution.js` 신규 추가; 운영 케이스가 `250985/25099`, `149015/14901`로 떨어지는지 검증
+- 검증 완료: `verify-ex-fee-distribution`, `verify-ig-date-copy`, `npm run build`; 배포/커밋은 미수행
+
+### 2026-06-19 by codex
 - `npm run start` 후 FLP sandbox 타일 `[IM] App` 클릭 시 `#ASIM-MAIN` 컴포넌트 로딩 실패를 headless browser 콘솔로 재현
 - `ui5.yaml` 기본 `/sap` proxy는 `my425826.s4hana.cloud.sap`에 `authenticationType: reentranceTicket`로 연결됨 확인
 - `/sap/.../$metadata` 38건이 XML이 아니라 `text/html` SAP login/SAML HTML로 반환되어 UI5 OData metadata가 `Invalid metadata document`로 실패
@@ -29,8 +55,6 @@
 - 이후 in-app browser에 `You can close this tab now` 성공 화면이 떴지만, 서버 직접 확인에서는 `/sap/.../$metadata`와 `/sap/bc/lrep/flex/settings`가 여전히 `text/html` IAS SAML form이며 `<edmx:Edmx>` 아님
 - 붙여넣은 콘솔의 `App.controller.js`/`Main.controller.js` script load error는 실제 파일 누락이 아니라 `431 Request Header Fields Too Large`; `duplicate id application-ASIM-MAIN-component`는 실패 후 타일 재클릭으로 생긴 2차 오류
 - 코드/설정 변경 없음; 쿠키 삭제는 증상 완화일 뿐이고 실제 조치는 SAP/Fiori tools reentranceTicket 인증 회복 또는 Basic credential 제공
-
-## 📚 Previous Sessions
 ### 2026-06-19 by codex
 - `npm run start` 실패 원인을 프론트 코드가 아니라 PowerShell 현재 경로 형식 문제로 확인
 - 오류 당시 cwd가 `Microsoft.PowerShell.Core\FileSystem::\\?\C:\Users\sun75\OneDrive\문서\GitHub\BAS_IM` 형태였고, npm script가 기본 `cmd.exe`를 사용하면서 `cmd`가 UNC cwd로 오해해 `C:\Windows`로 fallback함
@@ -142,10 +166,10 @@
 - 실제 BAS_IM 코드나 백엔드는 건드리지 않음
 
 ## 📝 Next Steps
-1. 업무 기준 확인: B/L 단계에서 `ZVALU1=10`을 "10%만 생성해도 완료"로 볼지, "10% 미달 허용 = 90% 이상이면 완료"로 볼지 확정
-2. 수정 시 1차 대상은 `YI_ASIM0030N_CREATED_FINAL`의 `chk / Modmg` 계산부
-3. 권장 계산안: `Reqmg * ((100 - ZVALU1) / 100) <= Blmng`일 때만 완료, 또는 B/L은 tolerance 없이 `Reqmg <= Blmng` 기준 적용
-4. 반영 전 `REQNO 1000000131` 외에 정상 부분 B/L 케이스 2~3건을 함께 재조회해 회귀 여부 확인
+1. 1차 수정 대상은 `YI_ASIM0030N_CREATED`: `group by _blitem.blmng` 제거하고 계약키/단위 기준으로 `sum(_blitem.blmng)`가 한 행이 되게 수정
+2. 수정 후 `YI_ASIM0030N_CREATED_FINAL`에서 `REQNO 1000000131 / ITMNO 0010`이 `Blmng=60000`, `Chk='X'`, `Modmg=0`으로 떨어지는지 확인
+3. `YI_ASIM0020N`이 같은 계약품목을 1행만 반환하는지, `YI_ASIM0910N`에서 불필요 잔량행이 사라지는지 확인
+4. 회귀 확인: 부분 B/L이 실제로 남아야 하는 케이스(예: 계약 60톤 중 B/L 40톤만 생성)와 완전 분할 완료 케이스를 함께 조회
 
 ## ⚠️ Gotchas / Notes
 - **유지보수 모드 ≠ 실험 가능**: 운영 중인 고객사 코드. 회귀 방지가 모든 "개선"보다 우선. 문제 해결 최소 범위만 건드릴 것.
