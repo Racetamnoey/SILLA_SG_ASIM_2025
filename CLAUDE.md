@@ -37,7 +37,9 @@ Use SAP system identifiers in explanations. Do not describe environments only by
   - `JBC` = 위딘/다인 개발 시스템
   - `NLY` = 위딘/다인 운영 시스템
   - `AAW` = 신라SG 개발 시스템
-- When reporting findings, prefer `JBC / NLY / AAW` over `abap_adt / abap_adt_nly_prd`.
+  - `ZAM` = 샌드박스 S/4HANA Public Cloud 시스템 (my407000.s4hana.cloud.sap, client 080) — safe for testing/exploration. Formerly known as "TDD DEV" / `abap_adt_tdd_080`; MCP server name is now `abap_adt_zam`.
+- When reporting findings, prefer `JBC / NLY / AAW / ZAM` over `abap_adt / abap_adt_nly_prd`.
+- ZAM login credentials are stored in Claude's private memory (not in this repo-committed file). Ask the user or check memory if needed.
 
 ## Production Safety
 

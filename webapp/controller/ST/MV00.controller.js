@@ -13,6 +13,7 @@
     "asim/controller/FieldValidators",
     "asim/controller/MessageBoxUtil",
     "sap/ui/core/format/DateFormat",
+    "sap/ui/core/date/UI5Date",
     "sap/ui/model/type/Currency",
     "sap/ui/export/Spreadsheet",
     "sap/ui/model/odata/v4/ODataModel",
@@ -33,6 +34,7 @@
 	FieldValidators,
 	MessageBoxUtil,
 	DateFormat,
+  UI5Date,
   Currency,
   Spreadsheet,
   ODataV4Model) {
@@ -688,7 +690,7 @@
           if (!this.dateIsValid(vValue)) {
             return null;
           }
-          return new Date(vValue.getFullYear(), vValue.getMonth(), vValue.getDate());
+          return UI5Date.getInstance(vValue.getFullYear(), vValue.getMonth(), vValue.getDate());
         }
 
         if (typeof vValue !== "string") {
@@ -702,8 +704,8 @@
 
         oMatch = /^\/Date\((-?\d+)(?:[+-]\d+)?\)\/$/.exec(sValue);
         if (oMatch) {
-          oDate = new Date(parseInt(oMatch[1], 10));
-          return this.dateIsValid(oDate) ? new Date(oDate.getFullYear(), oDate.getMonth(), oDate.getDate()) : null;
+          oDate = UI5Date.getInstance(parseInt(oMatch[1], 10));
+          return this.dateIsValid(oDate) ? UI5Date.getInstance(oDate.getFullYear(), oDate.getMonth(), oDate.getDate()) : null;
         }
 
         oMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T.*)?$/.exec(sValue) ||
@@ -717,7 +719,7 @@
         iYear = parseInt(oMatch[1], 10);
         iMonth = parseInt(oMatch[2], 10);
         iDay = parseInt(oMatch[3], 10);
-        oDate = new Date(iYear, iMonth - 1, iDay);
+        oDate = UI5Date.getInstance(iYear, iMonth - 1, iDay);
 
         if (
           oDate.getFullYear() !== iYear ||
@@ -1856,7 +1858,7 @@
         }
 
         if (rowData.Mtart === "VERP") {
-          oDateValue = new Date(9999, 11, 31);
+          oDateValue = UI5Date.getInstance(9999, 11, 31);
         } else {
           oDateValue.setDate(oDateValue.getDate() + iPeriodDays + 1);
         }
@@ -6360,6 +6362,11 @@
             var oFromTimestamp = new Date(nTimestamp);
             return isNaN(oFromTimestamp.getTime()) ? null : oFromTimestamp;
           }
+        }
+
+        var oDateOnly = this._parseIgDateOnly(vDate);
+        if (oDateOnly) {
+          return oDateOnly;
         }
 
         var oParsed = new Date(vDate);

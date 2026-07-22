@@ -642,6 +642,20 @@ sap.ui.define(
 
         var oFragmentPath = "asim.view.BL.Fragments.BL01";
         var oDialog = sap.ui.getCore().byId(this.getView().getId()+'--BL01')
+        var oSmartTable = self.getView().byId('smartTable');
+        var oTable = oSmartTable.getTable();
+        var oIndex = oTable.getSelectedIndex();
+        var oContext = oIndex >= 0 ? oTable.getContextByIndex(oIndex) : null;
+        var oObject = oContext && oContext.getObject();
+        var sReqmu = oObject && oObject.Reqmu;
+        var sBlino = oObject && oObject.Blino ? String(oObject.Blino).trim() : '';
+        var sBliyr = oObject && oObject.Bliyr;
+
+        if (!sReqmu || !sBlino) {
+          MessageBox.error(self.getResourceBundle().getText('bl01AdvanceTransferMissingReference'));
+          self.getView().setBusy(false);
+          return;
+        }
 
 
 
@@ -668,15 +682,11 @@ sap.ui.define(
               var oDocUuid = oPreDocument.Uuid
               var oDocBlino = oPreDocument.Blino
 
-              var oSmartTable = self.getView().byId('smartTable');
-              var oTable = oSmartTable.getTable();
-              var oIndex = oTable.getSelectedIndex();
-              var oObject = oTable.getContextByIndex(oIndex).getObject();
               var oToday = new Date();
 
 
               var oValiFilter = []
-              oValiFilter.push(new Filter('Gbno', 'EQ', oObject.Blino))
+              oValiFilter.push(new Filter('Gbno', 'EQ', sBlino))
               oValiFilter.push(new Filter('Zcdno', 'EQ', oDocType))
               
               var oCheckVali = await self._getODataRead(oExModel, '/YI_ASIM0130N', oValiFilter, null);
@@ -729,7 +739,7 @@ sap.ui.define(
               //선행 수입계약문서의 품목 정보 조회
               var oImModel = self.getOwnerComponent().getModel('asim01Service');
               var oImFilter = [];
-              oImFilter.push(new Filter('Reqmu', 'EQ', oObject.Reqmu))
+              oImFilter.push(new Filter('Reqmu', 'EQ', sReqmu))
               var oImData = await self._getODataRead(oImModel, '/YI_ASIM0010N', oImFilter, null);
               console.log(oImData)
 
@@ -755,9 +765,9 @@ sap.ui.define(
               oChangeEntites['Uuid'] = Uuid;
               oChangeEntites['CreatedType'] = "EX02";
               //참조문서번호는 BL문서에서 가져와야함
-              oChangeEntites['Blino'] = oObject.Blino;
-              oChangeEntites['Gbno'] = oObject.Blino;
-              oChangeEntites['Bliyr'] = oObject.Bliyr;
+              oChangeEntites['Blino'] = sBlino;
+              oChangeEntites['Gbno'] = sBlino;
+              oChangeEntites['Bliyr'] = sBliyr;
               oChangeEntites['RmwwrFees'] = oCurrentData.RmwwrFees;
               oChangeEntites['Wmwst1Fees'] = oCurrentData.Wmwst1Fees;
               oChangeEntites['IvamtFees'] =  (parseFloat(oCurrentData.RmwwrFees) + parseFloat(oCurrentData.Wmwst1Fees)).toString();
@@ -784,7 +794,7 @@ sap.ui.define(
                 BudatFees: oChangeEntites.BudatFees || '',
                 Feeyr: oChangeEntites.Feeyr || '',
                 Feeno: oChangeEntites.Feeno || '',
-                Gbno: oChangeEntites.Gbno || '',
+                Gbno: sBlino,
                 LifreFees: oChangeEntites.LifreFees || '',
                 Mwskz: oChangeEntites.Mwskz || '',
                 Reqmu: oChangeEntites.Reqmu || '' || '',

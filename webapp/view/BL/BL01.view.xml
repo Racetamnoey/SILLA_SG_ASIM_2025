@@ -44,7 +44,7 @@
             <!-- entitiySet에는 뷰에 바인딩된 모델의 어떤 엔티티셋을 테이블에 쓸건지 입력, 엔티티셋 이름은 오데이터에서 확인 가능, smartFilterId 상단 스마트 필터바 아이디값 입력, initiallyVisibleFields 화면에 보여줄 필드들 입력   -->
             <smartTable:SmartTable
                 id="smartTable" entitySet="YI_ASIM0030N" smartFilterId="smartFilterBar" tableType="Table" initiallyVisibleFields="Reqmu,Bliyr,Blino,Ebeln,Cont1,Bleno,Lifre,Blamt,Bldat,Rqetd,Rqeta,Bleta,Bletd,Blche" 
-                requestAtLeastFields="Uuid"
+                requestAtLeastFields="Uuid,Reqmu,Blino,Bliyr"
                 showVariantManagement="true" persistencyKey="pBLkey" enableAutoColumnWidth="true" enableAutoBinding="false" useTablePersonalisation="true" header="수입 B/L 문서 리스트" showRowCount="true">
                 <!-- 테이블 상단에 커스텀이 필요할시 아래에 추가 -->
                 <smartTable:customToolbar>

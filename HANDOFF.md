@@ -3,30 +3,59 @@
 > 🤖 Auto-maintained by scribe. Other agents: read this at session start, update at session end.
 
 ## 🎯 Current Task
-**신라SG 운영 관리번호 2026000131 수입진행현황 분할 B/L 3줄 표시 분석** — 계약 60톤이 B/L 40톤/20톤으로 분할됐고 1차 40톤은 통관/입고 처리됐으나, `IS01` 수입진행현황에서 기대보다 여러 줄로 보이는 원인 확인.
+**신라SG 운영 관리번호 2026000147 B/L참조 선급전환 연결정보 누락 수정** — 확정 원인인 빈 `Gbno` 호출을 UI에서 차단하고 backend 방어 및 운영 데이터 정리를 후속 진행.
 
 최근 참고할 워크로그:
-- `IG_bulk_copy_worklog.md` — IG 일괄 복사 기능 최초 구현/검증 로그
-- `reqmu_2026000657_grstatus_analysis.md` — 기존 GR status 케이스 참고
+- `advance_transfer_EX01_fix_guide_2026-04-14.md` — 과거 동일 증상 참고(현재 action 계약은 `Gbno` 중심으로 재확인 필요)
 - `CODEX_ABAP_ADT_AUTH_RECOVERY_GUIDE.md` / `CODEX_ABAP_ADT_MCP_PLAYBOOK.md` — ADT MCP 운영 참고
 
 ## 📍 Status
-**원인 확인 / 코드 수정 미수행**
-- `IS01` 화면은 `YUI_ASIM0910N_O2`의 `YCUBE_ASIM0910N`을 조회하며 backend source는 `YI_ASIM0910N`
-- DFZ read-only 조회: `YI_ASIM0040N` 기준 `REQNO 1000000131 / ITMNO 0010` B/L item은 정상 2건: `2000000150=40000 KG`, `2000000187=20000 KG`
-- 1차 B/L `2000000150`은 `YI_ASIM0080N` 통관 `4000000112 / 0010`, `CHK_GR='X'`, `MODMG_GR=0`; `YI_ASIM0100N` 입고 `5000001095 / 2026 / 0001`, `GRMNG=40000 KG`
-- 직접 원인은 `YI_ASIM0030N_CREATED`가 `sum(_blitem.blmng)`를 하면서도 `group by _blitem.blmng`를 포함해 분할 B/L `40000 / 20000`을 한 누적행 `60000`으로 합치지 못하는 것
-- 그 결과 `YI_ASIM0030N_CREATED_FINAL`이 `60000-20000=40000`, `60000-40000=20000` 잔량 두 행을 만들고, `YI_ASIM0020N` 및 `YI_ASIM0910N`에 중복/잔량행이 전파됨
-- 현재 DFZ `3.LIMIT / A` 설정은 `ZVALU1=95`, `ZVALU2=1000`; 누적이 `60000`으로 합쳐지면 95% 완료판정도 충족됨
+**UI 수정 및 backend 최소 보완본 정적 검증 완료 / 미커밋·미반영**
+- DFZ read-only: 활성 EX02는 `6000001246 (03, 429,848원)` / `6000001247 (08, 181,570원)`이며 raw `GBNO/BUKRS/EKORG/REQNO/BLINO`가 공란이고 `ZASIMT0140N` 품목은 0건
+- 원천 B/L `2000000193`은 정상이며 `PO 4500000916/00010`, `MATNR 100006`, `20160 KG`가 `YI_ASIM0132N/YI_ASIM0143N`에 존재
+- `ZBP_I_ASIM0130N->createAdvanceTransfer`는 `ZST_EX_0001-Gbno`를 B/L 번호로 사용해 헤더/품목을 조회하지만, 공란/조회 0건을 오류 처리하지 않아 최소 헤더만 생성하고 성공 반환
+- `BL01.view.xml`은 `Uuid,Reqmu,Blino,Bliyr`를 필수 조회하고, `BL01.controller.js`는 선택 context/`Reqmu`/trimmed `Blino` 검증 후 `Gbno: sBlino`를 직접 전달하도록 수정
+- `npm run build`, JS syntax, XML parse, 정적 guard 검증 성공; UI5 linter의 변경 구간 신규 finding 없음
 
-## ✅ Last Session (2026-07-01 by codex)
+## ✅ Last Session (2026-07-15 by codex)
+- SAP 활성 원본 `createAdvanceTransfer` 317줄을 세션 기록에서 복구해 기존 Header `YI_ASIM0130N` → Item `YI_ASIM0140N` 2단계 EML 구조 유지
+- 첨부본은 `Gbno`/원천 헤더/원천 품목/배분금액 0/채번 guard, 빈 EML 방지, Action CID 결과 매핑만 남김
+- `DISTINCT + 1건 강제`, Deep CBA, 보상 DELETE, 전체 Root 재조회 제거; AST parse 및 abaplint Standard에서 신규 parser error 없음
+- SAP 객체 수정·활성화는 하지 않았으며 AAW 실제 구문검사와 회귀 테스트는 후속 필요
+
+## 📚 Previous Sessions
+### 2026-07-15 by codex
+- 사용자가 전달한 `createAdvanceTransfer`에서 `Gbno`/원천 헤더/원천 품목 guard가 올바른 위치에 들어간 것을 확인
+- 첨부 소스에 헤더 tuple 유일성, 품목금액 0, 채번 실패, 빈 EML, nested FAILED/MAPPED 방어를 추가
+- 별도 item root 생성을 `_Item` deep CBA로 전환하고 실패 root 보상 삭제, action CID 계약, 완전한 `$self` 결과를 반영; AST/semantic 정적 분석 오류 없음
+- SAP 객체 수정·활성화는 하지 않았으며 AAW 실제 구문검사와 회귀 테스트는 후속 필요
+
+### 2026-07-15 by codex
+- UI5 `SmartTable.requestAtLeastFields`에 선급전환 연결 필드를 추가해 개인화 Variant에서도 `Blino`가 `$select`에서 빠지지 않도록 수정
+- 선택 B/L context를 `data.map` 전에 snapshot하고 `Reqmu/Blino` 공란이면 i18n 오류를 표시한 뒤 action 호출을 중단하도록 보완
+- 검증된 `sBlino`를 중복검사와 `/createAdvanceTransfer`의 `Gbno`에 직접 사용; `npm run build` 성공
+- backend fail-fast 및 운영 `6000001246/1247` 정리는 미수행
+
+### 2026-07-15 by codex
+- DFZ raw header/item, 정상 B/L source, active RAP action/parameter structure를 read-only로 교차 확인해 `Gbno` 공란을 직접 원인으로 확정
+- 동일 관리번호는 세 차례 2건씩 생성됐고 앞선 `1242~1245`는 삭제 표시, 현재 `1246/1247`만 활성; 여섯 문서 모두 품목 0건
+- UI는 `oObject.Blino`를 `Gbno`로 보내도록 작성돼 있으나 SmartTable 요청필드 보장이 없어 사용자 Variant별 누락 가능성이 큼
+- 영구 조치는 UI 필수필드/사전검증과 backend 실패 처리이며, 현재 운영 문서 정리·재생성은 별도 승인 후 수행 필요
+
+### 2026-07-03 by claude
+- 깨진 `npm run deploy` 원인 진단: 2026년 6월 S4HC 업그레이드 후 UI host(`my425835.s4hana.cloud.sap`)가 MYSAPSSO2 reentrance-ticket 헤더 인증을 거부, `-api` host만 허용 → 401 후 무의미한 username/password 프롬프트로 fallback
+- 수정: `ui5-deploy.yaml` `target.url`을 `https://my425835-api.s4hana.cloud.sap/`로 변경 (`authenticationType: reentranceTicket` 유지); transport는 `AAWK904001`(사용자 갱신)
+- 환경 정비: `@sap/ux-ui5-tooling` 1.16.3 → 1.27.0 (구버전은 `-api.s4hana.cloud.sap` 도메인 매핑 없음), 상위 폴더 stray `GitHub/node_modules`를 `node_modules_stray_backup`으로 rename, 프로젝트 node_modules 클린 재설치 (`@ui5/cli` 3.11.13 유지)
+- 검증: `npm run deploy` 성공 — build → reentrance ticket 인증 → Deployment Successful, 앱 경로 `/sap/bc/ui5_ui5/sap/y_asim`
+- `ui5-deploy.yaml` / `package.json` / `package-lock.json` 변경분 미커밋; 상세 원인 노트는 Claude memory `s4hc-fiori-deploy-api-url`
+
+### 2026-07-01 by codex
 - 사용자 제보 화면 기준 `IS01` 수입진행현황이 `YCUBE_ASIM0910N` / `YI_ASIM0910N`을 조회함 확인
 - DFZ read-only로 `REQMU 2026000131`, `REQNO 1000000131`, `ITMNO 0010` source/data 추적
 - 원천 B/L item은 `2000000150=40000 KG`, `2000000187=20000 KG`로 정상이며 1차 40톤은 통관/입고 완료
 - `YI_ASIM0030N_CREATED`의 `group by _blitem.blmng` 때문에 B/L 누적이 `60000 KG`가 아니라 `40000 KG` / `20000 KG` 두 행으로 갈라짐 확인
 - `YI_ASIM0030N_CREATED_FINAL`과 `YI_ASIM0020N`이 각각 `Modmg=20000` / `40000` 잔량행을 만들어 `YI_ASIM0910N`에 여러 줄이 나타나는 흐름 확인
 
-## 📚 Previous Sessions
 ### 2026-06-29 by codex
 - 첨부된 `deploy-to-abap` 설정 문서 기준으로 현재 `ui5-deploy.yaml`와 `package.json` deploy scripts 비교
 - `npm run deploy-test`가 `Start deployment in test mode (Y/n)?` 확인 프롬프트에서 멈추는 것을 재현
@@ -166,12 +195,16 @@
 - 실제 BAS_IM 코드나 백엔드는 건드리지 않음
 
 ## 📝 Next Steps
-1. 1차 수정 대상은 `YI_ASIM0030N_CREATED`: `group by _blitem.blmng` 제거하고 계약키/단위 기준으로 `sum(_blitem.blmng)`가 한 행이 되게 수정
-2. 수정 후 `YI_ASIM0030N_CREATED_FINAL`에서 `REQNO 1000000131 / ITMNO 0010`이 `Blmng=60000`, `Chk='X'`, `Modmg=0`으로 떨어지는지 확인
-3. `YI_ASIM0020N`이 같은 계약품목을 1행만 반환하는지, `YI_ASIM0910N`에서 불필요 잔량행이 사라지는지 확인
-4. 회귀 확인: 부분 B/L이 실제로 남아야 하는 케이스(예: 계약 60톤 중 B/L 40톤만 생성)와 완전 분할 완료 케이스를 함께 조회
+1. 운영 `6000001246/1247`은 추가 재생성하지 말고, 업무 확인 후 불완전 문서 정리/정상 재생성 여부 결정
+2. `BL01.view.xml`의 `requestAtLeastFields`에 `Uuid,Reqmu,Blino,Bliyr`를 보장하고 action 호출 전 `Blino` 공란을 차단
+3. 첨부한 `createAdvanceTransfer` 보완본을 AAW에 반영한 뒤 실제 구문검사·활성화 및 오류 메시지 노출 확인
+4. AAW에서 `Blino`를 숨긴 저장 Variant와 기본 Variant를 모두 사용해 `Gbno=Blino`, 헤더/품목 생성, 오류 반환 회귀 검증
+5. 기존 미커밋 변경분(`ui5-deploy.yaml`, `package.json`, `package-lock.json`)은 별도 범위로 유지
 
 ## ⚠️ Gotchas / Notes
+- **AAW 배포는 반드시 `-api` host 사용**: `ui5-deploy.yaml` `target.url` = `https://my425835-api.s4hana.cloud.sap/` — UI host(`my425835.s4hana.cloud.sap`)는 2026년 6월 S4HC 업그레이드 이후 reentrance-ticket 인증을 401로 거부함. yaml을 UI host로 되돌리면 배포가 다시 깨짐.
+- `@sap/ux-ui5-tooling`은 1.27.0 이상 유지 필요 (1.16.3은 `-api.s4hana.cloud.sap` 도메인 매핑이 없음)
+- `C:\Users\sun75\OneDrive\문서\GitHub\node_modules_stray_backup` — 실수 설치된 상위 폴더 node_modules를 rename한 것 (모듈 해석 오염 원인). 원복 금지.
 - **유지보수 모드 ≠ 실험 가능**: 운영 중인 고객사 코드. 회귀 방지가 모든 "개선"보다 우선. 문제 해결 최소 범위만 건드릴 것.
 - **실제 SAP 운영 백엔드 연결됨** — `abap_adt` MCP 사용 시 READ-only 강제. 쓰기 금지. 자세한 건 AGENTS.md/CLAUDE.md "Production Safety" 섹션 참조.
 - **시스템 구분 기준(사용자 확인)**: `JBC` = 위딘/다인 개발, `NLY` = 위딘/다인 운영, `AAW` = 신라SG 개발
@@ -184,6 +217,9 @@
 
 ## 📚 Related Files
 - `AGENTS.md` / `CLAUDE.md` — 에이전트 시스템 프롬프트 (Production Safety 포함)
+- `webapp/view/BL/BL01.view.xml` — B/L SmartTable 필수 요청필드 설정
+- `webapp/controller/BL/BL01.controller.js` — `createRefDoc` 및 `createAdvanceTransfer` payload
+- `advance_transfer_EX01_fix_guide_2026-04-14.md` — 과거 동일 증상 기록(현재 backend 계약 기준 재검토 필요)
 - `README.md`
 - `package.json`
 - `ui5.yaml`
