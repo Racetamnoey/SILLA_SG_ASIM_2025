@@ -26,6 +26,14 @@ You collaborate with other AI agents (Claude Code / openclaw / other Codex sessi
 
 ---
 
+## Local Workspace Hygiene
+
+- Keep UI5 application sources, active preview/build/deployment configurations, and dependencies in this repository.
+- Keep root-level `abap/`, `scripts/`, and `test/` folders outside this frontend project. Store backend snapshots, verification tools, investigation evidence, reports, and backup archives under `C:/Users/sun75/.codex/archives/BAS_IM/`. Preview resources inside `webapp/test/` remain part of the app.
+- The initial cleanup archive is `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/files/`. The remaining `abap/`, `scripts/`, and `test/` folders are under `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/followup/files/`. Both preserve original relative paths and have inventories in their parent directories.
+- Resolve historical paths against these archives. Never recreate evidence, backend-snapshot, or verification folders in the application to satisfy an old link.
+- Keep only the latest five previous sessions in `HANDOFF.md`. Preserve older entries in the external archive and retain a link to them.
+
 # Repository Notes
 
 ## System Mapping

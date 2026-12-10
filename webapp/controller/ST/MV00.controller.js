@@ -1,4 +1,4 @@
-﻿sap.ui.define(
+sap.ui.define(
   [
     "asim/controller/BaseController",
     "sap/ui/model/odata/v2/ODataModel",
@@ -738,6 +738,29 @@
         return oDate ? oDateFormat.format(oDate) : "";
       },
 
+      _getIgItemFieldConfig: function (item) {
+        if (!item || item.Progid !== "IG01" || item.Viewid !== "IMIT" || item.Viewtp !== "G") {
+          return item;
+        }
+
+        // 입고 품목의 박스수량 제외 및 최대저장기간 읽기 전용 처리
+        var config = Object.assign({}, item);
+        ["Fieldall", "Fieldcre", "Fieldupd", "Fieldseq"].forEach(function (key) {
+          var fields = (config[key] || "").split("|").filter(function (field) {
+            return field && field !== "Box" && (key === "Fieldall" || field !== "Maxlz");
+          });
+          if (key === "Fieldall") {
+            ["Maxlz", "Vfdat"].forEach(function (field) {
+              if (fields.indexOf(field) < 0) fields.push(field);
+            });
+          } else if (key === "Fieldcre" && fields.indexOf("Vfdat") < 0) {
+            fields.push("Vfdat");
+          }
+          config[key] = fields.join("|");
+        });
+        return config;
+      },
+
       _smartTableSet: async function (item){
 
         var self = this;
@@ -776,6 +799,11 @@
           oSmartTable_view.setEntitySet(sBindModel_hEn2);
           oSmartTable_view.setTableBindingPath("to_Item");
           oSmartTable_view.setHeader(item.Viewnm);
+
+          if (item.Progid === "IG01" && item.Viewid === "IMIT") {
+            oSmartTable_edit.setIgnoredFields("Box");
+            oSmartTable_view.setIgnoredFields("Box");
+          }
 
           var oFieldall = item.Fieldall;
           oFieldall = oFieldall.replaceAll("|", ",");
@@ -1362,7 +1390,7 @@
           filters: aFilter,
           sorters: sSorter,
           success: function (oResults) {
-            oDataView = oResults.results;
+            oDataView = oResults.results.map(self._getIgItemFieldConfig.bind(self));
             for (var i = 1; i <= 7; i++) {
               self
                 .getView()
@@ -1866,6 +1894,33 @@
         rowData.Vfdat = oDateFormat.format(oDateValue);
       },
 
+      _applyIgShelfLifePeriod: function (rowData) {
+        if (sDetalView.indexOf("IG") < 0 || !rowData || !rowData.Vfdat) {
+          return "";
+        }
+
+        var manufactureDate = this._parseIgDateOnly(rowData.Hsdat);
+        var expiryDate = this._parseIgDateOnly(rowData.Vfdat);
+        if (!manufactureDate) return "소비기한을 선택하기 전에 제조일을 입력하세요.";
+        if (!expiryDate) return "올바른 소비기한을 입력하세요.";
+
+        var expiryText = oDateFormat.format(expiryDate);
+        // 포장재의 기존 무기한 소비기한 유지
+        if (rowData.Mtart === "VERP" && expiryText === "9999-12-31") return "";
+
+        // 기존 제조일 + 저장기간 + 1일 계산식의 역산 및 일광절약시간 영향 제외
+        var manufactureDay = Date.UTC(manufactureDate.getFullYear(), manufactureDate.getMonth(), manufactureDate.getDate());
+        var expiryDay = Date.UTC(expiryDate.getFullYear(), expiryDate.getMonth(), expiryDate.getDate());
+        var periodDays = Math.round((expiryDay - manufactureDay) / 86400000) - 1;
+        if (periodDays < 0 || periodDays > 99999) {
+          return "소비기한은 제조일 다음 날부터 최대저장기간 99,999일 이내로 선택하세요.";
+        }
+
+        rowData.Vfdat = expiryText;
+        rowData.Maxlz = String(periodDays);
+        return "";
+      },
+
       onOpenIgCopyDialog: function () {
         var that = this;
         var oCopyModel = this.getView().getModel("igCopy");
@@ -1923,6 +1978,7 @@
         var oSourceItem = Array.isArray(aItems) && aItems.length ? aItems[0] : null;
         var mSourceValues = {};
         var bShouldRecalculateShelfLife = aFieldKeys.indexOf("Hsdat") >= 0 || aFieldKeys.indexOf("Maxlz") >= 0;
+        var bShouldRecalculatePeriod = aFieldKeys.indexOf("Vfdat") >= 0;
 
         if (!aFieldKeys.length) {
           MessageBox.information("복사할 필드를 선택하세요.");
@@ -1947,19 +2003,29 @@
           mSourceValues[sFieldKey] = this._normalizeIgCopyValue(sFieldKey, vSourceValue);
         }.bind(this));
 
-        aItems.forEach(function (oItem, iIndex) {
-          if (iIndex === iSourceIndex) {
-            return;
-          }
+        var sDateError = "";
+        var aUpdatedItems = aItems.map(function (oOriginalItem, iIndex) {
+          var oItem = Object.assign({}, oOriginalItem);
+          if (iIndex === iSourceIndex) return oItem;
 
           aExpandedFieldKeys.forEach(function (sFieldKey) {
             oItem[sFieldKey] = mSourceValues[sFieldKey];
           });
 
-          if (bShouldRecalculateShelfLife) {
+          if (bShouldRecalculatePeriod) {
+            sDateError = sDateError || this._applyIgShelfLifePeriod(oItem);
+          } else if (bShouldRecalculateShelfLife) {
             this._applyIgShelfLifeDate(oItem);
           }
+          return oItem;
         }.bind(this));
+        if (sDateError) {
+          MessageBox.warning(sDateError);
+          return;
+        }
+        aUpdatedItems.forEach(function (oItem, iIndex) {
+          Object.assign(aItems[iIndex], oItem);
+        });
 
         oItemModel.refresh(true);
         this.onCloseIgCopyDialog();
@@ -2276,6 +2342,12 @@
           var displayControl = column.getTemplate().getDisplay();
           var editControl = column.getTemplate().getEdit();
           editControl.bindValue(sPath);
+
+          if (sDetalView === "IG01") {
+            var fieldKey = column.data("p13nData").columnKey;
+            if (fieldKey === "Box") column.setVisible(false);
+            if (fieldKey === "Maxlz") editControl.setEditable(false);
+          }
 
           if (displayControl.getMetadata().getName() === "sap.m.Text") {
           	displayControl.bindText(sPath);
@@ -3099,7 +3171,16 @@
         
             aSelectedRows.forEach(async function(idx, i) {
                 
-                var odata = idx;
+                // 수입계약 품목 요청에서 조회용 납품일 제외
+                var bImportContract = ["IM01", "IM02", "IM03"].includes(sDetalView);
+                var odata = (bImportContract || sDetalView === "IG01") ? Object.assign({}, idx) : idx;
+                if (bImportContract) {
+                  delete odata.Eindt;
+                }
+                // 입고 품목 요청에서 조회용 배치특성 처리결과 제외
+                if (sDetalView === "IG01") {
+                  delete odata.Charcmsg;
+                }
 
                
                   
@@ -3128,8 +3209,8 @@
                   }
                 }
 
-                //IM 생성 시 납품일 날짜 포맷 설정
-                if(sDetalView.indexOf("IM") >= 0 ){
+                // IM04 구매오더 참조 납품일 변환
+                if (sDetalView === "IM04") {
 
                   //필수 필드가 아니기에 공란일수도있음,
                   ['Eindt'].forEach((prop) => {
@@ -4206,8 +4287,8 @@
           this._calculateContractAmount(oTable, oRow, iRowIndex);
         }
 
-        if (oFieldKey === "Hsdat" || oFieldKey === "Maxlz") {
-          this._calculateDate(oTable, oRow, iRowIndex);
+        if (oFieldKey === "Hsdat" || oFieldKey === "Maxlz" || oFieldKey === "Vfdat") {
+          this._calculateDate(oTable, oRow, iRowIndex, oFieldKey);
         }
     
 
@@ -4498,16 +4579,21 @@
           });
       },
 
-      _calculateDate: function(oTable, oRow, iRowIndex){
-        const oModel = oRow.getBindingContext("to_Item").getModel();
-        const rowData = oModel.getData()[iRowIndex];
+      _calculateDate: function (oTable, oRow, iRowIndex, fieldKey) {
+        var oModel = oRow.getBindingContext("to_Item").getModel();
+        var rowData = oModel.getData()[iRowIndex];
 
-        
-      
-        //입고 생성시 날짜 계산
-        if(sDetalView.indexOf("IG") >= 0){
+        if (sDetalView.indexOf("IG") < 0) return;
+        if (fieldKey === "Vfdat") {
+          var error = this._applyIgShelfLifePeriod(rowData);
+          if (error) {
+            this._applyIgShelfLifeDate(rowData);
+            MessageBox.warning(error);
+          }
+        } else {
           this._applyIgShelfLifeDate(rowData);
         }
+        oModel.refresh(true);
       },
 
       // _calculateContractAmount: function(oTable, oRow, iRowIndex) {
@@ -4756,7 +4842,7 @@
         filters: aFilter,
         sorters: sSorter,
           success: function(oData) {
-              var oRelevantData = oData.results.filter(function(oItem) {
+              var oRelevantData = oData.results.map(self._getIgItemFieldConfig.bind(self)).filter(function(oItem) {
                   // 2. 지정된 조건에 따라 필터
                   return oItem.Progid === sDetalView && oItem.Viewtp === "G";
               });
@@ -5569,48 +5655,141 @@
       
     },
 
-    onIvCurrateApi : function () {
+    onIvCurrateApi: async function () {
+      var oView = this.getView();
+      var oPrevious = this._ivRateLookup;
+      var oLookup = {};
+      this._ivRateLookup = oLookup;
+      if (oPrevious && oPrevious.cancel) {
+        oPrevious.cancel();
+      }
 
-      var self = this;
-      self.getView().setBusy(true);
-      
-      var dBudatIv = sap.ui.getCore().byId("IVIF--BudatIv").getValue();
-      dBudatIv = this.convertDateToString(dBudatIv,"YYYY-MM-DD");
-      
-      // 240513 *환율 정보 부보대상 통화에서 계약/BL 총금액 통화로 변경
-      var zBbwrs = sap.ui.getCore().byId("BJIF--Netwr").getContent().getItems()[1].getValue();
-      var oOdataModel = this.getView().getModel("CURRATE_SRV");
-
-      var aFilter = [];
-        aFilter.push(new Filter("SourceCurrency", "EQ", zBbwrs));
-        aFilter.push(new Filter("TargetCurrency", "EQ", "KRW"));
-        aFilter.push(new Filter("ValidityStartDate", "LE", dBudatIv));
-        var sSorter = [];
-        sSorter.push(new Sorter("ValidityStartDate", true));
-
-        oOdataModel.read("/YI_ASIM_CURRATE", {
-          filters: aFilter,
-          sorters: sSorter,
-          urlParameters: {
-            "$top": 1,
-          },
-          success: function (oResults) {
-            console.log(oResults);
-            var cMonth = oResults.results[0].ValidityStartDate.getMonth()+1;
-            var currateDate = oResults.results[0].ValidityStartDate.getFullYear() + ". "
-               + cMonth + ". "
-               + oResults.results[0].ValidityStartDate.getDate();
-            sap.ui.getCore().byId("IVIF--Kursf").setValue(oResults.results[0].Exrate);
-            
-            self.getView().setBusy(false);
-
-            MessageBoxUtil.showMessage("환율기준일 : "+currateDate);
-          }
+      var oRateField = sap.ui.getCore().byId("IVIF--Kursf");
+      try {
+        // 전기일 변경 시 이전 환율 초기화
+        oRateField.setValue("");
+        var oDateField = sap.ui.getCore().byId("IVIF--BudatIv");
+        var sValue = oDateField.getValue();
+        if (!sValue) {
+          return;
+        }
+        var aControls = oDateField.getInnerControls ? oDateField.getInnerControls() : [];
+        var oDatePicker = aControls.find(function (oControl) {
+          return typeof oControl.getDateValue === "function";
         });
+        var sDate;
+        if (oDatePicker) {
+          var oDate = oDatePicker.getDateValue();
+          if (!oDate || !Number.isFinite(oDate.getTime())) {
+            throw new Error("올바른 전기일을 입력해 주세요.");
+          }
+          sDate = oDate.getFullYear() + "-" + String(oDate.getMonth() + 1).padStart(2, "0") + "-" + String(oDate.getDate()).padStart(2, "0");
+        } else {
+          sDate = this.convertDateToString(sValue, "YYYY-MM-DD");
+        }
+        var aDate = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(sDate);
+        var oCheckDate = aDate && new Date(Number(aDate[1]), Number(aDate[2]) - 1, Number(aDate[3]));
+        if (!aDate || oCheckDate.getFullYear() !== Number(aDate[1]) || oCheckDate.getMonth() !== Number(aDate[2]) - 1 || oCheckDate.getDate() !== Number(aDate[3])) {
+          throw new Error("올바른 전기일을 입력해 주세요.");
+        }
 
+        // 계약 및 B/L 총금액 통화 기준
+        var oAmount = sap.ui.getCore().byId("BJIF--Netwr");
+        var oContent = oAmount && oAmount.getContent();
+        var aItems = oContent && oContent.getItems ? oContent.getItems() : [];
+        var sCurrency = aItems[1] && aItems[1].getValue();
+        if (!sCurrency) {
+          throw new Error("계약 또는 B/L의 통화를 확인해 주세요.");
+        }
+        if (sCurrency === "KRW") {
+          oRateField.setValue("1");
+          return;
+        }
 
+        oView.setBusy(true);
+        var oResult = await this._requestIvCurrate(oView.getModel("CURRATE_SRV"), sCurrency, sDate, oLookup);
+        if (this._ivRateLookup !== oLookup) {
+          return;
+        }
+        var oRate = oResult && oResult.results && oResult.results[0];
+        if (!oRate) {
+          throw new Error("전기일 이전에 등록된 " + sCurrency + "/KRW 환율이 없습니다. 환율을 등록한 후 다시 선택해 주세요.");
+        }
+        var oValidDate = oRate.ValidityStartDate;
+        var nRate = Number(oRate.Exrate);
+        if (!oValidDate || typeof oValidDate.getTime !== "function" || !Number.isFinite(oValidDate.getTime()) || !Number.isFinite(nRate) || nRate === 0 || Math.abs(nRate) > 9999.99999) {
+          throw new Error("조회된 환율 정보가 올바르지 않습니다. 환율과 환산비율을 확인해 주세요.");
+        }
+        oRateField.setValue(oRate.Exrate);
+        MessageBoxUtil.showMessage("환율기준일 : " + oValidDate.getFullYear() + ". " + (oValidDate.getMonth() + 1) + ". " + oValidDate.getDate());
+      } catch (oError) {
+        if (this._ivRateLookup === oLookup) {
+          MessageBoxUtil.showError(oError.message || "환율을 조회하지 못했습니다. 잠시 후 전기일을 다시 선택해 주세요.");
+        }
+      } finally {
+        // 성공 및 오류 공통 로딩 해제
+        if (this._ivRateLookup === oLookup) {
+          this._ivRateLookup = null;
+          oView.setBusy(false);
+        }
+      }
+    },
 
-            
+    _requestIvCurrate: function (oModel, sCurrency, sDate, oLookup) {
+      return new Promise(function (resolve, reject) {
+        var bFinished = false;
+        var oRequest;
+        var iTimer;
+        function finish(oError, oData) {
+          if (bFinished) {
+            return;
+          }
+          bFinished = true;
+          clearTimeout(iTimer);
+          oLookup.cancel = null;
+          if (oError) {
+            reject(oError);
+          } else {
+            resolve(oData);
+          }
+        }
+        function abort(oError) {
+          finish(oError);
+          if (oRequest && typeof oRequest.abort === "function") {
+            try {
+              oRequest.abort();
+            } catch (oError) {
+              // 요청 중단 오류와 무관한 로딩 해제
+            }
+          }
+        }
+        oLookup.cancel = function () {
+          abort(new Error("전기일 변경으로 이전 환율 조회를 취소했습니다."));
+        };
+        // 응답 지연 시 조회 중단
+        iTimer = setTimeout(function () {
+          abort(new Error("환율 조회 시간이 초과되었습니다. 잠시 후 전기일을 다시 선택해 주세요."));
+        }, 30000);
+        try {
+          oRequest = oModel.read("/YI_ASIM_CURRATE", {
+            filters: [
+              new Filter("SourceCurrency", "EQ", sCurrency),
+              new Filter("TargetCurrency", "EQ", "KRW"),
+              new Filter("ValidityStartDate", "LE", sDate)
+            ],
+            sorters: [new Sorter("ValidityStartDate", true)],
+            urlParameters: { "$top": 1 },
+            success: function (oData) {
+              finish(null, oData);
+            },
+            error: function () {
+              finish(new Error("환율을 조회하지 못했습니다. 환율과 환산비율을 확인한 후 전기일을 다시 선택해 주세요."));
+            }
+          });
+        } catch (oError) {
+          finish(new Error("환율을 조회하지 못했습니다. 잠시 후 전기일을 다시 선택해 주세요."));
+        }
+      });
     },
 
     onExCurrateApi : function () {

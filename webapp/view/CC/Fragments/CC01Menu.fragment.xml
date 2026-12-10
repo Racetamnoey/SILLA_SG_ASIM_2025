@@ -1,8 +1,0 @@
-<core:FragmentDefinition
-		xmlns="sap.m"
-		xmlns:core="sap.ui.core">
-	<Menu>
-		<MenuItem text="과세표준전표 생성" press="onPressOpenTaxBaseDialog"/>
-		<MenuItem text="과세표준전표 취소" press="onPressCancelTaxBaseDoc" />
-	</Menu>
-</core:FragmentDefinition> 

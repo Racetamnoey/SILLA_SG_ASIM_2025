@@ -1,0 +1,26 @@
+specVersion: "2.6"
+metadata:
+  name: asim
+type: application
+builder:
+  resources:
+    excludes:
+      - /test/**
+      - /localService/**
+  customTasks:
+    - name: deploy-to-abap
+      afterTask: generateCachebusterInfo
+      configuration:
+        target:
+          authenticationType: reentranceTicket
+          url: https://my407000-api.s4hana.cloud.sap/
+          client: "080"
+        app:
+          name: YASIM_LATEST
+          description: 수입 통합 관리
+          package: YTEST_001
+          transport: ZAMK901608
+        exclude:
+          - /test/
+          - /localService/
+

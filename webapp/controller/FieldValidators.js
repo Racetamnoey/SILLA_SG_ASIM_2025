@@ -1037,88 +1037,70 @@ sap.ui.define(
                     }
                     if(!errCheck){
 
-                        //과세표준전표 문서 체크
-                        if(context.sValueHelpValue === '99' ){
-                            if(oObject.LifreFees == '' || oObject.LifreFees == undefined || oObject.LifreFees == null){
-                                MessageBox.error('송장발행처를 선택해주세요.');
-                                mChangedEntities['Zcdno'] = '';
-                                processError(context, "부대비항목");
-                                context.self.getView().getModel().refresh();
-                            } else {
-                                 //과세표준전표 유형 선택 시 공급가액,세액,총송장금액 참조
-                                mChangedEntities['RmwwrFees'] = oObject.Hwbas;
-                                mChangedEntities['Wmwst1Fees'] = '0.00';
-                                mChangedEntities['IvamtFees'] = oObject.Hwbas;
-                                context.self.getView().getModel().refresh();
-                            }
-                           
-                        } else {
+                        //선급전환 연동 여부에 따른 분기처리 
+                        var codeServiceModel = context.self.getOwnerComponent().getModel('codeManage');
+                        var codeFilters = []
+                        codeFilters.push(new Filter('Zcode', 'EQ', 'E02.ZCDNO'));
+                        codeFilters.push(new Filter('Zcdno', 'EQ', oObject.Zcdno));
+                        
+                        var currentCode = await readService(codeServiceModel, '/YI_ASIM0001N', codeFilters);
+                        
+                        //조건에 부합하는 코드 정보 확인 (단건)
+                        if(currentCode.length === 1){
+                            console.log(currentCode[0]);
+                            //해당 코드 선급지시자 유무 체크
+                            if(currentCode[0].Zvalu4 === 'S' && currentCode[0].Zvalu5){
+                                var preDocCode = currentCode[0].Zvalu5;
+                                if(preDocCode){
+                                    codeFilters = []
+                                    codeFilters.push(new Filter('Zcdno', 'EQ', preDocCode));
+                                    codeFilters.push(new Filter('Reqmu', 'EQ', oObject.Reqmu));
+                                    codeFilters.push(new Filter('Loekz', 'EQ', ''));
 
-                            //선급전환 연동 여부에 따른 분기처리 
-                            var codeServiceModel = context.self.getOwnerComponent().getModel('codeManage');
-                            var codeFilters = []
-                            codeFilters.push(new Filter('Zcode', 'EQ', 'E02.ZCDNO'));
-                            codeFilters.push(new Filter('Zcdno', 'EQ', oObject.Zcdno));
-                            
-                            var currentCode = await readService(codeServiceModel, '/YI_ASIM0001N', codeFilters);
-                            
-                            //조건에 부합하는 코드 정보 확인 (단건)
-                            if(currentCode.length === 1){
-                                console.log(currentCode[0]);
-                                //해당 코드 선급지시자 유무 체크
-                                if(currentCode[0].Zvalu4 === 'S' && currentCode[0].Zvalu5){
-                                    var preDocCode = currentCode[0].Zvalu5;
-                                    if(preDocCode){
-                                        codeFilters = []
-                                        codeFilters.push(new Filter('Zcdno', 'EQ', preDocCode));
-                                        codeFilters.push(new Filter('Reqmu', 'EQ', oObject.Reqmu));
-                                        codeFilters.push(new Filter('Loekz', 'EQ', ''));
+                                    var aPreDocument = await readService(currentModel, '/YI_ASIM0130N', codeFilters);
+                                    //결과는 1건 or 0건
+                                    console.log(aPreDocument);
+                                    if(aPreDocument.length === 1){
+                                        MessageBox.confirm('선급문서가 존재합니다. 부대비 정보를 업데이트 하시겠습니까?', {
+                                            actions: ["확인", sap.m.MessageBox.Action.CANCEL],
+                                            styleClass: "sapUiSizeCompact",
+                                            onClose: async function(sAction) {
+                                                if (sAction === "확인") {
+                                                    //화면 관리 DB에서 부대비 필드 정보 가져옴
+                                                    var oViewModel = context.self.getOwnerComponent().getModel('viewManage')
+                                                    codeFilters = [];
+                                                    codeFilters.push(new Filter('Progid', 'EQ', 'EX01'));
+                                                    codeFilters.push(new Filter('Viewid', 'EQ', 'BDIF'));
 
-                                        var aPreDocument = await readService(currentModel, '/YI_ASIM0130N', codeFilters);
-                                        //결과는 1건 or 0건
-                                        console.log(aPreDocument);
-                                        if(aPreDocument.length === 1){
-                                            MessageBox.confirm('선급문서가 존재합니다. 부대비 정보를 업데이트 하시겠습니까?', {
-                                                actions: ["확인", sap.m.MessageBox.Action.CANCEL],
-                                                styleClass: "sapUiSizeCompact",
-                                                onClose: async function(sAction) {
-                                                    if (sAction === "확인") {
-                                                        //화면 관리 DB에서 부대비 필드 정보 가져옴
-                                                        var oViewModel = context.self.getOwnerComponent().getModel('viewManage')
-                                                        codeFilters = [];
-                                                        codeFilters.push(new Filter('Progid', 'EQ', 'EX01'));
-                                                        codeFilters.push(new Filter('Viewid', 'EQ', 'BDIF'));
-
-                                                        var aViewInfo = await readService(oViewModel, '/YI_ASIM0000C', codeFilters);
-                                                        var FieldCre = aViewInfo[0].Fieldcre
-                                                        var aExFields = FieldCre.split('|');
-                                                        var aRemoveProperties = ['Zcdno']
-                                                        aExFields.filter(function(field) {
-                                                            return aRemoveProperties.indexOf(field) === -1;
-                                                        });
-                                                        
-                                                        aExFields.forEach(function(key) {
-                                                            if (aPreDocument[0].hasOwnProperty(key)) {         
-                                                                mChangedEntities[key] = aPreDocument[0][key];
-                                                                
-                                                            }
-                                                        });
-                                                        var oToday = new Date();
-                                                        mChangedEntities['Zcdno'] = oObject.Zcdno;
-                                                        mChangedEntities['BudatFees'] = oToday;
-                                                        mChangedEntities['Zfbdt'] = oToday;
-                                                        mChangedEntities['Fbedt'] = oToday;
-                                                        context.self.getView().getModel().refresh();
-                                                    }
+                                                    var aViewInfo = await readService(oViewModel, '/YI_ASIM0000C', codeFilters);
+                                                    var FieldCre = aViewInfo[0].Fieldcre
+                                                    var aExFields = FieldCre.split('|');
+                                                    var aRemoveProperties = ['Zcdno']
+                                                    aExFields.filter(function(field) {
+                                                        return aRemoveProperties.indexOf(field) === -1;
+                                                    });
+                                                    
+                                                    aExFields.forEach(function(key) {
+                                                        if (aPreDocument[0].hasOwnProperty(key)) {         
+                                                            mChangedEntities[key] = aPreDocument[0][key];
+                                                            
+                                                        }
+                                                    });
+                                                    var oToday = new Date();
+                                                    mChangedEntities['Zcdno'] = oObject.Zcdno;
+                                                    mChangedEntities['BudatFees'] = oToday;
+                                                    mChangedEntities['Zfbdt'] = oToday;
+                                                    mChangedEntities['Fbedt'] = oToday;
+                                                    context.self.getView().getModel().refresh();
                                                 }
-                                            });
-                                        } else {
-                                            MessageBox.error('선급문서가 존재하지 않습니다.')
-                                            processError(context, "부대비항목");
-                                        }
+                                            }
+                                        });
+                                    } else {
+                                        MessageBox.error('선급문서가 존재하지 않습니다.')
+                                        processError(context, "부대비항목");
                                     }
-                                }   
-                            }
+                                }
+                            }   
                         }                        
                     }
                 }
@@ -1858,30 +1840,23 @@ sap.ui.define(
                 }
 
             },
-            //배치번호
-            CHARG         : {
+            // 배치번호 길이 검증
+            CHARG: {
                 validate: async function (context) {
-                    const fieldValue = context.sValueHelpValue;
+                    const fieldValue = context.sValueHelpValue || "";
 
-                    // 공백 또는 null 체크
-                    if (!fieldValue || fieldValue.trim() === "") {
-                        processError(context, "배치번호");
+                    if (fieldValue.length > 10) {
+                        const oView = sap.ui.getCore().byId(context.oSmartField.getId()).getParent();
+                        const oBundle = oView.getModel("i18n").getResourceBundle();
+                        context.oSmartField.setValueState("Error");
+                        context.oSmartField.setValueStateText(oBundle.getText("batchNumberTooLong"));
+                        context.oForm.setBusy(false);
                         return;
                     }
 
-                    let numericValue = parseFloat(fieldValue);
-
-                    if (isNaN(numericValue)) {
-                        processNaNerror(context, "배치번호");
-                        return;
-                    }
-  
                     context.oItemData.refresh();
-
-
                     processData(context);
                 }
-
             },
             MAXLZ          : {
                 validate : async function (context) {}

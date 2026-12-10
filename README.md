@@ -21,6 +21,14 @@
 
 A Fiori application.
 
+### Repository contents
+
+- `webapp/`: UI5 application and preview resources.
+- `package.json`, `package-lock.json`, `ui5*.yaml`, `approuter/`: dependency, preview, build, and deployment configuration.
+- Root-level `abap/`, `scripts/`, and `test/` are archived at `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/followup/files/`. Archived checks retain their original source-path assumptions and need an explicit source path before reuse.
+- `webapp/test/` contains the preview and browser-test resources referenced by npm commands and remains in the app.
+- Investigation evidence, one-off scripts, old reports, and backup ZIPs are stored outside the app at `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/files/`, using their original relative paths. The archive parent contains the file inventory and the previous handoff.
+
 ### Starting the generated app
 
 -   This app has been generated using the SAP Fiori tools - App Generator, as part of the SAP Fiori tools suite.  In order to launch the generated app, simply run the following from the generated app root folder:

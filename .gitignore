@@ -8,3 +8,21 @@ mta-*
 resources
 archive.zip
 .*_mta_build_tmp
+AGENTS.md
+HANDOFF.md
+CLAUDE.md
+# Keep local investigation output outside the application repository.
+/abap/
+/scripts/
+/test/
+/artifacts/
+/evidence/
+/EVIDENCE/
+/outputs/
+/coverage/
+/PROJECT_INFO.json
+/*.log
+/*.zip
+/.codex/
+/.agents/
+/.claude/
