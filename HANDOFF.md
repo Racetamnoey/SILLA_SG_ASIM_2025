@@ -3,7 +3,9 @@
 > 🤖 Auto-maintained by scribe. Other agents: read this at session start, update at session end.
 
 ## 🎯 Current Task
-Local repository cleanup completed on 2026-12-10 at the user's request. See Last Session for the scope and validation. Historical file paths under `artifacts/`, retired `scripts/*.cjs`, and moved root reports now resolve under `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/files/`. The remaining root `abap/`, `scripts/`, and `test/` folders now resolve under `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/followup/files/`. Future investigation, backend snapshots, and verification output belong outside the app.
+Shilla SG requested a review of the disposal exception for import VAT validation at goods receipt. See Last Session.
+
+Local repository cleanup completed on 2026-12-10 at the user's request. Historical file paths under `artifacts/`, retired `scripts/*.cjs`, and moved root reports now resolve under `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/files/`. The remaining root `abap/`, `scripts/`, and `test/` folders now resolve under `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/followup/files/`. Future investigation, backend snapshots, and verification output belong outside the app.
 
 Historical project context (not a request to resume SAP changes):
 
@@ -52,14 +54,20 @@ Local cleanup and verification are complete. The following SAP cleanup checkpoin
 - Registered eleven M permissions for CB9980000001 at 4310/4310 using normal OData after explicit user approval. First create returned an error after persistence; verified and skipped it to avoid duplicates. Remaining ten returned 201.
 - Deployed async role-loading and authorized organization fixes from the isolated frontend copy. Build and focused tests passed; live manifest/preload match. ZAMK901608 remains unreleased; IAM save preserved ZAMK900159.
 - Browser verified tile launch, contract menu, 4310 filters, enabled creation controls and successful empty query. Purchase entity GET returned 200. No business documents were created/changed. Evidence and current exceptions: Codex workspace outputs/access-repair-result.md.
-## Last Session (2026-12-10 frontend-only folder cleanup by codex)
+## Last Session (2026-12-24 Shilla SG receipt validation review by codex)
+- User requested a feasibility review for split and combined receipts under management 2026000224. Customs document 4000000211 covers eight regular items and 4000000218 covers one disposal item.
+- The requested exception uses the existing customs remark (Ccltx) containing 폐기 to skip only the import VAT document check for the marked customs document.
+- MV00.controller.js initializes the receipt header from the first reference and loads items separately. Review the selected items by customs number and year to avoid applying one remark to all documents.
+- Review only. Local comparisons and read-only evidence are in [review.json](C:/Users/sun75/.codex/archives/BAS_IM/2026-12-24/shilla-ig-disposal-2026000224/review.json).
+
+## 📚 Previous Sessions
+
+### Previous session (2026-12-10 frontend-only folder cleanup by codex)
 - User requested that `abap/`, `scripts/`, and root `test/` also leave this UI5 project. Moved all three folders intact: 21 files to `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/followup/files/`; total archived files across both phases: 1,512.
 - Verified all 21 new archive hashes, all 1,491 initial archive hashes, and all 214 originally protected contents (including relocated files). No file contents were discarded or overwritten.
 - UI5 build passed; every generated file is identical to the first cleanup build. Kept `webapp/test/` for existing preview/browser-test commands. Existing SheetJS warning remains.
 - Updated external-folder rules, Git exclusions, and archive pointers. Archived checks retain original source-path assumptions. No application change, SAP connection, deployment, transport action, or Git commit.
 - Follow-up inventory and verification: `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/followup/`; pre-follow-up maintenance documents are in its `before/` folder.
-
-## 📚 Previous Sessions
 
 ### Previous session (2026-12-10 repository cleanup by codex)
 - User requested removal of unnecessary evidence and non-application clutter. Moved 1,491 files (107,723,989 bytes) to `C:/Users/sun75/.codex/archives/BAS_IM/2026-12-10/files/`, retaining original relative paths; no archived file was discarded.
@@ -89,14 +97,8 @@ Local cleanup and verification are complete. The following SAP cleanup checkpoin
 - Later independent attempts created 5000000334 and 5000000336, each fully reversed by 5000000335 and 5000000337 respectively; both material quantities net to zero. Final CBO receipt query returned zero rows. A later batch-required error is separate and was not fully analyzed.
 - Evidence: C:/Users/sun75/OneDrive/바탕 화면/와이즈메디/artifacts/import-gr-error-20261209/REPORT.md and associated source/data snapshots.
 
-### Previous session (2026-12-09 Shilla advance-balance review by codex)
-- User requested investigation and copyable CDS proposals only. Read DFZ/100 active sources and data for 2026000245, 2026000254 and 2026000181; reviewed all workbook sheets and ten screenshots. Latest requested deliverable: artifacts/shilla-advance-review-20261209/proposal/with-original-comment/YI_ASIM0032N.ddls preserves the full original in a block comment, followed by the verified proposal; one active definition and exact proposal parity confirmed. No SAP mutations or Git commit.
-- YI_ASIM0032N aggregates after joining original/transfer headers: 2 originals / 1 transfer duplicates deductions; 1 original / 2 transfers duplicates original amounts. All eight affected expense groups reconcile to zero when aggregated separately.
-- Z002_MM_002_I_08 casts balances to dec(20,0), producing -30,700 versus -30,749 and 182,500 versus 182,522; 0181 also reproduces -69,200 versus -69,285.
-- 0254 cost values 19,021 / 19,022 / 19,022 correctly subtract code-73 refunds. Workbook SUM adds them; ledger 0L FI 2000003267 confirms credit cost lines. All 19 local reconciliation checks match. Full FI clearing audit is not claimed.
-- User requested full YI_ASIM0032N code without new CDS objects and regression review. Evidence: artifacts/shilla-advance-review-20261209/proposal/ and regression/. All 283 current groups reconciled across six amounts: 279 unchanged, only four reported groups corrected; actual partial case 2026000146 retains KRW 5,000. Fourteen local synthetic cases passed, including refunds and tax; no actual advance-refund rows exist. A fresh 579-document metadata recheck confirmed no missing contract fields and no mismatches across 258 matched pairs; see regression/contract-recheck.json. The missing-contract risk was synthetic only. No SAP source change, activation or commit.
-
 ## Archived Sessions
+- [2026-12-09 Shilla advance-balance review and full prior handoff](C:/Users/sun75/.codex/archives/BAS_IM/2026-12-24/shilla-ig-disposal-2026000224/HANDOFF.before.md)
 
 ### Previous session (2026-12-09 receipt test-code removal by codex)
 - User explicitly requested production-only ZBP_I_ASIM0100N. Cleared class-relevant local test declarations and test classes; removed FRIENDS and all eight TEST-SEAM wrapper pairs, retaining their executable bodies.

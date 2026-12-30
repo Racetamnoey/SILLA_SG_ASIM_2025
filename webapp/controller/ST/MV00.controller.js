@@ -1756,7 +1756,8 @@ sap.ui.define(
           });
         }
         oModel.setData(oData);
-        Fragment.byId(Viewid, "smartTable_edit").getTable().setModel(oModel);
+        // UI5 버전 업데이트 대응 2026.12.30
+        // Fragment.byId(Viewid, "smartTable_edit").getTable().setModel(oModel);
         
         self.getView().setBusy(false);
 
